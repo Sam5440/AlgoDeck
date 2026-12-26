@@ -1,0 +1,35 @@
+{
+  "id": "2300A",
+  "platform": "codeforces",
+  "contestId": 2300,
+  "index": "A",
+  "title": "Blue Candies Only",
+  "url": "https://codeforces.com/contest/2300/problem/A",
+  "difficulty": null,
+  "tags": [
+    "brute force",
+    "greedy",
+    "implementation"
+  ],
+  "points": 500,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Mia only likes blue candies. Unfortunately, her candy machine seems to be malfunctioning.\n\nThere are $n$ candies arranged in a row, numbered from $1$ to $n$ from left to right. Each candy is either red or blue. Their initial colors are described by a string $s$ of length $n$:\n\n- If $s_i =$ `R`, candy $i$ is red.\n- If $s_i =$ `B`, candy $i$ is blue.\n\nIn one operation, Mia chooses two candies that are currently adjacent and replaces them with one new candy:\n\n- If both chosen candies are blue, the new candy is red.\n- Otherwise, the new candy is blue.\n\nThe chosen pair is merged into a single candy of the resulting color. The relative order of all other candies remains unchanged.\n\nMia may perform any number of operations, possibly zero, and may stop at any time. She wants all remaining candies to be blue.\n\nDetermine the maximum number of candies she can have left. It can be shown that this is always possible.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 100$). The description of the test cases follows.\n\nThe first line of each test case contains a single integer $n$ ($2 \\le n \\le 100$) — the initial number of candies.\n\nThe second line of each test case contains a string $s$ of length $n$, consisting only of `R` and `B`, describing the initial colors.\n\n## Output\n\nFor each test case, print a single integer — the maximum possible number of remaining candies if all of them must be blue.\n\n## Note\n\nIn the second test case, Mia merges the red candy and the blue candy into one blue candy, so the answer is $1$.\n\nIn the third test case, all candies are already blue, so Mia can perform no operations and keep all $4$ candies.\n\nIn the fifth test case, Mia can merge the first two red candies to obtain `BB`, leaving $2$ blue candies.\n\nIn the sixth test case, Mia can obtain a single blue candy after two operations. It can be shown that this is optimal.",
+  "samples": [
+    {
+      "input": "8\n2\nBB\n2\nRB\n4\nBBBB\n2\nRR\n3\nRRB\n3\nRBR\n5\nRRRRR\n8\nRRRBBRRB\n",
+      "output": "2\n1\n4\n1\n2\n1\n2\n5\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-26T19:29:18.537Z",
+  "titleZh": "只要蓝色糖果",
+  "statementZhMd": "Mia 只喜欢蓝色糖果。不幸的是，她的糖果机器似乎出了故障。\n\n有 $n$ 颗糖果排成一行，从左到右编号为 $1$ 到 $n$。每颗糖果要么是红色，要么是蓝色。它们的初始颜色由一个长度为 $n$ 的字符串 $s$ 描述：\n\n- 如果 $s_i =$ `R`，则第 $i$ 颗糖果是红色。\n- 如果 $s_i =$ `B`，则第 $i$ 颗糖果是蓝色。\n\n一次操作中，Mia 选择当前相邻的两颗糖果，并将它们替换为一颗新糖果：\n\n- 如果选中的两颗糖果都是蓝色，新糖果为红色。\n- 否则，新糖果为蓝色。\n\n选中的一对糖果会合并为一颗颜色如上所述的新糖果。其余糖果的相对顺序保持不变。\n\nMia 可以进行任意次操作，也可以一次操作都不做，并且可以随时停止。她希望剩下的所有糖果都是蓝色。\n\n求她最多能剩下多少颗糖果。可以证明，这总是可行的。\n\n## 输入格式\n\n每个输入包含多组测试用例。第一行包含测试用例数 $t$（$1 \\le t \\le 100$）。接下来是各测试用例的描述。\n\n每组测试用例的第一行包含一个整数 $n$（$2 \\le n \\le 100$）——初始糖果数量。\n\n每组测试用例的第二行包含一个长度为 $n$ 的字符串 $s$，仅由 `R` 和 `B` 组成，表示糖果的初始颜色。\n\n## 输出格式\n\n对于每组测试用例，输出一个整数——在剩下的糖果都必须是蓝色的条件下，最多能剩下的糖果数量。\n\n## 说明\n\n在第二组测试用例中，Mia 将红色糖果和蓝色糖果合并，得到一颗蓝色糖果，因此答案为 $1$。\n\n在第三组测试用例中，所有糖果已经是蓝色的，所以 Mia 可以不进行任何操作，保留全部 $4$ 颗糖果。\n\n在第五组测试用例中，Mia 可以合并前两颗红色糖果，得到 `BB`，留下 $2$ 颗蓝色糖果。\n\n在第六组测试用例中，Mia 可以通过两次操作得到一颗蓝色糖果。可以证明这是最优的。",
+  "translatedAt": "2026-12-26T19:32:41.035Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "53139832e325a839ab205536"
+  }
+}

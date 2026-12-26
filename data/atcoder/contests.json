@@ -7,7 +7,15 @@
     "durationSeconds": 6000,
     "ratedRange": "~ 1999",
     "url": "https://atcoder.jp/contests/abc490",
-    "problems": [],
+    "problems": [
+      "abc490_a",
+      "abc490_b",
+      "abc490_c",
+      "abc490_d",
+      "abc490_e",
+      "abc490_f",
+      "abc490_g"
+    ],
     "titleZh": "AtCoder Goods 编程大赛（第 490 场 AtCoder Beginner Contest）"
   },
   {

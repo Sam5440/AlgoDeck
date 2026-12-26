@@ -1,5 +1,23 @@
 [
   {
+    "id": 2300,
+    "platform": "codeforces",
+    "title": "Codeforces Round 1144 (Div. 2)",
+    "startTime": "2026-12-26T14:45:00.000Z",
+    "durationSeconds": 7200,
+    "ratedRange": null,
+    "url": "https://codeforces.com/contest/2300",
+    "problems": [
+      "2300A",
+      "2300B",
+      "2300C",
+      "2300D",
+      "2300E",
+      "2300F"
+    ],
+    "titleZh": "第 1144 场 Codeforces 比赛（Div. 2）"
+  },
+  {
     "id": 2305,
     "platform": "codeforces",
     "title": "Codeforces Round 1143 (Div. 3)",

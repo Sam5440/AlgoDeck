@@ -1,0 +1,44 @@
+{
+  "id": "abc490_e",
+  "platform": "atcoder",
+  "contestId": "abc490",
+  "index": "E",
+  "title": "Buying in Bulk, Little by Little",
+  "titleZh": "一点一点批量购买",
+  "url": "https://atcoder.jp/contests/abc490/tasks/abc490_e",
+  "difficulty": 1453,
+  "tags": [],
+  "points": 450,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nAt an AtCoder logo T-shirt sale, there are $N$ places for stacks of T-shirts arranged in a horizontal row on a shelf. The $i$-th place from the left is called column $i$. Column $i$ has a stack of $A_i$ T-shirts.\n\nCustomers can only buy T-shirts in bulk. In each purchase, a customer chooses between $1$ and $K$ consecutive columns, each containing at least one T-shirt, and takes one T-shirt from each chosen column.\n\nFind the minimum number of purchases required to remove all T-shirts from all columns.\n\n![Standard T-shirt with the AtCoder logo](https://img.atcoder.jp/abc490/74bf592760dd4122724cff391a64ad01.png) Standard T-shirt with the AtCoder logo\n\n## Constraints\n\n- $1 \\leq K \\leq N \\leq 2 \\times 10^5$\n- $0 \\leq A_i \\leq 10^9$\n- At least one $A_i$ is at least $1$.\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$N$ $K$\\\n$A_1$ $A_2$ $\\ldots$ $A_N$\n\n## Output\n\nOn a single line, print the minimum number of purchases.",
+  "statementZhMd": "## 题目描述\n\n在一场 AtCoder 标志 T 恤促销活动中，货架上横向排列着 $N$ 个 T 恤堆放位置。从左起第 $i$ 个位置称为第 $i$ 列。第 $i$ 列堆放着 $A_i$ 件 T 恤。\n\n顾客只能批量购买 T 恤。每次购买时，顾客选择连续的 $1$ 到 $K$ 列，这些列中每列都至少有一件 T 恤，然后从所选的每一列中各取一件 T 恤。\n\n求清空所有列中的 T 恤所需的最少购买次数。\n\n![带有 AtCoder 标志的标准 T 恤](https://img.atcoder.jp/abc490/74bf592760dd4122724cff391a64ad01.png) 带有 AtCoder 标志的标准 T 恤\n\n## 约束条件\n\n- $1 \\leq K \\leq N \\leq 2 \\times 10^5$\n- $0 \\leq A_i \\leq 10^9$\n- 至少有一个 $A_i$ 大于等于 $1$。\n- 所有输入值均为整数。\n\n## 输入格式\n\n输入从标准输入按以下格式给出：\n\n$N$ $K$\\\n$A_1$ $A_2$ $\\ldots$ $A_N$\n\n## 输出格式\n\n在一行中输出最少购买次数。",
+  "samples": [
+    {
+      "input": "4 2\n1 1 1 1\n",
+      "output": "2\n",
+      "note": "Making one purchase from columns $1, 2$ and another from columns $3, 4$ removes all the T-shirts in $2$ purchases.",
+      "noteZh": "从第 $1, 2$ 列购买一次，再从第 $3, 4$ 列购买一次，共需 $2$ 次购买即可买完所有 T 恤。"
+    },
+    {
+      "input": "3 3\n2 1 2\n",
+      "output": "3\n",
+      "note": "After a purchase from columns $1, 2, 3$, the numbers of T-shirts remaining in the columns are $1, 0, 1$, respectively. Columns $1$ and $3$ are separated by a column with $0$ T-shirts, so they cannot be chosen together. Buying $1$ T-shirt from each separately brings the total to $3$ purchases.",
+      "noteZh": "从第 $1, 2, 3$ 列购买后，各列剩余的 T 恤数量依次为 $1, 0, 1$。第 $1$ 列和第 $3$ 列之间隔着一列剩余 $0$ 件 T 恤，因此不能一起选择。分别从这两列各买 $1$ 件，总共需要购买 $3$ 次。"
+    },
+    {
+      "input": "6 3\n1 2 3 3 2 1\n",
+      "output": "4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-26T19:29:08.966Z",
+  "translatedAt": "2026-12-26T19:32:04.250Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-26T19:36:08.410Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "c3fdae7049aa2bbd375092a9"
+  }
+}

@@ -1,28 +1,10 @@
 {
-  "fetchedAt": "2026-12-26T14:59:10.876Z",
+  "fetchedAt": "2026-12-26T19:28:57.107Z",
   "range": {
-    "start": "2026-10-25T14:59:10.876Z",
-    "end": "2027-03-28T14:59:10.876Z"
+    "start": "2026-10-25T19:28:57.107Z",
+    "end": "2027-03-28T19:28:57.107Z"
   },
   "contests": [
-    {
-      "id": 71390455,
-      "event": "repovive math round 3",
-      "resource": "repovive.com",
-      "start": "2026-10-25T15:05:00",
-      "end": "2026-10-25T17:36:00",
-      "duration": 9060,
-      "href": "https://repovive.com/contests/m3"
-    },
-    {
-      "id": 71644056,
-      "event": "Rutgers Programming Contest Fall 2026. CutSandstone",
-      "resource": "codeforces.com/gyms",
-      "start": "2026-10-25T17:00:00",
-      "end": "2026-10-25T22:00:00",
-      "duration": 18000,
-      "href": "https://codeforces.com/gym/106785"
-    },
     {
       "id": 71636092,
       "event": "Datatähti 2027 alku",
@@ -4359,7 +4341,7 @@
       "start": "2026-12-26T12:00:00",
       "end": "2026-12-26T17:00:00",
       "duration": 18000,
-      "href": "https://official.contest.yandex.ru/CYF/contest/106663/enter/?retPage="
+      "href": "https://official.contest.yandex.ru/CYF/contest/106663/standings"
     },
     {
       "id": 73339730,
@@ -4459,6 +4441,15 @@
       "end": "2026-12-27T19:00:00",
       "duration": 25200,
       "href": "https://samcoding.uz/contest/64"
+    },
+    {
+      "id": 73735716,
+      "event": "Сборы перед третьим этапом BelOI 2027, декабрь 2026 - январь 2027. День 8",
+      "resource": "contest.yandex.ru/CYF",
+      "start": "2026-12-27T12:00:00",
+      "end": "2026-12-27T17:00:00",
+      "duration": 18000,
+      "href": "https://official.contest.yandex.ru/CYF/contest/106983/enter/?retPage="
     },
     {
       "id": 64729350,

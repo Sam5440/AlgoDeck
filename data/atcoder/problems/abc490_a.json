@@ -1,0 +1,42 @@
+{
+  "id": "abc490_a",
+  "platform": "atcoder",
+  "contestId": "abc490",
+  "index": "A",
+  "title": "Checkout for Merchandise",
+  "titleZh": "周边商品结账",
+  "url": "https://atcoder.jp/contests/abc490/tasks/abc490_a",
+  "difficulty": -805,
+  "tags": [],
+  "points": 100,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nTakahashi has been enjoying his AtCoder merchandise so much that he is thinking of buying more. A T-shirt with the AtCoder logo costs $A$ yen, and a pin badge costs $B$ yen.\n\nTakahashi buys $X$ T-shirts and $Y$ pin badges. What is the total cost in yen?\n\n![Standard T-shirt with the AtCoder logo](https://img.atcoder.jp/abc490/74bf592760dd4122724cff391a64ad01.png) Standard T-shirt with the AtCoder logo\n\n## Constraints\n\n- $1 \\leq A, B \\leq 10000$\n- $0 \\leq X, Y \\leq 100$\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$A$ $B$ $X$ $Y$\n\n## Output\n\nPrint the total cost in yen on a single line.",
+  "statementZhMd": "## 题目描述\n\nTakahashi 非常喜欢 AtCoder 周边商品，正考虑再买一些。带有 AtCoder 标志的 T 恤售价为 $A$ 日元，徽章售价为 $B$ 日元。\n\nTakahashi 购买了 $X$ 件 T 恤和 $Y$ 个徽章。总价是多少日元？\n\n![带有 AtCoder 标志的标准款 T 恤](https://img.atcoder.jp/abc490/74bf592760dd4122724cff391a64ad01.png) 带有 AtCoder 标志的标准款 T 恤\n\n## 约束条件\n\n- $1 \\leq A, B \\leq 10000$\n- $0 \\leq X, Y \\leq 100$\n- 输入的所有数值均为整数。\n\n## 输入格式\n\n输入从标准输入给出，格式如下：\n\n$A$ $B$ $X$ $Y$\n\n## 输出格式\n\n在一行中输出总价（单位：日元）。",
+  "samples": [
+    {
+      "input": "1500 300 2 3\n",
+      "output": "3900\n",
+      "note": "$2$ T-shirts cost $1500 \\times 2 = 3000$ yen, and $3$ pin badges cost $300 \\times 3 = 900$ yen. The total is $3900$ yen.",
+      "noteZh": "$2$ 件 T 恤的价格为 $1500 \\times 2 = 3000$ 日元，$3$ 枚徽章的价格为 $300 \\times 3 = 900$ 日元。总计 $3900$ 日元。"
+    },
+    {
+      "input": "2500 400 1 0\n",
+      "output": "2500\n"
+    },
+    {
+      "input": "3000 250 4 10\n",
+      "output": "14500\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-26T19:29:00.031Z",
+  "translatedAt": "2026-12-26T19:31:29.979Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-26T19:35:38.069Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "03d0c28f9e6f15c4513d1a30"
+  }
+}

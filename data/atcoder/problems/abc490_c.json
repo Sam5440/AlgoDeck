@@ -1,0 +1,42 @@
+{
+  "id": "abc490_c",
+  "platform": "atcoder",
+  "contestId": "abc490",
+  "index": "C",
+  "title": "Belt's Can Badge",
+  "titleZh": "腰带上的徽章",
+  "url": "https://atcoder.jp/contests/abc490/tasks/abc490_c",
+  "difficulty": 582,
+  "tags": [],
+  "points": 300,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nTakahashi wants to attach pin badges with the AtCoder logo to the strap of his bag. He has a sufficient number of badges.\n\nThe strap is divided into a grid of $2$ rows and $W$ columns. Let $(i,j)$ denote the section in the $i$-th row from the top and the $j$-th column from the left.\n\nThe character $S_{i,j}$ describes section $(i,j)$.\n\n- If $S_{i,j}$ is `.`, Takahashi may attach at most one badge to section $(i,j)$.\n- If $S_{i,j}$ is `#`, section $(i,j)$ has a metal fitting, so he cannot attach a badge to it.\n\nNo two sections with badges may be horizontally or vertically adjacent.\n\nFind the maximum number of badges Takahashi can attach to the strap under these conditions.\n\n![Pin badge with the AtCoder logo](https://img.atcoder.jp/abc490/edac3a082c183e26d7dbef4be484659f.png) Pin badge with the AtCoder logo\n\n## Constraints\n\n- $1 \\leq W \\leq 2 \\times 10^5$\n- $W$ is an integer.\n- $S_{i,j}$ is `.` or `#` $(1 \\leq i \\leq 2, 1 \\leq j \\leq W)$.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$W$\\\n$S_{1,1}S_{1,2}\\ldots S_{1,W}$\\\n$S_{2,1}S_{2,2}\\ldots S_{2,W}$\n\n## Output\n\nOn a single line, print the maximum number of badges Takahashi can attach to the strap.",
+  "statementZhMd": "## 题目描述\n\n高桥想在包的背带上别上印有 AtCoder 标志的徽章。他有足够多的徽章。\n\n背带被划分为 $2$ 行、$W$ 列的网格。用 $(i,j)$ 表示从上往下第 $i$ 行、从左往右第 $j$ 列的格子。\n\n字符 $S_{i,j}$ 描述格子 $(i,j)$。\n\n- 如果 $S_{i,j}$ 是 `.`，高桥最多可以在格子 $(i,j)$ 上别一个徽章。\n- 如果 $S_{i,j}$ 是 `#`，格子 $(i,j)$ 上有金属配件，因此不能在上面别徽章。\n\n任意两个别有徽章的格子都不能水平或垂直相邻。\n\n求高桥在满足上述条件的情况下，最多能在背带上别多少个徽章。\n\n![印有 AtCoder 标志的徽章](https://img.atcoder.jp/abc490/edac3a082c183e26d7dbef4be484659f.png) 印有 AtCoder 标志的徽章\n\n## 约束条件\n\n- $1 \\leq W \\leq 2 \\times 10^5$\n- $W$ 是整数。\n- $S_{i,j}$ 是 `.` 或 `#` $(1 \\leq i \\leq 2, 1 \\leq j \\leq W)$。\n\n## 输入格式\n\n输入从标准输入按以下格式给出：\n\n$W$\\\n$S_{1,1}S_{1,2}\\ldots S_{1,W}$\\\n$S_{2,1}S_{2,2}\\ldots S_{2,W}$\n\n## 输出格式\n\n在一行中输出高桥最多能在背带上别的徽章数量。",
+  "samples": [
+    {
+      "input": "3\n..#\n.#.\n",
+      "output": "3\n",
+      "note": "Takahashi can attach one badge to each of sections $(1,2), (2,1), (2,3)$.\n\nThe two sections in each column are vertically adjacent, so each column can hold at most one badge. Since the strap has $3$ columns, the maximum is $3$ badges.",
+      "noteZh": "Takahashi 可以在区块 $(1,2), (2,1), (2,3)$ 中各贴一个徽章。\n\n每列中的两个区块上下相邻，因此每列最多能贴一个徽章。由于带子有 $3$ 列，因此最多能贴 $3$ 个徽章。"
+    },
+    {
+      "input": "4\n....\n....\n",
+      "output": "4\n"
+    },
+    {
+      "input": "8\n#...#.#.\n#.#.#...\n",
+      "output": "6\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-26T19:29:04.558Z",
+  "translatedAt": "2026-12-26T19:31:55.222Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-26T19:35:35.878Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "f02df436f1b3ffe4c42296df"
+  }
+}

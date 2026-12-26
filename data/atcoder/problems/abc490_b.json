@@ -1,0 +1,46 @@
+{
+  "id": "abc490_b",
+  "platform": "atcoder",
+  "contestId": "abc490",
+  "index": "B",
+  "title": "Ring of Can Badges",
+  "titleZh": "易拉罐徽章环",
+  "url": "https://atcoder.jp/contests/abc490/tasks/abc490_b",
+  "difficulty": -236,
+  "tags": [],
+  "points": 200,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nSince they started collecting pin badges, Takahashi and Aoki have been looking forward to showing each other their collections whenever they meet. Takahashi and Aoki have each arranged $N$ pin badges in a ring. The positions in each ring are numbered $1$ through $N$ clockwise. The color of each pin badge is represented by an integer from $1$ to $8$. The color of the $i$-th pin badge in Takahashi's ring is $A_i$, and the color of the $i$-th pin badge in Aoki's ring is $B_i$.\n\nAoki can rotate his ring as many times as he likes (possibly zero). Each time he rotates the ring, the pin badge at position $i$ moves to position $i+1$ (and the one at position $N$ moves to position $1$).\n\nFind the maximum possible number of positions at which the colors of the pin badges in the two rings match after Aoki rotates his ring. Formally, find the maximum number of integers $i$ with $1 \\leq i \\leq N$ such that the pin badge at position $i$ in Takahashi's ring and the pin badge at position $i$ in Aoki's ring after the rotations have the same color.\n\n![Pin badge with the AtCoder logo](https://img.atcoder.jp/abc490/edac3a082c183e26d7dbef4be484659f.png) Pin badge with the AtCoder logo\n\n## Constraints\n\n- $1 \\leq N \\leq 100$\n- $1 \\leq A_i, B_i \\leq 8$\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$N$\\\n$A_1$ $A_2$ $\\ldots$ $A_N$\\\n$B_1$ $B_2$ $\\ldots$ $B_N$\n\n## Output\n\nOn a single line, print the maximum number of positions where the colors are the same.",
+  "statementZhMd": "## 题目描述\n\n自从开始收集徽章以来，高桥和青木每次见面时，都期待着向对方展示自己的收藏。高桥和青木各自将 $N$ 枚徽章排成一个环。每个环上的位置按顺时针方向编号为 $1$ 到 $N$。每枚徽章的颜色用一个 $1$ 到 $8$ 的整数表示。高桥环上第 $i$ 个位置的徽章颜色为 $A_i$，青木环上第 $i$ 个位置的徽章颜色为 $B_i$。\n\n青木可以任意次旋转自己的环（也可以一次都不旋转）。每次旋转时，位置 $i$ 的徽章会移动到位置 $i+1$（位置 $N$ 的徽章会移动到位置 $1$）。\n\n求青木旋转后，两个环上颜色相同的位置数的最大值。形式化地说，求满足以下条件的整数 $i$（$1 \\leq i \\leq N$）的最大个数：高桥环上位置 $i$ 的徽章与青木环上位置 $i$ 的徽章颜色相同。\n\n![带有 AtCoder 标志的徽章](https://img.atcoder.jp/abc490/edac3a082c183e26d7dbef4be484659f.png) 带有 AtCoder 标志的徽章\n\n## 约束条件\n\n- $1 \\leq N \\leq 100$\n- $1 \\leq A_i, B_i \\leq 8$\n- 输入的所有数值均为整数。\n\n## 输入格式\n\n输入从标准输入按以下格式给出：\n\n$N$\\\n$A_1$ $A_2$ $\\ldots$ $A_N$\\\n$B_1$ $B_2$ $\\ldots$ $B_N$\n\n## 输出格式\n\n在一行中输出颜色相同的位置数的最大值。",
+  "samples": [
+    {
+      "input": "4\n1 2 3 4\n2 3 4 1\n",
+      "output": "4\n",
+      "note": "After Aoki rotates his ring $1$ time, the colors are $(1, 2, 3, 4)$, matching those in Takahashi's ring at all $4$ positions.",
+      "noteZh": "青木将环旋转 $1$ 次后，颜色变为 $(1, 2, 3, 4)$，与高桥的环在全部 $4$ 个位置上都相同。"
+    },
+    {
+      "input": "3\n1 1 1\n2 2 2\n",
+      "output": "0\n",
+      "note": "No matter how many times Aoki rotates his ring, the colors never match at any position.",
+      "noteZh": "无论青木将环旋转多少次，颜色都不会在任何位置上相同。"
+    },
+    {
+      "input": "5\n1 2 1 2 3\n2 1 3 1 2\n",
+      "output": "3\n",
+      "note": "For example, rotating the ring $2$ times gives $(1, 2, 2, 1, 3)$. The colors match at positions $1, 2, 5$, for a total of $3$ matches. It is impossible to match at $4$ or more positions, so print $3$.",
+      "noteZh": "例如，将环旋转 $2$ 次后，颜色变为 $(1, 2, 2, 1, 3)$。颜色在位置 $1, 2, 5$ 上相同，共有 $3$ 处匹配。不可能在 $4$ 个或更多位置上匹配，因此输出 $3$。"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-26T19:29:02.636Z",
+  "translatedAt": "2026-12-26T19:31:24.208Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-26T19:35:33.229Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "f388daf6b3e1adbeccf32709"
+  }
+}

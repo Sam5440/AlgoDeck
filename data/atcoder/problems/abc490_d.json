@@ -1,0 +1,44 @@
+{
+  "id": "abc490_d",
+  "platform": "atcoder",
+  "contestId": "abc490",
+  "index": "D",
+  "title": "Colored Passage Seals",
+  "titleZh": "彩色通道通行证",
+  "url": "https://atcoder.jp/contests/abc490/tasks/abc490_d",
+  "difficulty": 828,
+  "tags": [],
+  "points": 400,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nAt the AtCoder merchandise event venue, there are $N$ locations and $M$ passages. The locations are numbered $1$ through $N$, and Takahashi is initially at location $1$, the entrance to the venue. Location $N$ is the booth selling hoodies with the AtCoder logo.\n\nThe $i$-th passage connects locations $U_i$ and $V_i$ and can be used in either direction. It is decorated with color $C_i$ (an integer between $1$ and $8$, inclusive), matching the rating colors. A passage of color $c$ can only be traversed by someone who has a pass sticker of color $c$. A pass sticker of color $c$ costs $P_c$ yen, and once bought at the entrance, it can be used any number of times inside the venue. Stickers cannot be bought after entering the venue.\n\n**There are $8$ possible rating colors (labeled $1, 2, ..., 8$), and information regarding sticker prices is always provided for all $8$ colors.** (Added at 21:23 UTC+9)\n\nAt the entrance, Takahashi can buy any number of pass stickers, including none, for a total cost of at most $Y$ yen. He wants to walk from location $1$ to location $N$. Traversing $1$ passage takes $1$ minute.\n\nFind the minimum time required to reach location $N$ when he buys stickers optimally. If it is impossible to reach location $N$ no matter which stickers he buys, print $-1$.\n\n![Back of a hoodie with the AtCoder logo](https://img.atcoder.jp/abc490/475f45fa895c9f3b2da24b6bcc37af7d.png) Back of a hoodie with the AtCoder logo\n\n## Constraints\n\n- $2 \\leq N \\leq 5000$\n- $1 \\leq M \\leq 5000$\n- $1 \\leq U_i, V_i \\leq N$\n- $U_i \\neq V_i$\n- $1 \\leq C_i \\leq 8$\n- $1 \\leq P_c \\leq 10^8$\n- $0 \\leq Y \\leq 10^9$\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$N$ $M$ $Y$\\\n$P_1$ $P_2$ $\\ldots$ $P_8$\\\n$U_1$ $V_1$ $C_1$\\\n$U_2$ $V_2$ $C_2$\\\n$\\vdots$\\\n$U_M$ $V_M$ $C_M$\n\n## Output\n\nOn a single line, print the minimum time (in minutes) required to reach location $N$. If it is impossible to reach location $N$, print $-1$.",
+  "statementZhMd": "## 题目描述\n\n在 AtCoder 周边商品活动会场中，有 $N$ 个地点和 $M$ 条通道。地点编号为 $1$ 到 $N$，高桥最初位于会场入口处的地点 $1$。地点 $N$ 是出售带有 AtCoder 标志的连帽衫的摊位。\n\n第 $i$ 条通道连接地点 $U_i$ 和 $V_i$，可以双向通行。通道装饰有颜色 $C_i$（介于 $1$ 到 $8$ 之间的整数），与 rating 颜色相对应。只有持有颜色为 $c$ 的通行贴纸的人，才能通过颜色为 $c$ 的通道。颜色为 $c$ 的通行贴纸售价为 $P_c$ 日元；在入口购买后，可以在会场内不限次数地使用。进入会场后不能再购买贴纸。\n\n**rating 颜色共有 $8$ 种（标记为 $1, 2, ..., 8$），且总会提供全部 $8$ 种颜色贴纸的价格信息。**（21:23 UTC+9 补充）\n\n在入口处，高桥可以购买任意数量的通行贴纸，也可以一张都不买，总花费不超过 $Y$ 日元。他想从地点 $1$ 走到地点 $N$。通过一条通道需要 $1$ 分钟。\n\n请求出他合理购买贴纸后到达地点 $N$ 所需的最短时间。如果无论购买哪些贴纸都无法到达地点 $N$，则输出 $-1$。\n\n![带有 AtCoder 标志的连帽衫背面](https://img.atcoder.jp/abc490/475f45fa895c9f3b2da24b6bcc37af7d.png) 带有 AtCoder 标志的连帽衫背面\n\n## 约束条件\n\n- $2 \\leq N \\leq 5000$\n- $1 \\leq M \\leq 5000$\n- $1 \\leq U_i, V_i \\leq N$\n- $U_i \\neq V_i$\n- $1 \\leq C_i \\leq 8$\n- $1 \\leq P_c \\leq 10^8$\n- $0 \\leq Y \\leq 10^9$\n- 所有输入值均为整数。\n\n## 输入格式\n\n输入从标准输入按以下格式给出：\n\n$N$ $M$ $Y$\\\n$P_1$ $P_2$ $\\ldots$ $P_8$\\\n$U_1$ $V_1$ $C_1$\\\n$U_2$ $V_2$ $C_2$\\\n$\\vdots$\\\n$U_M$ $V_M$ $C_M$\n\n## 输出格式\n\n在一行中输出到达地点 $N$ 所需的最短时间（分钟）。如果无法到达地点 $N$，则输出 $-1$。",
+  "samples": [
+    {
+      "input": "4 4 5\n3 2 4 1 1 1 1 1\n1 2 1\n2 4 1\n1 3 2\n1 4 3\n",
+      "output": "1\n",
+      "note": "A sticker of color $3$ costs $4$ yen, within the budget of $5$ yen. Takahashi can take the passage connecting locations $1$ and $4$ and arrive in $1$ minute.",
+      "noteZh": "颜色为 $3$ 的贴纸花费 $4$ 日元，在 $5$ 日元的预算范围内。Takahashi 可以通过连接地点 $1$ 和 $4$ 的通道，并在 $1$ 分钟内到达。"
+    },
+    {
+      "input": "3 2 2\n3 1 1 1 1 1 1 1\n1 2 1\n2 3 1\n",
+      "output": "-1\n",
+      "note": "Takahashi cannot afford a sticker of color $1$, so he cannot reach location $3$.",
+      "noteZh": "Takahashi 买不起颜色为 $1$ 的贴纸，因此无法到达地点 $3$。"
+    },
+    {
+      "input": "8 11 9\n2 3 5 4 6 1 7 3\n1 2 6\n2 3 6\n3 8 6\n1 4 1\n4 8 2\n1 5 3\n5 6 4\n6 8 4\n2 7 8\n7 8 5\n4 6 6\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-26T19:29:06.258Z",
+  "translatedAt": "2026-12-26T19:31:43.945Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-26T19:35:41.085Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "9d0a72a72aca1c47e94fd7d4"
+  }
+}

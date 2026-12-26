@@ -1,0 +1,36 @@
+{
+  "id": "2300F",
+  "platform": "codeforces",
+  "contestId": 2300,
+  "index": "F",
+  "title": "Dead Explosion Permutation",
+  "url": "https://codeforces.com/contest/2300/problem/F",
+  "difficulty": null,
+  "tags": [
+    "constructive algorithms",
+    "greedy",
+    "sortings",
+    "two pointers"
+  ],
+  "points": 2500,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Yuta has $n$ movie clips. The $i$-th clip has a fantasy value of $a_i$, and the values $a_1, a_2, \\ldots, a_n$ form a permutation$^{\\text{∗}}$ of length $n$. Eri wants to rearrange the clips in as few operations as possible so that their fantasy values, from left to right, are $b_1, b_2, \\ldots, b_n$.\n\nEach operation is performed as follows:\n\n1. Choose an integer $l$ such that $0 \\le l \\le n$.\n2. Choose one of the following two modes:\n- If $l \\gt 0$, sort $a_1, a_2, \\ldots, a_l$ **in increasing order**; and if $l \\lt n$, sort $a_{l+1}, a_{l+2}, \\ldots, a_n$ **in decreasing order**.\n  - If $l \\gt 0$, sort $a_1, a_2, \\ldots, a_l$ **in decreasing order**; and if $l \\lt n$, sort $a_{l+1}, a_{l+2}, \\ldots, a_n$ **in increasing order**.\n\nBoth applicable sorting steps are part of the same operation. Please help Yuta and Eri find the minimum number of operations needed to make $a$ equal to $b$ (that is, $a_i = b_i$ for all $1 \\le i \\le n$), or determine that it is impossible.\n\n$^{\\text{∗}}$A permutation of length $n$ is an array consisting of $n$ distinct integers from $1$ to $n$ in arbitrary order. For example, $[2, 3, 1, 5, 4]$ is a permutation, but $[1, 2, 2]$ is not a permutation ($2$ appears twice in the array), and $[1, 3, 4]$ is also not a permutation ($n = 3$, but there is $4$ in the array).\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains a single integer $n$ ($1 \\le n \\le 2 \\cdot 10^5$) — the length of the permutations $a$ and $b$.\n\nThe second line of each test case contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($1 \\le a_i \\le n$) — the initial permutation $a$.\n\nThe third line of each test case contains $n$ integers $b_1, b_2, \\ldots, b_n$ ($1 \\le b_i \\le n$) — the target permutation $b$.\n\nIt is guaranteed that both $a$ and $b$ are permutations of length $n$.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$.\n\n## Output\n\nFor each test case, output a single integer — the minimum number of operations needed to transform $a$ into $b$, or $-1$ if it is impossible.\n\n## Note\n\nIn the first test case, choose $l = 1$ with the first mode. The prefix $[1]$ stays $[1]$ and the suffix $[2, 3]$ is sorted in decreasing order to $[3, 2]$, turning $[1, 2, 3]$ into $[1, 3, 2]$ in $1$ operation.\n\nIn the second test case, $a \\ne b$, and after any operation the resulting permutation must either increase up to $4$ and then decrease, or decrease down to $1$ and then increase. Since $b = [3, 2, 4, 1]$ does not have this shape, it is impossible to obtain $b$, so the answer is $-1$.\n\nIn the third test case, $a$ is already equal to $b$, so $0$ operations are needed.\n\nIn the fourth test case, $a = [1, 2, 3, 4]$ can be transformed into $b = [3, 4, 2, 1]$ in $2$ operations:\n\n1. Choose $l = 3$ with the second mode: $[1, 2, 3, 4] \\to [3, 2, 1, 4]$.\n2. Choose $l = 1$ with the first mode: $[3, 2, 1, 4] \\to [3, 4, 2, 1] = b$.\n\nIn the fifth test case, choose $l = 2$ with the second mode: the prefix $[2, 4]$ is sorted in decreasing order to $[4, 2]$ and the suffix $[3, 1]$ is sorted in increasing order to $[1, 3]$, turning $[2, 4, 3, 1]$ into $[4, 2, 1, 3] = b$ in $1$ operation.\n\nIn the sixth test case, $a$ can be transformed into $b$ in $2$ operations:\n\n1. Choose $l = 6$ with the second mode: $[10, 1, 3, 6, 8, 5, 7, 4, 2, 9] \\to [10, 8, 6, 5, 3, 1, 2, 4, 7, 9]$.\n2. Choose $l = 4$ with the first mode: $[10, 8, 6, 5, 3, 1, 2, 4, 7, 9] \\to [5, 6, 8, 10, 9, 7, 4, 3, 2, 1] = b$.\n\nIt can be shown that $1$ operation is not sufficient.",
+  "samples": [
+    {
+      "input": "6\n3\n1 2 3\n1 3 2\n4\n1 4 2 3\n3 2 4 1\n2\n1 2\n1 2\n4\n1 2 3 4\n3 4 2 1\n4\n2 4 3 1\n4 2 1 3\n10\n10 1 3 6 8 5 7 4 2 9\n5 6 8 10 9 7 4 3 2 1\n",
+      "output": "1\n-1\n0\n2\n1\n2\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-26T19:29:18.539Z",
+  "titleZh": "死亡爆炸排列",
+  "statementZhMd": "Yuta 有 $n$ 个电影片段。第 $i$ 个片段的幻想值为 $a_i$，且 $a_1, a_2, \\ldots, a_n$ 构成一个长度为 $n$ 的排列$^{\\text{∗}}$。Eri 希望用尽可能少的操作重新排列这些片段，使它们从左到右的幻想值依次为 $b_1, b_2, \\ldots, b_n$。\n\n每次操作如下：\n\n1. 选择一个整数 $l$，满足 $0 \\le l \\le n$。\n2. 选择以下两种模式之一：\n- 若 $l \\gt 0$，将 $a_1, a_2, \\ldots, a_l$ **按递增顺序排序**；若 $l \\lt n$，将 $a_{l+1}, a_{l+2}, \\ldots, a_n$ **按递减顺序排序**。\n  - 若 $l \\gt 0$，将 $a_1, a_2, \\ldots, a_l$ **按递减顺序排序**；若 $l \\lt n$，将 $a_{l+1}, a_{l+2}, \\ldots, a_n$ **按递增顺序排序**。\n\n所有适用的排序步骤都属于同一次操作。请帮助 Yuta 和 Eri 求出将 $a$ 变成 $b$（即对所有 $1 \\le i \\le n$，都有 $a_i = b_i）所需的最少操作次数；如果不可能，则判断并输出不可能。\n\n$^{\\text{∗}}$长度为 $n$ 的排列是由 $1$ 到 $n$ 之间的 $n$ 个互不相同的整数按任意顺序组成的数组。例如，$[2, 3, 1, 5, 4]$ 是一个排列，但 $[1, 2, 2]$ 不是排列（数组中 $2$ 出现了两次），$[1, 3, 4]$ 也不是排列（$n = 3$，但数组中有 $4$）。\n\n## 输入格式\n\n每个输入包含多组测试用例。第一行包含测试用例数 $t$（$1 \\le t \\le 10^4$）。接下来是各测试用例的描述。\n\n每个测试用例的第一行包含一个整数 $n$（$1 \\le n \\le 2 \\cdot 10^5$）——排列 $a$ 和 $b$ 的长度。\n\n每个测试用例的第二行包含 $n$ 个整数 $a_1, a_2, \\ldots, a_n$（$1 \\le a_i \\le n$）——初始排列 $a$。\n\n每个测试用例的第三行包含 $n$ 个整数 $b_1, b_2, \\ldots, b_n$（$1 \\le b_i \\le n$）——目标排列 $b$。\n\n保证 $a$ 和 $b$ 都是长度为 $n$ 的排列。\n\n保证所有测试用例的 $n$ 之和不超过 $2 \\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出一个整数——将 $a$ 变成 $b$ 所需的最少操作次数；如果不可能，则输出 $-1$。\n\n## 说明\n\n在第一个测试用例中，选择 $l = 1$ 并使用第一种模式。前缀 $[1]$ 保持为 $[1]$，后缀 $[2, 3]$ 按递减顺序排序为 $[3, 2]$，于是经过 $1$ 次操作，$[1, 2, 3]$ 变为 $[1, 3, 2]$。\n\n在第二个测试用例中，$a \\ne b$，而任意一次操作后的排列都必须先递增至 $4$ 再递减，或者先递减至 $1$ 再递增。由于 $b = [3, 2, 4, 1]$ 不符合这种形态，因此无法得到 $b$，答案为 $-1$。\n\n在第三个测试用例中，$a$ 已经等于 $b$，因此需要 $0$ 次操作。\n\n在第四个测试用例中，$a = [1, 2, 3, 4]$ 可以通过 $2$ 次操作变成 $b = [3, 4, 2, 1]$：\n\n1. 选择 $l = 3$ 并使用第二种模式：$[1, 2, 3, 4] \\to [3, 2, 1, 4]$。\n2. 选择 $l = 1$ 并使用第一种模式：$[3, 2, 1, 4] \\to [3, 4, 2, 1] = b$。\n\n在第五个测试用例中，选择 $l = 2$ 并使用第二种模式：前缀 $[2, 4]$ 按递减顺序排序为 $[4, 2]$，后缀 $[3, 1]$ 按递增顺序排序为 $[1, 3]$，于是经过 $1$ 次操作，$[2, 4, 3, 1]$ 变为 $[4, 2, 1, 3] = b$。\n\n在第六个测试用例中，$a$ 可以通过 $2$ 次操作变成 $b$：\n\n1. 选择 $l = 6$ 并使用第二种模式：$[10, 1, 3, 6, 8, 5, 7, 4, 2, 9] \\to [10, 8, 6, 5, 3, 1, 2, 4, 7, 9]$。\n2. 选择 $l = 4$ 并使用第一种模式：$[10, 8, 6, 5, 3, 1, 2, 4, 7, 9] \\to [5, 6, 8, 10, 9, 7, 4, 3, 2, 1] = b$。\n\n可以证明，$1$ 次操作是不够的。",
+  "translatedAt": "2026-12-26T19:34:21.257Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "e6e296b397ff55262eecbbf4"
+  }
+}

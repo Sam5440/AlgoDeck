@@ -1,6 +1,1287 @@
 {
-  "updatedAt": "2026-12-26T15:11:29.841Z",
+  "updatedAt": "2026-12-26T19:49:00.686Z",
   "runs": [
+    {
+      "startedAt": "2026-12-26T19:28:57.105Z",
+      "aiCalls": [
+        {
+          "at": "2026-12-26T19:30:10.902Z",
+          "durationMs": 30002,
+          "task": "探活",
+          "target": "atcoder,codeforces,nowcoder,luogu",
+          "attempt": 1,
+          "httpStatus": null,
+          "responseOk": false,
+          "input": null,
+          "output": null,
+          "cached": null,
+          "total": null
+        },
+        {
+          "at": "2026-12-26T19:30:42.974Z",
+          "durationMs": 41233,
+          "task": "题面",
+          "target": "atcoder/abc490_b",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1034,
+          "output": 486,
+          "cached": null,
+          "total": 1520
+        },
+        {
+          "at": "2026-12-26T19:30:42.973Z",
+          "durationMs": 47006,
+          "task": "题面",
+          "target": "atcoder/abc490_a",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 794,
+          "output": 260,
+          "cached": null,
+          "total": 1054
+        },
+        {
+          "at": "2026-12-26T19:30:42.974Z",
+          "durationMs": 60971,
+          "task": "题面",
+          "target": "atcoder/abc490_d",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1226,
+          "output": 732,
+          "cached": null,
+          "total": 1958
+        },
+        {
+          "at": "2026-12-26T19:30:42.974Z",
+          "durationMs": 72248,
+          "task": "题面",
+          "target": "atcoder/abc490_c",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 980,
+          "output": 588,
+          "cached": null,
+          "total": 1568
+        },
+        {
+          "at": "2026-12-26T19:31:24.209Z",
+          "durationMs": 40040,
+          "task": "题面",
+          "target": "atcoder/abc490_e",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 888,
+          "output": 410,
+          "cached": null,
+          "total": 1298
+        },
+        {
+          "at": "2026-12-26T19:31:29.980Z",
+          "durationMs": 42805,
+          "task": "题面",
+          "target": "atcoder/abc490_f",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 937,
+          "output": 399,
+          "cached": null,
+          "total": 1336
+        },
+        {
+          "at": "2026-12-26T19:31:43.946Z",
+          "durationMs": 43832,
+          "task": "题面",
+          "target": "atcoder/abc490_g",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1113,
+          "output": 643,
+          "cached": null,
+          "total": 1756
+        },
+        {
+          "at": "2026-12-26T19:31:55.223Z",
+          "durationMs": 45812,
+          "task": "题面",
+          "target": "codeforces/2300A",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1055,
+          "output": 644,
+          "cached": null,
+          "total": 1699
+        },
+        {
+          "at": "2026-12-26T19:32:04.250Z",
+          "durationMs": 47394,
+          "task": "题面",
+          "target": "codeforces/2300B",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1012,
+          "output": 504,
+          "cached": null,
+          "total": 1516
+        },
+        {
+          "at": "2026-12-26T19:32:12.786Z",
+          "durationMs": 57806,
+          "task": "题面",
+          "target": "codeforces/2300C",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1452,
+          "output": 968,
+          "cached": null,
+          "total": 2420
+        },
+        {
+          "at": "2026-12-26T19:32:27.779Z",
+          "durationMs": 61705,
+          "task": "题面",
+          "target": "codeforces/2300D",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1436,
+          "output": 986,
+          "cached": null,
+          "total": 2422
+        },
+        {
+          "at": "2026-12-26T19:32:41.036Z",
+          "durationMs": 71135,
+          "task": "题面",
+          "target": "codeforces/2300E",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1650,
+          "output": 1206,
+          "cached": null,
+          "total": 2856
+        },
+        {
+          "at": "2026-12-26T19:32:51.645Z",
+          "durationMs": 89612,
+          "task": "题面",
+          "target": "codeforces/2300F",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1957,
+          "output": 1524,
+          "cached": null,
+          "total": 3481
+        },
+        {
+          "at": "2026-12-26T19:34:21.268Z",
+          "durationMs": 36456,
+          "task": "比赛名",
+          "target": "codeforces/2300",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 109,
+          "output": 25,
+          "cached": null,
+          "total": 134
+        },
+        {
+          "at": "2026-12-26T19:34:57.890Z",
+          "durationMs": 35338,
+          "task": "样例说明",
+          "target": "atcoder/abc490_b",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 474,
+          "output": 150,
+          "cached": null,
+          "total": 624
+        },
+        {
+          "at": "2026-12-26T19:34:57.891Z",
+          "durationMs": 37987,
+          "task": "样例说明",
+          "target": "atcoder/abc490_c",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 402,
+          "output": 79,
+          "cached": null,
+          "total": 481
+        },
+        {
+          "at": "2026-12-26T19:34:57.890Z",
+          "durationMs": 40179,
+          "task": "样例说明",
+          "target": "atcoder/abc490_a",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 384,
+          "output": 66,
+          "cached": null,
+          "total": 450
+        },
+        {
+          "at": "2026-12-26T19:34:57.891Z",
+          "durationMs": 43193,
+          "task": "样例说明",
+          "target": "atcoder/abc490_d",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 407,
+          "output": 86,
+          "cached": null,
+          "total": 493
+        },
+        {
+          "at": "2026-12-26T19:35:33.230Z",
+          "durationMs": 35180,
+          "task": "样例说明",
+          "target": "atcoder/abc490_e",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 455,
+          "output": 139,
+          "cached": null,
+          "total": 594
+        },
+        {
+          "at": "2026-12-26T19:35:35.879Z",
+          "durationMs": 35193,
+          "task": "样例说明",
+          "target": "atcoder/abc490_f",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 402,
+          "output": 75,
+          "cached": null,
+          "total": 477
+        },
+        {
+          "at": "2026-12-26T19:35:38.070Z",
+          "durationMs": 37069,
+          "task": "样例说明",
+          "target": "atcoder/abc490_g",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 442,
+          "output": 126,
+          "cached": null,
+          "total": 568
+        },
+        {
+          "at": "2026-12-26T19:47:17.237Z",
+          "durationMs": 30001,
+          "task": "探活",
+          "target": "cf-gyms",
+          "attempt": 1,
+          "httpStatus": null,
+          "responseOk": false,
+          "input": null,
+          "output": null,
+          "cached": null,
+          "total": null
+        },
+        {
+          "at": "2026-12-26T19:47:47.802Z",
+          "durationMs": 3776,
+          "task": "judge",
+          "target": "atcoder:abc490_c",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 996,
+          "output": 9,
+          "cached": null,
+          "total": 1005
+        },
+        {
+          "at": "2026-12-26T19:47:47.801Z",
+          "durationMs": 4078,
+          "task": "judge",
+          "target": "atcoder:abc490_a",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 766,
+          "output": 9,
+          "cached": null,
+          "total": 775
+        },
+        {
+          "at": "2026-12-26T19:47:47.802Z",
+          "durationMs": 4114,
+          "task": "judge",
+          "target": "atcoder:abc490_d",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1404,
+          "output": 9,
+          "cached": null,
+          "total": 1413
+        },
+        {
+          "at": "2026-12-26T19:47:47.802Z",
+          "durationMs": 4177,
+          "task": "judge",
+          "target": "atcoder:abc490_b",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1214,
+          "output": 9,
+          "cached": null,
+          "total": 1223
+        },
+        {
+          "at": "2026-12-26T19:47:51.579Z",
+          "durationMs": 3025,
+          "task": "judge",
+          "target": "atcoder:abc490_e",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1016,
+          "output": 9,
+          "cached": null,
+          "total": 1025
+        },
+        {
+          "at": "2026-12-26T19:47:51.880Z",
+          "durationMs": 3534,
+          "task": "judge",
+          "target": "atcoder:abc490_f",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 996,
+          "output": 9,
+          "cached": null,
+          "total": 1005
+        },
+        {
+          "at": "2026-12-26T19:47:51.980Z",
+          "durationMs": 3496,
+          "task": "judge",
+          "target": "codeforces:2300a",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 957,
+          "output": 9,
+          "cached": null,
+          "total": 966
+        },
+        {
+          "at": "2026-12-26T19:47:51.916Z",
+          "durationMs": 3773,
+          "task": "judge",
+          "target": "atcoder:abc490_g",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1292,
+          "output": 9,
+          "cached": null,
+          "total": 1301
+        },
+        {
+          "at": "2026-12-26T19:47:54.605Z",
+          "durationMs": 60001,
+          "task": "judge",
+          "target": "codeforces:2300b",
+          "attempt": 1,
+          "httpStatus": null,
+          "responseOk": false,
+          "input": null,
+          "output": null,
+          "cached": null,
+          "total": null
+        },
+        {
+          "at": "2026-12-26T19:47:55.415Z",
+          "durationMs": 60001,
+          "task": "judge",
+          "target": "codeforces:2300c",
+          "attempt": 1,
+          "httpStatus": null,
+          "responseOk": false,
+          "input": null,
+          "output": null,
+          "cached": null,
+          "total": null
+        },
+        {
+          "at": "2026-12-26T19:47:55.476Z",
+          "durationMs": 60001,
+          "task": "judge",
+          "target": "codeforces:2300d",
+          "attempt": 1,
+          "httpStatus": null,
+          "responseOk": false,
+          "input": null,
+          "output": null,
+          "cached": null,
+          "total": null
+        },
+        {
+          "at": "2026-12-26T19:47:55.690Z",
+          "durationMs": 60001,
+          "task": "judge",
+          "target": "codeforces:2300e",
+          "attempt": 1,
+          "httpStatus": null,
+          "responseOk": false,
+          "input": null,
+          "output": null,
+          "cached": null,
+          "total": null
+        },
+        {
+          "at": "2026-12-26T19:48:54.607Z",
+          "durationMs": 4057,
+          "task": "judge",
+          "target": "codeforces:2300f",
+          "attempt": 1,
+          "httpStatus": 200,
+          "responseOk": true,
+          "input": 1949,
+          "output": 9,
+          "cached": null,
+          "total": 1958
+        }
+      ],
+      "durationMs": 1203578,
+      "trigger": "schedule",
+      "runId": 51997087845,
+      "sha": "e4d43d7",
+      "fetched": [
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_a",
+          "title": "Checkout for Merchandise",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_b",
+          "title": "Ring of Can Badges",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_c",
+          "title": "Belt's Can Badge",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_d",
+          "title": "Colored Passage Seals",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_e",
+          "title": "Buying in Bulk, Little by Little",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_f",
+          "title": "Circular Lights",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_g",
+          "title": "Line of 8 Colors",
+          "status": "fetched"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300A",
+          "title": "Blue Candies Only",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300B",
+          "title": "Fish Love Bottle",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300C",
+          "title": "Between Neighbors",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300D",
+          "title": "As for Me, I Like Myself Very Much",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300E",
+          "title": "Pochita the Rock!",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300F",
+          "title": "Dead Explosion Permutation",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_b",
+          "title": "易拉罐徽章环",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_a",
+          "title": "周边商品结账",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_d",
+          "title": "彩色通道通行证",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_c",
+          "title": "腰带上的徽章",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_e",
+          "title": "一点一点批量购买",
+          "status": "translated"
+        },
+        {
+          "platform": "atcoder",
+          "problemId": "abc490_f",
+          "title": "环形灯",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300A",
+          "title": "只要蓝色糖果",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300B",
+          "title": "鱼喜欢瓶盖",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300C",
+          "title": "相邻元素之间",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300D",
+          "title": "至于我，我非常喜欢自己",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300E",
+          "title": "摇滚波奇塔！",
+          "status": "translated"
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "2300F",
+          "title": "死亡爆炸排列",
+          "status": "translated"
+        }
+      ],
+      "stats": {
+        "new": 13,
+        "updated": 0,
+        "failed": 0,
+        "translated": 12,
+        "pendingCount": 16076
+      },
+      "platforms": {
+        "atcoder": {
+          "contests": 0,
+          "new": 7,
+          "updated": 0,
+          "failed": 0
+        },
+        "codeforces": {
+          "contests": 1,
+          "new": 6,
+          "updated": 0,
+          "failed": 0
+        },
+        "nowcoder": {
+          "contests": 0,
+          "new": 0,
+          "updated": 0,
+          "failed": 0
+        },
+        "luogu": {
+          "contests": 0,
+          "new": 0,
+          "updated": 0,
+          "failed": 0
+        },
+        "cf-gyms": {
+          "contests": 0,
+          "new": 0,
+          "updated": 0,
+          "failed": 0
+        }
+      },
+      "translateQueue": 13,
+      "translateAttempted": 13,
+      "notesQueue": 7,
+      "notesTranslated": 13,
+      "incomplete": [],
+      "nextPlan": [
+        {
+          "platform": "codeforces",
+          "problemId": "1000A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1000B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1000C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1000D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1000E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1000F",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1000G",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1001A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1001B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1001C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1001D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1001E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1001F",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1001G",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1001H",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1001I",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002A1",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002A2",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002A3",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002A4",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002B1",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002B2",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002B3",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002B4",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002C1",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002C2",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002D1",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002D2",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002D3",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002E1",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1002E2",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1003A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1003B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1003C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1003D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1003E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1003F",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1004A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1004B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1004C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1004D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1004E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1004F",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1005A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1005B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1005C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1005D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1005E1",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1005E2",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1005F",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1006A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1006B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1006C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1006D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1006E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1006F",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1007A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1007B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1007C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1007D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1007E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1008A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1008B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1008C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1008D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1008E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1009A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1009B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1009C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1009D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1009E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1009F",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1009G",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "100A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "100B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "100C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "100D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "100E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "100F",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "100G",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "100H",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "100I",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "100J",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1010A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1010B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1010C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1010D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1010E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1010F",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1011A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1011B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1011C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1011D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1011E",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1011F",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1012A",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1012B",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1012C",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1012D",
+          "attempts": 1,
+          "maxAttempts": 3
+        },
+        {
+          "platform": "codeforces",
+          "problemId": "1012E",
+          "attempts": 1,
+          "maxAttempts": 3
+        }
+      ],
+      "errors": [
+        {
+          "scope": "translate",
+          "message": "abc490_g: translation unparsable"
+        }
+      ]
+    },
     {
       "startedAt": "2026-12-26T14:59:10.875Z",
       "aiCalls": [
@@ -22097,702 +23378,6 @@
       "trigger": "schedule",
       "runId": 50498101990,
       "sha": "d8eeb50",
-      "fetched": [],
-      "stats": {
-        "new": 0,
-        "updated": 0,
-        "failed": 0,
-        "translated": 0,
-        "pendingCount": 16076
-      },
-      "platforms": {
-        "atcoder": {
-          "contests": 0,
-          "new": 0,
-          "updated": 0,
-          "failed": 0
-        },
-        "codeforces": {
-          "contests": 0,
-          "new": 0,
-          "updated": 0,
-          "failed": 0
-        },
-        "nowcoder": {
-          "contests": 0,
-          "new": 0,
-          "updated": 0,
-          "failed": 0
-        },
-        "luogu": {
-          "contests": 0,
-          "new": 0,
-          "updated": 0,
-          "failed": 0
-        },
-        "cf-gyms": {
-          "contests": 0,
-          "new": 0,
-          "updated": 0,
-          "failed": 0
-        }
-      },
-      "translateQueue": 0,
-      "translateAttempted": 0,
-      "notesQueue": 0,
-      "notesTranslated": 0,
-      "incomplete": [],
-      "nextPlan": [
-        {
-          "platform": "codeforces",
-          "problemId": "1000A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1000B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1000C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1000D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1000E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1000F",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1000G",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1001A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1001B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1001C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1001D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1001E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1001F",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1001G",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1001H",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1001I",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002A1",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002A2",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002A3",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002A4",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002B1",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002B2",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002B3",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002B4",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002C1",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002C2",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002D1",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002D2",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002D3",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002E1",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1002E2",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1003A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1003B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1003C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1003D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1003E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1003F",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1004A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1004B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1004C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1004D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1004E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1004F",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1005A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1005B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1005C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1005D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1005E1",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1005E2",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1005F",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1006A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1006B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1006C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1006D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1006E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1006F",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1007A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1007B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1007C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1007D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1007E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1008A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1008B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1008C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1008D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1008E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1009A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1009B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1009C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1009D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1009E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1009F",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1009G",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "100A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "100B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "100C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "100D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "100E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "100F",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "100G",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "100H",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "100I",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "100J",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1010A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1010B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1010C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1010D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1010E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1010F",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1011A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1011B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1011C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1011D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1011E",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1011F",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1012A",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1012B",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1012C",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1012D",
-          "attempts": 1,
-          "maxAttempts": 3
-        },
-        {
-          "platform": "codeforces",
-          "problemId": "1012E",
-          "attempts": 1,
-          "maxAttempts": 3
-        }
-      ],
-      "errors": []
-    },
-    {
-      "startedAt": "2026-12-19T08:06:41.450Z",
-      "aiCalls": [
-        {
-          "at": "2026-12-19T08:07:29.819Z",
-          "durationMs": 27086,
-          "task": "探活",
-          "target": "atcoder,codeforces,nowcoder,luogu",
-          "attempt": 1,
-          "httpStatus": 200,
-          "responseOk": true,
-          "input": 4154,
-          "output": 13,
-          "cached": 3456,
-          "total": 4167
-        },
-        {
-          "at": "2026-12-19T08:19:01.580Z",
-          "durationMs": 4802,
-          "task": "探活",
-          "target": "cf-gyms",
-          "attempt": 1,
-          "httpStatus": 200,
-          "responseOk": true,
-          "input": 4154,
-          "output": 13,
-          "cached": 3456,
-          "total": 4167
-        },
-        {
-          "at": "2026-12-19T08:19:06.815Z",
-          "durationMs": 55535,
-          "task": "judge",
-          "target": "codeforces:2297e",
-          "attempt": 1,
-          "httpStatus": 200,
-          "responseOk": true,
-          "input": 11559,
-          "output": 2838,
-          "cached": 7808,
-          "total": 14397
-        }
-      ],
-      "durationMs": 802583,
-      "trigger": "schedule",
-      "runId": 50463284185,
-      "sha": "6aa117e",
       "fetched": [],
       "stats": {
         "new": 0,
