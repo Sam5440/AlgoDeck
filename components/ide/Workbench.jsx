@@ -89,11 +89,11 @@ export function ProblemsList({ diags, filePath, lang, status }) {
 export function StatusItem({ children, title, onClick, className = "" }) {
   const cls = `flex h-full shrink-0 items-center gap-1 px-[5px] ${onClick ? "cursor-pointer hover:bg-[color:var(--vsc-statusbar-hover)]" : ""} ${className}`;
   return onClick ? (
-    <button type="button" title={title} onClick={onClick} className={cls}>
+    <button type="button" title={title} data-tip={title} onClick={onClick} className={cls}>
       {children}
     </button>
   ) : (
-    <span title={title} className={cls}>
+    <span title={title} data-tip={title} className={cls}>
       {children}
     </span>
   );

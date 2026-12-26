@@ -310,6 +310,89 @@ body.problem-ide-open {
   --compiler-site-min: 320px;
 }
 
+/* 题目页内嵌 IDE 全屏：
+   - 页面内全屏（第一颗按钮）：IDE 自身以 .ide-pseudo-fullscreen 铺满，题面走悬浮窗；
+   - 浏览器全屏（第二颗按钮）：整个文档全屏但隐藏站点顶栏/页脚。用户此前点过
+     页面内全屏按钮 → 题面悬浮（body.problem-ide-float-layout）；否则题面与 IDE
+     左右双栏（body.problem-ide-split-layout）。 */
+body.problem-ide-page-fs,
+body.problem-ide-screen-fs {
+  overflow: hidden;
+}
+/* 页面内全屏：把 .compiler-box 本身固定为全视口（保留 translateX(0)，
+   避免移除 transform 导致 Monaco 行层在 Chromium 中不绘制），内部的
+   .ide-pseudo-fullscreen 以它为 containing block，同样铺满整个视口。 */
+body.problem-ide-page-fs .compiler-track {
+  position: relative;
+  z-index: 60;
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+body.problem-ide-page-fs .compiler-box {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  border-left: 0;
+  transform: translateX(0) !important;
+  pointer-events: auto;
+}
+body.problem-ide-screen-fs .compiler-workspace {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  align-items: stretch;
+}
+body.problem-ide-screen-fs .site-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+body.problem-ide-screen-fs .site-shell > header,
+body.problem-ide-screen-fs .site-shell > footer {
+  display: none;
+}
+body.problem-ide-screen-fs .site-shell main {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: none !important;
+  width: 100% !important;
+  overflow: auto;
+}
+body.problem-ide-screen-fs .compiler-track {
+  position: relative;
+  top: auto;
+  height: 100vh;
+  height: 100dvh;
+}
+/* 内嵌 IDE 上方保留 26px 的题目/关闭条，内部工作台改为填满剩余高度，
+   避免 100dvh 加上标题条后底部溢出 26px。 */
+body.problem-ide-screen-fs #compiler-panel .vsc {
+  height: 100% !important;
+}
+body.problem-ide-screen-fs.problem-ide-float-layout .site-shell {
+  display: none;
+}
+body.problem-ide-screen-fs.problem-ide-float-layout .compiler-track {
+  flex: 0 0 100vw;
+  width: 100vw;
+  max-width: 100vw;
+}
+body.problem-ide-screen-fs.problem-ide-float-layout .compiler-box {
+  width: 100vw;
+  max-width: 100vw;
+  border-left: 0;
+}
+/* 页面内全屏时站点层被 IDE 盖住，但左侧 AI/翻译浮栏仍需保持可点。 */
+body.problem-ide-page-fs .lang-fab {
+  z-index: 63;
+}
+
 /* Markdown 预览：禁止段落内部横向滚动（题面样式的 overflow-x:auto 是给卡片
    宽度的，IDE 分屏里会让每段都出现横向滚动条），长单词/URL 直接换行。 */
 .md-preview .md-body p,

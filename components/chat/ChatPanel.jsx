@@ -235,8 +235,13 @@ function Workspace({ pageProblem, drafts, onClose }) {
 
   useEffect(() => {
     chatClient.attach(scope);
+    chatClient.setViewing(scope, true);
     setView(chatClient.viewOf(scope));
-    return chatClient.subscribe(scope, setView);
+    const unsubscribe = chatClient.subscribe(scope, setView);
+    return () => {
+      unsubscribe();
+      chatClient.setViewing(scope, false);
+    };
   }, [scope]);
   useEffect(() => {
     if (problem) updateChatGroup(scope, { problem });

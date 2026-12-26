@@ -12,6 +12,7 @@ import PwaRegister from '@/components/PwaRegister';
 import VersionUpdateModal from '@/components/VersionUpdateModal';
 import { ProblemIdeHost } from '@/components/ide/ProblemIde';
 import ToastHost from '@/components/ui/ToastHost';
+import HoverTipLayer from '@/components/ui/HoverTipLayer';
 import { SettingsProvider } from '@/components/settings';
 import GithubMark from '@/components/GithubMark';
 import { BUILD_ID } from '@/lib/build-id.mjs';
@@ -163,6 +164,7 @@ export default function RootLayout({ children }) {
             <div className="compiler-track" id="compiler-dock-root" />
           </div>
           <LanguageSidebar />
+          <HoverTipLayer />
           <OfflineIndicator />
           <ToastHost />
           <PwaRegister />

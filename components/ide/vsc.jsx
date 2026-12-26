@@ -54,6 +54,7 @@ export function ActionButton({ icon: Icon, title, onClick, disabled, active, cla
     <button
       type="button"
       title={title}
+      data-tip={title}
       aria-label={title}
       onClick={onClick}
       disabled={disabled}

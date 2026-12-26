@@ -19,7 +19,13 @@ export default function LanguageSidebar() {
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    const ready = () => window.dispatchEvent(new Event('ac-lang-fab-ready'));
+    ready();
+    const raf = requestAnimationFrame(ready);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   // 点击浮标外部或按 Esc 收起展开层
   useEffect(() => {
@@ -102,11 +108,14 @@ export default function LanguageSidebar() {
   );
 
   return (
-    <div className="lang-fab fixed bottom-5 left-4 z-40" ref={rootRef}>
-      {expanded && list('mb-2')}
+    <div className="lang-fab fixed bottom-5 left-4 z-40 flex flex-col items-center gap-2" ref={rootRef}>
+      {expanded && list('')}
+      <div id="lang-fab-ai-slot" className="flex flex-col items-center gap-2" />
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
+        title="题面语言：切换英文 / 中文渠道 / 对照"
+        data-tip="题面语言：切换英文 / 中文渠道 / 对照"
         className="flex size-10 items-center justify-center rounded-full border bg-card text-sm font-medium shadow-lg transition-colors hover:text-foreground"
         aria-label="题面语言"
         aria-expanded={expanded}

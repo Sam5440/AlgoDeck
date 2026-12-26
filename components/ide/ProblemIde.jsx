@@ -34,6 +34,10 @@ const IdePage = dynamic(() => import("@/components/ide/IdePage"), {
   ),
 });
 
+const ProblemFloatWindow = dynamic(() => import("@/components/ide/ProblemFloatWindow"), {
+  ssr: false,
+});
+
 const MOBILE_QUERY = "(max-width: 767.98px), (max-width: 920px) and (max-height: 500px)";
 
 /**
@@ -89,6 +93,12 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
   // 题目 / IDE 分栏宽度（px）：null = 跟随 CSS 默认 50vw；拖动左缘手柄调整
   const [panelW, setPanelW] = useState(null);
   const [resizing, setResizing] = useState(false);
+  // 全屏布局：页面内全屏始终是「IDE 全屏 + 题面悬浮窗」；浏览器全屏按用户此前
+  // 是否点过页面内全屏按钮，在「双栏」与「题面悬浮」之间选择。
+  const [pageFullscreen, setPageFullscreen] = useState(false);
+  const [screenFullscreen, setScreenFullscreen] = useState(false);
+  const [screenFloatLayout, setScreenFloatLayout] = useState(false);
+  const floatPrefRef = useRef(false);
   const panelRef = useRef(null);
   const { triggerRef, closeRef } = usePanelFocus(open, panelRef);
 
@@ -121,6 +131,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
           : window.innerWidth >= 1024,
     );
     setPanelW(Number.isFinite(s.problemIdeWidth) ? s.problemIdeWidth : null);
+    floatPrefRef.current = s.problemIdeFullscreenFloat === true;
     setMounted(true);
   }, []);
 
@@ -147,6 +158,92 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     document.body.classList.toggle("compiler-cover-mode", isMobile);
     return () => document.body.classList.remove("compiler-cover-mode");
   }, [isMobile, mounted]);
+
+  // 全屏状态 → body 类：布局/层级由 globals.css 统一接管（题目页外壳隐藏、
+  // 双栏或悬浮题面），组件卸载时完整清理，避免离开题目页后残留全屏样式。
+  const floatLayout = pageFullscreen || (screenFullscreen && screenFloatLayout);
+  useLayoutEffect(() => {
+    if (!mounted) return;
+    const body = document.body;
+    body.classList.toggle("problem-ide-page-fs", pageFullscreen);
+    body.classList.toggle("problem-ide-screen-fs", screenFullscreen);
+    body.classList.toggle("problem-ide-float-layout", floatLayout);
+    body.classList.toggle("problem-ide-split-layout", screenFullscreen && !screenFloatLayout);
+    return () => {
+      body.classList.remove(
+        "problem-ide-page-fs",
+        "problem-ide-screen-fs",
+        "problem-ide-float-layout",
+        "problem-ide-split-layout",
+      );
+    };
+  }, [mounted, pageFullscreen, screenFullscreen, screenFloatLayout, floatLayout]);
+
+  useEffect(() => {
+    if (open || !mounted) return;
+    setPageFullscreen(false);
+    if (document.fullscreenElement?.contains(document.body)) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }, [open, mounted]);
+
+  useEffect(() => {
+    if (!mounted) return undefined;
+    const sync = () => {
+      const active = Boolean(document.fullscreenElement);
+      setScreenFullscreen(active);
+      if (active) {
+        setPageFullscreen(false);
+        setScreenFloatLayout(floatPrefRef.current);
+      }
+    };
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, [mounted]);
+
+  const exitAllFullscreen = useCallback(async () => {
+    if (document.fullscreenElement) await document.exitFullscreen?.().catch(() => {});
+    setPageFullscreen(false);
+  }, []);
+
+  const togglePageFullscreen = useCallback(async () => {
+    if (document.fullscreenElement) await document.exitFullscreen?.().catch(() => {});
+    // 「此前是否点过第一个全屏按钮」用于决定浏览器全屏时的题面布局；点击即记住。
+    floatPrefRef.current = true;
+    saveCpSettings({ problemIdeFullscreenFloat: true });
+    setPageFullscreen((value) => !value);
+  }, []);
+
+  const toggleScreenFullscreen = useCallback(async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen?.().catch(() => {});
+      return;
+    }
+    try {
+      const root = document.documentElement;
+      if (!root?.requestFullscreen) throw new Error("unsupported");
+      setPageFullscreen(false);
+      setScreenFloatLayout(floatPrefRef.current);
+      await root.requestFullscreen();
+    } catch {
+      // Fullscreen API 不可用时退化到页面内全屏（保持此前记住的布局偏好）
+      setPageFullscreen(true);
+    }
+  }, []);
+
+  // Esc 退出页面内全屏时不要顺带触发下方的「关闭 IDE」逻辑。
+  useEffect(() => {
+    if (!pageFullscreen) return undefined;
+    const onKey = (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest('dialog,[role="dialog"],[role="menu"],[role="listbox"]')) return;
+      e.preventDefault();
+      setPageFullscreen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [pageFullscreen]);
 
   const openTouchedRef = useRef(false);
   const setOpenSaved = useCallback((next) => {
@@ -226,6 +323,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
         setOpenSaved((v) => !v);
         return;
       }
+      if (pageFullscreen || screenFullscreen) return;
       if (e.key !== "Escape" || e.defaultPrevented) return;
       // 快速打开 / 右键菜单 / 设置对话框等弹层自己处理 Esc，别顺带把 IDE 关掉
       if (e.target instanceof Element && e.target.closest('dialog,[role="dialog"],[role="menu"],[role="listbox"]')) return;
@@ -238,9 +336,25 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
       window.removeEventListener("ysc-compiler-toggle", toggle);
       document.removeEventListener("keydown", onKey);
     };
-  }, [mounted, setOpenSaved]);
+  }, [mounted, setOpenSaved, pageFullscreen, screenFullscreen]);
+
+  useEffect(
+    () => () => {
+      if (document.fullscreenElement?.contains(document.body)) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    },
+    [],
+  );
 
   const close = useCallback(() => setOpenSaved(false), [setOpenSaved]);
+  const fullscreenState = {
+    fullscreen: screenFullscreen,
+    pageFullscreen,
+    toggleFullscreen: toggleScreenFullscreen,
+    togglePageFullscreen,
+    exitPageFullscreen: exitAllFullscreen,
+  };
 
   if (!mounted || !portalRoot) return null;
 
@@ -317,11 +431,26 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
           </div>
           <div className="min-h-0 flex-1">
             {everOpened ? (
-              <IdePage embedded visible={open} problemSeed={seed} problemOverride={problemData} onClose={close} />
+              <IdePage
+                embedded
+                visible={open}
+                problemSeed={seed}
+                problemOverride={problemData}
+                onClose={close}
+                fullscreenState={fullscreenState}
+              />
             ) : null}
           </div>
         </aside>,
         portalRoot,
+      )}
+      {floatLayout && createPortal(
+        <ProblemFloatWindow
+          problem={problemData}
+          title={problem ? `${problem.index ?? ''} ${problem.titleZh || problem.title || ''}`.trim() : ''}
+          onClose={exitAllFullscreen}
+        />,
+        document.body,
       )}
     </>
   );

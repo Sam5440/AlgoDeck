@@ -230,6 +230,11 @@ export default function IdePage({
   problemOverride = null,
   /** 嵌入模式的关闭回调（标题栏 × / 外部）。 */
   onClose = null,
+  /**
+   * 题目页宿主接管全屏状态时传入（/ide 独立页仍用内部状态）：
+   * { fullscreen, pageFullscreen, toggleFullscreen, togglePageFullscreen, exitPageFullscreen }
+   */
+  fullscreenState = null,
 }) {
   const router = useRouter();
   const wb = useWorkbenchLayout({ compact: embedded });
@@ -239,8 +244,10 @@ export default function IdePage({
   const fileMgrRef = useRef(null); // 文件管理的命令式入口（新建/上传），给快捷键用
   const [recent, setRecent] = useState([]);
   const [cursor, setCursor] = useState({ line: 1, col: 1, sel: 0 });
-  const [fullscreen, setFullscreen] = useState(false);
-  const [pseudoFs, setPseudoFs] = useState(false); // 页面内全屏（CSS 铺满视口；也是 Fullscreen API 不可用时的兜底）
+  const [internalFullscreen, setInternalFullscreen] = useState(false);
+  const [internalPseudoFs, setInternalPseudoFs] = useState(false); // 页面内全屏（CSS 铺满视口；也是 Fullscreen API 不可用时的兜底）
+  const fullscreen = fullscreenState ? Boolean(fullscreenState.fullscreen) : internalFullscreen;
+  const pseudoFs = fullscreenState ? Boolean(fullscreenState.pageFullscreen) : internalPseudoFs;
   const ideRef = useRef(null);
 
   const [mounted, setMounted] = useState(false);
@@ -1498,39 +1505,52 @@ export default function IdePage({
 
   /* ---------- 全屏（仅 IDE 元素） ---------- */
   useEffect(() => {
-    const sync = () => setFullscreen(document.fullscreenElement === ideRef.current);
+    if (fullscreenState) return;
+    const sync = () => setInternalFullscreen(document.fullscreenElement === ideRef.current);
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
-  }, []);
+  }, [fullscreenState]);
   useEffect(() => {
     if (!pseudoFs) return;
-    const onKey = (e) => e.key === "Escape" && setPseudoFs(false);
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      if (fullscreenState?.exitPageFullscreen) fullscreenState.exitPageFullscreen();
+      else setInternalPseudoFs(false);
+    };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [pseudoFs]);
+  }, [pseudoFs, fullscreenState]);
   const isFull = fullscreen || pseudoFs;
   /** 屏幕全屏：Fullscreen API（浏览器级，隐藏浏览器 UI）；不可用时退化为页面内全屏。 */
   const toggleFullscreen = useCallback(async () => {
+    if (fullscreenState?.toggleFullscreen) {
+      await fullscreenState.toggleFullscreen();
+      return;
+    }
     const el = ideRef.current;
     if (!el) return;
     if (document.fullscreenElement) return document.exitFullscreen?.();
     try {
       if (!el.requestFullscreen) throw new Error("unsupported");
-      setPseudoFs(false);
+      setInternalPseudoFs(false);
       await el.requestFullscreen();
     } catch {
-      setPseudoFs(true);
+      setInternalPseudoFs(true);
     }
-  }, []);
+  }, [fullscreenState]);
   /** 页面内全屏：IDE 铺满浏览器视口（盖住站点顶栏），保留浏览器标签 / 地址栏。 */
   const togglePageFullscreen = useCallback(async () => {
+    if (fullscreenState?.togglePageFullscreen) {
+      await fullscreenState.togglePageFullscreen();
+      return;
+    }
     if (document.fullscreenElement) await document.exitFullscreen?.().catch(() => {});
-    setPseudoFs((v) => !v);
-  }, []);
+    setInternalPseudoFs((v) => !v);
+  }, [fullscreenState]);
   const toggleFullscreenRef = useRef(toggleFullscreen);
   toggleFullscreenRef.current = toggleFullscreen;
 
