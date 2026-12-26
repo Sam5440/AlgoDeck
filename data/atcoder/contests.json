@@ -1,5 +1,16 @@
 [
   {
+    "id": "abc490",
+    "platform": "atcoder",
+    "title": "AtCoder Goods Programming Contest (AtCoder Beginner Contest 490)",
+    "startTime": "2026-12-26T12:00:00.000Z",
+    "durationSeconds": 6000,
+    "ratedRange": "~ 1999",
+    "url": "https://atcoder.jp/contests/abc490",
+    "problems": [],
+    "titleZh": "AtCoder Goods 编程大赛（第 490 场 AtCoder Beginner Contest）"
+  },
+  {
     "id": "abc489",
     "platform": "atcoder",
     "title": "ユニークビジョンプログラミングコンテスト2026 クリスマス（AtCoder Beginner Contest 489）",

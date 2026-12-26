@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-25T15:07:39.018Z",
-  "contentHash": "7032079692fe19efb4a10092ba4d91047eea66569426798b357ce5e68c26813f",
+  "generatedAt": "2026-12-26T15:11:29.763Z",
+  "contentHash": "d903d01ed26679b4ec6e481c8102a98c4d4cccdc2d9ae4fc3b89caec80ade81b",
   "schemaVersion": 2,
   "stats": {
     "problems": 33277,
-    "contests": 6529,
+    "contests": 6530,
     "translated": 33239,
     "byPlatform": {
       "atcoder": {
-        "contests": 800,
+        "contests": 801,
         "problems": 3075,
         "translated": 3075
       },
@@ -35,6 +35,15 @@
     }
   },
   "recentContests": [
+    {
+      "id": "abc490",
+      "platform": "atcoder",
+      "title": "AtCoder Goods Programming Contest (AtCoder Beginner Contest 490)",
+      "titleZh": "AtCoder Goods 编程大赛（第 490 场 AtCoder Beginner Contest）",
+      "startTime": "2026-12-26T12:00:00.000Z",
+      "problemCount": 0,
+      "translatedCount": 0
+    },
     {
       "id": "146161",
       "platform": "nowcoder",
@@ -133,15 +142,6 @@
       "startTime": "2026-12-14T14:35:00.000Z",
       "problemCount": 6,
       "translatedCount": 6
-    },
-    {
-      "id": "agc080",
-      "platform": "atcoder",
-      "title": "AtCoder Grand Contest 080",
-      "titleZh": "第 080 场 AtCoder Grand Contest",
-      "startTime": "2026-12-13T12:00:00.000Z",
-      "problemCount": 5,
-      "translatedCount": 5
     }
   ],
   "recentProblems": [
