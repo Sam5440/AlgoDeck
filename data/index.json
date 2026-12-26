@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-26T19:49:00.552Z",
-  "contentHash": "96edfb6d0346f954badfa53c028d14ae38a049165e0b8a0d97b70a700a252b69",
+  "generatedAt": "2026-12-26T23:58:44.274Z",
+  "contentHash": "24e53e35cbe067c4ad55d6fa5822de7fdaae33a3107a872e8a30a20c5a425094",
   "schemaVersion": 2,
   "stats": {
     "problems": 33290,
     "contests": 6531,
-    "translated": 33251,
+    "translated": 33252,
     "byPlatform": {
       "atcoder": {
         "contests": 801,
         "problems": 3082,
-        "translated": 3081
+        "translated": 3082
       },
       "codeforces": {
         "contests": 2019,
@@ -51,7 +51,7 @@
       "titleZh": "AtCoder Goods 编程大赛（第 490 场 AtCoder Beginner Contest）",
       "startTime": "2026-12-26T12:00:00.000Z",
       "problemCount": 7,
-      "translatedCount": 6
+      "translatedCount": 7
     },
     {
       "id": "146161",
@@ -166,6 +166,7 @@
       "title": "Fish Love Bottle",
       "titleZh": "鱼喜欢瓶盖",
       "difficulty": null,
+      "judgeType": "traditional",
       "translated": true,
       "fetched": true,
       "reuseOf": null
@@ -178,6 +179,7 @@
       "title": "Between Neighbors",
       "titleZh": "相邻元素之间",
       "difficulty": null,
+      "judgeType": "program",
       "translated": true,
       "fetched": true,
       "reuseOf": null
@@ -190,6 +192,7 @@
       "title": "As for Me, I Like Myself Very Much",
       "titleZh": "至于我，我非常喜欢自己",
       "difficulty": null,
+      "judgeType": "traditional",
       "translated": true,
       "fetched": true,
       "reuseOf": null
@@ -202,6 +205,7 @@
       "title": "Pochita the Rock!",
       "titleZh": "摇滚波奇塔！",
       "difficulty": null,
+      "judgeType": "interactive",
       "translated": true,
       "fetched": true,
       "reuseOf": null
@@ -307,6 +311,7 @@
       "title": "Pochita the Rock!",
       "titleZh": "摇滚波奇塔！",
       "difficulty": null,
+      "judgeType": "interactive",
       "translated": true,
       "fetched": true,
       "reuseOf": null,
@@ -334,6 +339,7 @@
       "title": "Fish Love Bottle",
       "titleZh": "鱼喜欢瓶盖",
       "difficulty": null,
+      "judgeType": "traditional",
       "translated": true,
       "fetched": true,
       "reuseOf": null,
@@ -347,6 +353,7 @@
       "title": "Between Neighbors",
       "titleZh": "相邻元素之间",
       "difficulty": null,
+      "judgeType": "program",
       "translated": true,
       "fetched": true,
       "reuseOf": null,
@@ -360,6 +367,7 @@
       "title": "As for Me, I Like Myself Very Much",
       "titleZh": "至于我，我非常喜欢自己",
       "difficulty": null,
+      "judgeType": "traditional",
       "translated": true,
       "fetched": true,
       "reuseOf": null,
@@ -385,10 +393,10 @@
       "contestId": "abc490",
       "index": "G",
       "title": "Line of 8 Colors",
-      "titleZh": null,
+      "titleZh": "八种颜色的队列",
       "difficulty": 2781,
       "judgeType": "traditional",
-      "translated": false,
+      "translated": true,
       "fetched": true,
       "reuseOf": null,
       "fetchedAt": "2026-12-26T19:29:13.735Z"
@@ -20728,10 +20736,10 @@
       "contestId": "abc490",
       "index": "G",
       "title": "Line of 8 Colors",
-      "titleZh": null,
+      "titleZh": "八种颜色的队列",
       "difficulty": 2781,
       "judgeType": "traditional",
-      "translated": false,
+      "translated": true,
       "fetched": true,
       "reuseOf": null
     },
@@ -143071,6 +143079,7 @@
       "title": "Fish Love Bottle",
       "titleZh": "鱼喜欢瓶盖",
       "difficulty": null,
+      "judgeType": "traditional",
       "translated": true,
       "fetched": true,
       "reuseOf": null
@@ -143083,6 +143092,7 @@
       "title": "Between Neighbors",
       "titleZh": "相邻元素之间",
       "difficulty": null,
+      "judgeType": "program",
       "translated": true,
       "fetched": true,
       "reuseOf": null
@@ -143095,6 +143105,7 @@
       "title": "As for Me, I Like Myself Very Much",
       "titleZh": "至于我，我非常喜欢自己",
       "difficulty": null,
+      "judgeType": "traditional",
       "translated": true,
       "fetched": true,
       "reuseOf": null
@@ -143107,6 +143118,7 @@
       "title": "Pochita the Rock!",
       "titleZh": "摇滚波奇塔！",
       "difficulty": null,
+      "judgeType": "interactive",
       "translated": true,
       "fetched": true,
       "reuseOf": null
