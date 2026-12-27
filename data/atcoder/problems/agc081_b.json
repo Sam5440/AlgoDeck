@@ -1,0 +1,43 @@
+{
+  "id": "agc081_b",
+  "platform": "atcoder",
+  "contestId": "agc081",
+  "index": "B",
+  "title": "Simultaneous Reflection",
+  "titleZh": "同时镜像",
+  "url": "https://atcoder.jp/contests/agc081/tasks/agc081_b",
+  "difficulty": 2641,
+  "tags": [],
+  "points": 800,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nThere are $N$ squirrels numbered $1$ to $N$. Squirrel $i$ is at coordinate $A_i$ on a number line and wants to move to coordinate $B_i$.\n\nYou may perform the following operation any number of times between $0$ and $30$, inclusive.\n\n1. Choose an **integer** $c$ satisfying $|c|\\le 10^{15}$.\n2. For each squirrel, choose one of the following two actions.\n- Reflect the squirrel about $c$. Formally, if its current coordinate is $x$, move it to coordinate $2c-x$.\n  - Do nothing.\n\nYour goal is to satisfy the following condition after all the operations.\n\n- For every integer $i$ from $1$ to $N$, squirrel $i$ is at coordinate $B_i$.\n\nDetermine whether you can achieve this goal. If you can, give one sequence of operations that achieves it.\n\n## Constraints\n\n- $1\\le N\\le 3000$\n- $0\\le A_i,B_i\\le 10^9$\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format.\n\n$N$\\\n$A_1$ $A_2$ $\\dots$ $A_N$\\\n$B_1$ $B_2$ $\\dots$ $B_N$\n\n## Output\n\nIf it is impossible to achieve the goal, print `No`.\n\nOtherwise, print one sequence of operations that achieves the goal in the following format.\n\nYes\\\n$K$\\\n$C_1$ $S_1$\\\n$C_2$ $S_2$\\\n$\\vdots$\\\n$C_K$ $S_K$\n\nThe variables must satisfy the following conditions.\n\n- $K$ is the number of operations and must satisfy $0\\le K\\le 30$.\n- $C_i$ is the integer chosen in the $i$-th operation and must satisfy $|C_i|\\le 10^{15}$.\n- $S_i$ is a string of length $N$ consisting of `o` and `x` that specifies the actions in the $i$-th operation. Its $j$-th character is `o` if you reflect squirrel $j$ about $C_i$ and `x` if you do nothing to squirrel $j$.\n- After the $K$ operations, squirrel $i$ must be at coordinate $B_i$ for every integer $i$ from $1$ to $N$.",
+  "statementZhMd": "## 题目描述\n\n有 $N$ 只松鼠，编号为 $1$ 到 $N$。松鼠 $i$ 位于数轴上的坐标 $A_i$ 处，希望移动到坐标 $B_i$ 处。\n\n你可以执行以下操作任意次，操作次数须在 $0$ 到 $30$ 之间（含两端）。\n\n1. 选择一个满足 $|c|\\le 10^{15}$ 的**整数** $c$。\n2. 对于每只松鼠，选择以下两种行动之一。\n- 将这只松鼠关于 $c$ 对称移动。具体而言，若它当前的坐标为 $x$，则将其移动到坐标 $2c-x$ 处。\n  - 不做任何操作。\n\n你的目标是在所有操作结束后满足以下条件。\n\n- 对于从 $1$ 到 $N$ 的每个整数 $i$，松鼠 $i$ 都位于坐标 $B_i$ 处。\n\n请判断能否实现这一目标。如果可以，请给出一个能够实现目标的操作序列。\n\n## 约束条件\n\n- $1\\le N\\le 3000$\n- $0\\le A_i,B_i\\le 10^9$\n- 所有输入值均为整数。\n\n## 输入格式\n\n输入通过标准输入以如下格式给出。\n\n$N$\\\n$A_1$ $A_2$ $\\dots$ $A_N$\\\n$B_1$ $B_2$ $\\dots$ $B_N$\n\n## 输出格式\n\n如果无法实现目标，输出 `No`。\n\n否则，按以下格式输出一个能够实现目标的操作序列。\n\nYes\\\n$K$\\\n$C_1$ $S_1$\\\n$C_2$ $S_2$\\\n$\\vdots$\\\n$C_K$ $S_K$\n\n各变量必须满足以下条件。\n\n- $K$ 表示操作次数，必须满足 $0\\le K\\le 30$。\n- $C_i$ 表示第 $i$ 次操作选择的整数，必须满足 $|C_i|\\le 10^{15}$。\n- $S_i$ 是一个长度为 $N$、由 `o` 和 `x` 组成的字符串，用于指定第 $i$ 次操作中各只松鼠的行动。如果将松鼠 $j$ 关于 $C_i$ 对称移动，则其第 $j$ 个字符为 `o`；如果不对松鼠 $j$ 做任何操作，则为 `x`。\n- 在 $K$ 次操作结束后，对于从 $1$ 到 $N$ 的每个整数 $i$，松鼠 $i$ 都必须位于坐标 $B_i$ 处。",
+  "samples": [
+    {
+      "input": "2\n0 6\n2 8\n",
+      "output": "Yes\n2\n1 ox\n7 xo\n",
+      "note": "Perform $2$ operations.\n\n- In the first operation, choose $c=1$ and move only squirrel $1$, which moves to coordinate $2$.\n- In the second operation, choose $c=7$ and move only squirrel $2$, which moves to coordinate $8$.\n\nAfter the operations, squirrels $1$ and $2$ are at coordinates $2$ and $8$, respectively, so the goal is achieved.",
+      "noteZh": "进行 $2$ 次操作。\n\n- 第一次操作中，选择 $c=1$，只移动松鼠 $1$，它会移动到坐标 $2$。\n- 第二次操作中，选择 $c=7$，只移动松鼠 $2$，它会移动到坐标 $8$。\n\n操作后，松鼠 $1$ 和 $2$ 分别位于坐标 $2$ 和 $8$，因此达成了目标。"
+    },
+    {
+      "input": "3\n1 2 3\n4 5 6\n",
+      "output": "No\n"
+    },
+    {
+      "input": "10\n0 0 0 0 0 0 0 0 0 0\n10 12 14 16 18 20 22 24 26 28\n",
+      "output": "Yes\n6\n5 oxxxxxxxxo\n6 xoxxxxxxox\n7 xxoxxxxoxx\n8 xxxoxxoxxx\n9 xxxxooxxxx\n19 xxxxxooooo\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-27T18:57:15.904Z",
+  "translatedAt": "2026-12-27T18:58:31.651Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-27T18:58:48.629Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "program",
+    "fingerprint": "98d62cb868083aa35b3fae52",
+    "source": "function check(input, expected, actual) {\n  // 判定原理：整数中心反射保持坐标的奇偶性。本题给定的坐标范围内，\n  // 每只松鼠起点与终点同奇偶也是存在至多30次操作的充分条件。\n  // 可依次使用中心2^29、2^28、……、1：对任意起点，所得可达点\n  // 覆盖区间[0,2^30]内所有与其同奇偶的整数，各只松鼠可独立选择动作。\n  // 因此可独立判定No；对于Yes，直接模拟所给构造，不依赖标准输出。\n  function tokens(s) {\n    const t = s.trim();\n    return t === '' ? [] : t.split(/\\s+/);\n  }\n  function integer(s) {\n    return typeof s === 'string' && /^[+-]?[0-9]+$/.test(s);\n  }\n\n  // 数据解析：输入只有一组，所有坐标和反射计算使用BigInt，避免精度损失。\n  const data = tokens(input);\n  if (data.length === 0 || !integer(data[0])) return '第1组输入缺少合法的松鼠数量N。';\n  const nBig = BigInt(data[0]);\n  if (nBig < 1n || nBig > 3000n) return '第1组输入的N应在1至3000之间。';\n  const n = Number(nBig);\n  if (data.length !== 1 + 2 * n) return '第1组输入坐标数量不符，期望恰有N个起点和N个终点。';\n  const a = [], b = [];\n  for (let i = 0; i < 2 * n; i++) {\n    const s = data[i + 1];\n    if (!integer(s)) return '第1组输入第' + (i + 1) + '个坐标不是合法整数。';\n    const v = BigInt(s);\n    if (v < 0n || v > 1000000000n) return '第1组输入第' + (i + 1) + '个坐标超出0至10^9。';\n    if (i < n) a.push(v); else b.push(v);\n  }\n\n  // 输出格式：严格区分Yes和No，拒绝空输出、额外内容和非法数字。\n  const out = tokens(actual);\n  if (out.length === 0) return '第1组输出为空，期望Yes或No。';\n  let mismatch = -1;\n  for (let i = 0; i < n; i++) {\n    if ((a[i] & 1n) !== (b[i] & 1n)) { mismatch = i; break; }\n  }\n  if (out[0] === 'No') {\n    if (out.length !== 1) return '第1组输出No后存在额外内容，期望仅输出No。';\n    if (mismatch === -1) return '第1组所有松鼠的起点与终点均同奇偶，存在合法构造，实际却输出No。';\n    return true;\n  }\n  if (out[0] !== 'Yes') return '第1组输出首项非法，期望Yes或No。';\n  if (out.length < 2 || !integer(out[1])) return '第1组缺少合法整数操作数K，期望0至30。';\n  const kBig = BigInt(out[1]);\n  if (kBig < 0n || kBig > 30n) return '第1组操作数K超出范围，期望0至30。';\n  const k = Number(kBig);\n  const required = 2 + 2 * k;\n  if (out.length !== required) return '第1组操作数据数量不符，期望' + k + '组中心和动作串，实际' + (out.length < required ? '内容不足。' : '存在额外内容。');\n\n  // 关键步骤：逐次验证中心范围和动作串，再严格执行反射x变为2c-x。\n  // 中间坐标没有题面限制，因此不额外限制其大小。\n  const pos = a.slice();\n  for (let step = 0; step < k; step++) {\n    const cs = out[2 + 2 * step];\n    const actions = out[3 + 2 * step];\n    if (!integer(cs)) return '第1组第' + (step + 1) + '次操作的中心不是合法整数。';\n    const c = BigInt(cs);\n    if (c < -1000000000000000n || c > 1000000000000000n) return '第1组第' + (step + 1) + '次操作的中心越界，期望绝对值不超过10^15。';\n    if (actions.length !== n) return '第1组第' + (step + 1) + '次操作的动作串长度应为' + n + '，实际为' + actions.length + '。';\n    for (let j = 0; j < n; j++) {\n      if (actions[j] === 'o') pos[j] = 2n * c - pos[j];\n      else if (actions[j] !== 'x') return '第1组第' + (step + 1) + '次操作动作串第' + (j + 1) + '位非法，期望o或x。';\n    }\n  }\n\n  // 边界与最终验证：K为0时也直接检查起终点；逐只核验最终位置。\n  for (let i = 0; i < n; i++) {\n    if (pos[i] !== b[i]) return '第1组松鼠' + (i + 1) + '最终坐标不符，期望' + b[i].toString() + '，实际为' + pos[i].toString() + '。';\n  }\n  return true;\n}"
+  }
+}

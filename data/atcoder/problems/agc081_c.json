@@ -1,0 +1,34 @@
+{
+  "id": "agc081_c",
+  "platform": "atcoder",
+  "contestId": "agc081",
+  "index": "C",
+  "title": "Bounded Flip",
+  "titleZh": "有界翻转",
+  "url": "https://atcoder.jp/contests/agc081/tasks/agc081_c",
+  "difficulty": 3521,
+  "tags": [],
+  "points": 1000,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nYou are given a string $S$ of length $N$ consisting of `0` and `1`. Let $S_i$ denote the $i$-th character of $S$.\n\nFind the maximum number of times you can perform the following operation.\n\n- Choose integers $l,r$ satisfying $1 \\le l \\lt r \\le N$ and $S_l=S_r=$ `1`, and flip every character of $S$ from the $l$-th through the $r$-th, inclusive. That is, replace each `0` in this range with `1` and each `1` with `0`.\n\nSince the answer can be very large, print it modulo $998244353$. It can be proved that regardless of your choices, after finitely many operations no further operation will be possible.\n\nEach input contains $T$ test cases. Solve each of them.\n\n## Constraints\n\n- $1 \\le T \\le 10^6$\n- $1 \\le N \\le 10^6$\n- The sum of $N$ over all test cases is at most $10^6$.\n- $T$ and $N$ are integers.\n- $S$ is a string of length $N$ consisting of `0` and `1`.\n\n## Input\n\nThe input is given from Standard Input in the following format.\n\n$T$\\\n$\\mathrm{case}_1$\\\n$\\vdots$\\\n$\\mathrm{case}_T$\n\nEach test case is given in the following format.\n\n$N$\\\n$S$\n\n## Output\n\nPrint the answers to the test cases in order, one per line.",
+  "statementZhMd": "## 题目描述\n\n给定一个长度为 $N$、仅由 `0` 和 `1` 组成的字符串 $S$。用 $S_i$ 表示 $S$ 的第 $i$ 个字符。\n\n求最多可以执行多少次以下操作。\n\n- 选择满足 $1 \\le l \\lt r \\le N$ 且 $S_l=S_r=$ `1` 的整数 $l,r$，将 $S$ 中第 $l$ 个到第 $r$ 个字符（包含两端）全部翻转。也就是说，将这个区间内的每个 `0` 替换为 `1`，每个 `1` 替换为 `0`。\n\n由于答案可能非常大，请输出答案对 $998244353$ 取模的结果。可以证明，无论如何选择，执行有限次操作后都将无法继续操作。\n\n每个输入包含 $T$ 组测试用例。请分别求解。\n\n## 约束条件\n\n- $1 \\le T \\le 10^6$\n- $1 \\le N \\le 10^6$\n- 所有测试用例的 $N$ 之和不超过 $10^6$。\n- $T$ 和 $N$ 均为整数。\n- $S$ 是一个长度为 $N$、仅由 `0` 和 `1` 组成的字符串。\n\n## 输入格式\n\n输入通过标准输入以如下格式给出。\n\n$T$\\\n$\\mathrm{case}_1$\\\n$\\vdots$\\\n$\\mathrm{case}_T$\n\n每组测试用例以如下格式给出。\n\n$N$\\\n$S$\n\n## 输出格式\n\n按顺序输出各组测试用例的答案，每行一个。",
+  "samples": [
+    {
+      "input": "4\n4\n1111\n6\n101011\n7\n0000000\n20\n01011010110100101100\n",
+      "output": "3\n5\n0\n261\n",
+      "note": "In the first test case, you can perform the following operations.\n\n- Choose $(l,r)=(2,3)$. Then `1111` becomes `1001`.\n- Choose $(l,r)=(1,4)$. Then `1001` becomes `0110`.\n- Choose $(l,r)=(2,3)$. Then `0110` becomes `0000`.\n\nThis gives $3$ operations. It is impossible to perform $4$ or more operations, so print $3$.\n\nIn the second test case, you can perform $5$ operations as follows.\n\n- `101011` $\\to$ `100101` $\\to$ `011001` $\\to$ `010110` $\\to$ `001010` $\\to$ `000100`\n\nNote that no operation is possible when there is only one `1` in the string.",
+      "noteZh": "在第一个测试用例中，你可以进行以下操作。\n\n- 选择 $(l,r)=(2,3)$。此时 `1111` 变为 `1001`。\n- 选择 $(l,r)=(1,4)$。此时 `1001` 变为 `0110`。\n- 选择 $(l,r)=(2,3)$。此时 `0110` 变为 `0000`。\n\n这样共进行了 $3$ 次操作。无法进行 $4$ 次或更多次操作，因此输出 $3$。\n\n在第二个测试用例中，你可以按如下方式进行 $5$ 次操作。\n\n- `101011` $\\to$ `100101` $\\to$ `011001` $\\to$ `010110` $\\to$ `001010` $\\to$ `000100`\n\n注意，当字符串中只有一个 `1` 时，无法进行任何操作。"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-27T18:57:18.104Z",
+  "translatedAt": "2026-12-27T18:58:28.437Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-27T18:58:47.904Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "8e404072d22c8e9afb33f458"
+  }
+}

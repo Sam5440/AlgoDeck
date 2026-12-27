@@ -1,0 +1,40 @@
+{
+  "id": "agc081_e",
+  "platform": "atcoder",
+  "contestId": "agc081",
+  "index": "E",
+  "title": "Permutations on Tree",
+  "titleZh": "树上的排列",
+  "url": "https://atcoder.jp/contests/agc081/tasks/agc081_e",
+  "difficulty": null,
+  "tags": [],
+  "points": 1300,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nYou are given $K$ permutations $P_1,P_2,\\ldots,P_K$ of $(1,2,\\ldots,N)$ and a sequence $W=(W_1,W_2,\\ldots,W_K)$ of $K$ positive integers. Let $P_{i,j}$ denote the $j$-th element of $P_i$.\n\nConsider a tree $T$ with $N$ vertices numbered $1$ to $N$. Let $\\operatorname{dist}_T(x,y)$ denote the number of edges on the simple path between vertices $x$ and $y$ in $T$.\n\nThe score of $T$ is defined by the following expression.\n\n$\\displaystyle \\sum_{i=1}^{K} W_i \\left(\\sum_{j=1}^{N-1} \\operatorname{dist}_T(P_{i,j},P_{i,j+1})\\right)$\n\nFind the minimum possible score of $T$.\n\n## Constraints\n\n- $2 \\leq N \\leq 50\\,000$\n- $1 \\leq K \\leq 10$\n- $1 \\leq W_i \\leq 10^6$ $(1 \\leq i \\leq K)$\n- $P_i$ is a permutation of $(1,2,\\ldots,N)$ $(1 \\leq i \\leq K)$.\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format.\n\n$N$ $K$\\\n$W_1$ $W_2$ $\\dots$ $W_{K}$\\\n$P_{1,1}$ $P_{1,2}$ $\\dots$ $P_{1,N}$\\\n$P_{2,1}$ $P_{2,2}$ $\\dots$ $P_{2,N}$\\\n$\\vdots$\\\n$P_{K,1}$ $P_{K,2}$ $\\dots$ $P_{K,N}$\n\n## Output\n\nPrint the minimum possible score of $T$.",
+  "statementZhMd": "## 题目描述\n\n给定 $K$ 个 $(1,2,\\ldots,N)$ 的排列 $P_1,P_2,\\ldots,P_K$，以及一个由 $K$ 个正整数组成的序列 $W=(W_1,W_2,\\ldots,W_K)$。用 $P_{i,j}$ 表示 $P_i$ 的第 $j$ 个元素。\n\n考虑一棵有 $N$ 个顶点的树 $T$，顶点编号为 $1$ 到 $N$。用 $\\operatorname{dist}_T(x,y)$ 表示 $T$ 中顶点 $x$ 与 $y$ 之间的简单路径上的边数。\n\n树 $T$ 的得分定义为以下表达式的值。\n\n$\\displaystyle \\sum_{i=1}^{K} W_i \\left(\\sum_{j=1}^{N-1} \\operatorname{dist}_T(P_{i,j},P_{i,j+1})\\right)$\n\n求树 $T$ 的得分的最小可能值。\n\n## 约束条件\n\n- $2 \\leq N \\leq 50\\,000$\n- $1 \\leq K \\leq 10$\n- $1 \\leq W_i \\leq 10^6$ $(1 \\leq i \\leq K)$\n- $P_i$ 是 $(1,2,\\ldots,N)$ 的一个排列 $(1 \\leq i \\leq K)$。\n- 所有输入值均为整数。\n\n## 输入格式\n\n输入通过标准输入以如下格式给出。\n\n$N$ $K$\\\n$W_1$ $W_2$ $\\dots$ $W_{K}$\\\n$P_{1,1}$ $P_{1,2}$ $\\dots$ $P_{1,N}$\\\n$P_{2,1}$ $P_{2,2}$ $\\dots$ $P_{2,N}$\\\n$\\vdots$\\\n$P_{K,1}$ $P_{K,2}$ $\\dots$ $P_{K,N}$\n\n## 输出格式\n\n输出树 $T$ 的得分的最小可能值。",
+  "samples": [
+    {
+      "input": "4 2\n2 1\n1 2 3 4\n1 3 2 4\n",
+      "output": "11\n",
+      "note": "For example, let $T$ be the tree with edges connecting vertices $1$ and $2$, $2$ and $3$, and $3$ and $4$.\n\n- When visiting the vertices in the order $P_1=(1,2,3,4)$, the sum of the distances between consecutive vertices is $1+1+1=3$.\n- When visiting the vertices in the order $P_2=(1,3,2,4)$, the sum of the distances between consecutive vertices is $2+1+2=5$.\n\nThus, the score of $T$ is $2 \\times 3 + 1 \\times 5 = 11$. No tree has a score less than $11$, so print $11$.",
+      "noteZh": "例如，设 $T$ 为一棵树，其边分别连接顶点 $1$ 和 $2$、$2$ 和 $3$、$3$ 和 $4$。\n\n- 按照 $P_1=(1,2,3,4)$ 的顺序访问顶点时，相邻两次访问的顶点之间的距离之和为 $1+1+1=3$。\n- 按照 $P_2=(1,3,2,4)$ 的顺序访问顶点时，相邻两次访问的顶点之间的距离之和为 $2+1+2=5$。\n\n因此，$T$ 的得分为 $2 \\times 3 + 1 \\times 5 = 11$。不存在得分小于 $11$ 的树，因此输出 $11$。"
+    },
+    {
+      "input": "5 1\n7\n3 1 5 2 4\n",
+      "output": "28\n",
+      "note": "The path with vertices $3,1,5,2,4$ in this order has a score of $7 \\times (1+1+1+1)=28$.",
+      "noteZh": "顶点依次为 $3,1,5,2,4$ 的路径的得分为 $7 \\times (1+1+1+1)=28$。"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-27T18:57:21.512Z",
+  "translatedAt": "2026-12-27T18:58:31.632Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-27T18:58:53.157Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "9ec23f47de414ade4fa90cf2"
+  }
+}
