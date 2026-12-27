@@ -1,0 +1,32 @@
+{
+  "id": "nc146164pa",
+  "platform": "nowcoder",
+  "contestId": "146164",
+  "index": "A",
+  "title": "qc的书",
+  "titleZh": "qc的书",
+  "url": "https://ac.nowcoder.com/acm/contest/146164/A",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nqc 的书从第 $1$ 页开始按页码顺序双面打印。第 $1,2$ 页印在第 $1$ 张纸上，第 $3,4$ 页印在第 $2$ 张纸上，依此类推。\\\n给定两个不同的页码 $a,b$，请判断它们是否印在同一张纸上。\n\n## 输入格式\n\n第一行输入两个不同的整数 $a,b\\left(1\\leq a,b\\leq10^9\\right)$，表示两个页码。\n\n## 输出格式\n\n若这两页印在同一张纸上，输出 $\\texttt{YES}$，否则输出 $\\texttt{NO}$。",
+  "statementZhMd": "## 题目描述\n\nqc 的书从第 $1$ 页开始按页码顺序双面打印。第 $1,2$ 页印在第 $1$ 张纸上，第 $3,4$ 页印在第 $2$ 张纸上，依此类推。\\\n给定两个不同的页码 $a,b$，请判断它们是否印在同一张纸上。\n\n## 输入格式\n\n第一行输入两个不同的整数 $a,b\\left(1\\leq a,b\\leq10^9\\right)$，表示两个页码。\n\n## 输出格式\n\n若这两页印在同一张纸上，输出 $\\texttt{YES}$，否则输出 $\\texttt{NO}$。",
+  "samples": [
+    {
+      "input": "2 3",
+      "output": "NO"
+    },
+    {
+      "input": "8 7",
+      "output": "YES"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-27T13:38:44.240Z",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "8cedef390cbaf5c8e3f499d6"
+  }
+}

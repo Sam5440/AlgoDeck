@@ -1,5 +1,23 @@
 [
   {
+    "id": "146164",
+    "platform": "nowcoder",
+    "title": "牛客周赛 Round 176",
+    "titleZh": "牛客周赛 Round 176",
+    "startTime": "2026-12-27T11:00:00.000Z",
+    "durationSeconds": 7200,
+    "ratedRange": null,
+    "url": "https://ac.nowcoder.com/acm/contest/146164",
+    "problems": [
+      "nc146164pa",
+      "nc146164pb",
+      "nc146164pc",
+      "nc146164pd",
+      "nc146164pe",
+      "nc146164pf"
+    ]
+  },
+  {
     "id": "146161",
     "platform": "nowcoder",
     "title": "牛客挑战赛95",

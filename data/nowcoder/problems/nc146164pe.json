@@ -1,0 +1,32 @@
+{
+  "id": "nc146164pe",
+  "platform": "nowcoder",
+  "contestId": "146164",
+  "index": "E",
+  "title": "qc的树",
+  "titleZh": "qc的树",
+  "url": "https://ac.nowcoder.com/acm/contest/146164/E",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n给定一棵有 $n$ 个节点的树$^\\texttt{[1]}$，节点编号为 $1,2,\\dots,n$，初始以节点 $1$ 为根。节点的颜色用数组 $c_1,c_2,\\dots,c_n$ 表示，$i$ 号节点的颜色为 $c_i$。\\\n依次执行 $q$ 次操作。第 $i$ 次操作将根移动到给定的节点 $r_i$，保证 $r_i$ 与移动前的根直接相连。\\\n每次移动后，请你判断当前有根树是否满足以下条件：每个节点的所有孩子节点$^\\texttt{[2]}$ 的颜色两两不同。\n\n【名词解释】\\\n树$^\\texttt{[1]}$是指这样的一张图，其由 $n$ 个节点和 $n-1$ 条边构成，其上的任意两个点都连通，且不存在环。\\\n孩子节点$^\\texttt{[2]}$：也称子节点。在一棵有根树中，所有与节点 $u$ 直接相连，且距离根节点比 $u$ 更远的节点，均称为 $u$ 的孩子节点。\n\n## 输入格式\n\n第一行输入两个整数 $n,q\\left(1\\leq n\\leq2\\times10^5,\\ 0\\leq q\\leq2\\times10^5\\right)$，表示节点数、操作次数。\\\n第二行输入 $n$ 个整数 $c_1,c_2,\\dots,c_n\\left(1\\leq c_i\\leq10^9\\right)$，其中 $c_i$ 表示节点 $i$ 的颜色。\\\n此后 $n-1$ 行，第 $i$ 行输入两个整数 $u_i,v_i\\left(1\\leq u_i,v_i\\leq n\\right)$，表示连接节点 $u_i$ 和 $v_i$ 的边。保证这些边构成一棵树。\\\n此后 $q$ 行，第 $i$ 行输入一个整数 $r_i\\left(1\\leq r_i\\leq n\\right)$，表示第 $i$ 次操作后根所在的节点。保证 $r_i$ 与本次移动前的根直接相连。\n\n## 输出格式\n\n每次操作后输出一行，若当前有根树满足要求，输出 $\\texttt{YES}$，否则输出 $\\texttt{NO}$。",
+  "statementZhMd": "## 题目描述\n\n给定一棵有 $n$ 个节点的树$^\\texttt{[1]}$，节点编号为 $1,2,\\dots,n$，初始以节点 $1$ 为根。节点的颜色用数组 $c_1,c_2,\\dots,c_n$ 表示，$i$ 号节点的颜色为 $c_i$。\\\n依次执行 $q$ 次操作。第 $i$ 次操作将根移动到给定的节点 $r_i$，保证 $r_i$ 与移动前的根直接相连。\\\n每次移动后，请你判断当前有根树是否满足以下条件：每个节点的所有孩子节点$^\\texttt{[2]}$ 的颜色两两不同。\n\n【名词解释】\\\n树$^\\texttt{[1]}$是指这样的一张图，其由 $n$ 个节点和 $n-1$ 条边构成，其上的任意两个点都连通，且不存在环。\\\n孩子节点$^\\texttt{[2]}$：也称子节点。在一棵有根树中，所有与节点 $u$ 直接相连，且距离根节点比 $u$ 更远的节点，均称为 $u$ 的孩子节点。\n\n## 输入格式\n\n第一行输入两个整数 $n,q\\left(1\\leq n\\leq2\\times10^5,\\ 0\\leq q\\leq2\\times10^5\\right)$，表示节点数、操作次数。\\\n第二行输入 $n$ 个整数 $c_1,c_2,\\dots,c_n\\left(1\\leq c_i\\leq10^9\\right)$，其中 $c_i$ 表示节点 $i$ 的颜色。\\\n此后 $n-1$ 行，第 $i$ 行输入两个整数 $u_i,v_i\\left(1\\leq u_i,v_i\\leq n\\right)$，表示连接节点 $u_i$ 和 $v_i$ 的边。保证这些边构成一棵树。\\\n此后 $q$ 行，第 $i$ 行输入一个整数 $r_i\\left(1\\leq r_i\\leq n\\right)$，表示第 $i$ 次操作后根所在的节点。保证 $r_i$ 与本次移动前的根直接相连。\n\n## 输出格式\n\n每次操作后输出一行，若当前有根树满足要求，输出 $\\texttt{YES}$，否则输出 $\\texttt{NO}$。",
+  "samples": [
+    {
+      "input": "3 4\n7 2 7\n1 2\n2 3\n2\n3\n2\n1",
+      "output": "NO\nYES\nNO\nYES"
+    },
+    {
+      "input": "4 3\n9 7 7 2\n1 2\n1 3\n1 4\n4\n1\n2",
+      "output": "NO\nNO\nYES"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-27T13:38:50.967Z",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "82c6645358c0e5d0cba5a3cf"
+  }
+}
