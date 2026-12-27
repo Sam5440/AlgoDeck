@@ -1,19 +1,10 @@
 {
-  "fetchedAt": "2026-12-26T23:46:06.794Z",
+  "fetchedAt": "2026-12-27T05:59:57.425Z",
   "range": {
-    "start": "2026-10-25T23:46:06.794Z",
-    "end": "2027-03-28T23:46:06.794Z"
+    "start": "2026-10-26T05:59:57.425Z",
+    "end": "2027-03-29T05:59:57.425Z"
   },
   "contests": [
-    {
-      "id": 71594793,
-      "event": "USACO 2017 January",
-      "resource": "basecamp.eolymp.com",
-      "start": "2026-10-26T05:00:00",
-      "end": "2026-11-01T19:59:00",
-      "duration": 572340,
-      "href": "https://basecamp.eolymp.com/contests/15d394vsgh3c1da8i6rmrdn1dc"
-    },
     {
       "id": 71635108,
       "event": "Индивидуальные тренировки 2026. День 29",
@@ -4740,6 +4731,15 @@
       "href": "https://leetcode.com/contest/weekly-contest-535"
     },
     {
+      "id": 73751818,
+      "event": "Подготовка к области/республике 2027",
+      "resource": "dl.gsu.by",
+      "start": "2027-01-03T04:00:00",
+      "end": "2027-01-03T11:00:00",
+      "duration": 25200,
+      "href": "https://dl.gsu.by/LC.jsp?Type=-1&lng=ru"
+    },
+    {
       "id": 73255277,
       "event": "제1회 광산과 곡괭이 Contest",
       "resource": "doj.kr",
@@ -4756,6 +4756,15 @@
       "end": "2027-01-03T09:00:00",
       "duration": 14400,
       "href": "https://www.luogu.com.cn/contest/379130"
+    },
+    {
+      "id": 73751954,
+      "event": "Новогодняя олимпиада им. В.И. Лукьянчикова",
+      "resource": "acmp.ru",
+      "start": "2027-01-03T08:00:00",
+      "end": "2027-01-17T08:00:00",
+      "duration": 1209600,
+      "href": "https://acmp.ru/asp/champ/index.asp?main=stage_info&id_stage=47110"
     },
     {
       "id": 73522253,
