@@ -24,7 +24,7 @@
 | `/simulator` | 静态壳 + 客户端题目核验 | 本地比赛列表、搜索分页、新建编辑和批量导入导出 | `components/simulator/Simulator.jsx`、`lib/sim-contest.mjs` |
 | `/api/simulator/problems` | 动态 | 核验模拟赛题单并读取题面的抓取、翻译和评级状态 | `lib/data.js`、`lib/sim-contest.mjs` |
 | `/ide` | 静态 | IDE 工作台 | `IdePage` → `IdeShell`/`Workbench` |
-| `/guide`、`/guide/[slug]` | 静态 / SSG | 站内分级图文使用教程中心 | `GuideHub`、`lib/guide-docs.js` |
+| `/guide`、`/guide/[slug]` | 静态 / SSG | 站内分级图文使用教程中心（阅读进度仅存设备本地 `ac-guide-progress-v1`） | `GuideHub`、`GuideReader`、`lib/guide-docs.js`、`lib/guide-progress.mjs` |
 | `/settings` | 静态 | 设置（6 分区单页切换） | `settings/` 各分区 |
 | `/api/mt/[channel]` | 动态 | 浏览器 MT 转发（deepl/youdao/caiyun/iflyrec） | `lib/mt-protect.js` 防滥用 |
 | `/api/ai/proxy` | 动态 | AI 接口转发（混合内容降级 + 域名白名单） | `lib/ai-proxy.mjs`、`AI_PROXY_ALLOWED_HOSTS` |
