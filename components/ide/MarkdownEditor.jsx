@@ -477,7 +477,7 @@ export default function MarkdownEditor({
   ];
 
   return (
-    <section aria-label="Markdown 工作台" className="flex h-full min-h-0 min-w-0 flex-col" style={{ background: "var(--vsc-editor)" }}>
+    <section aria-label="Markdown 工作台" className="@container flex h-full min-h-0 min-w-0 flex-col" style={{ background: "var(--vsc-editor)" }}>
       {/* 工具条：模式 + 格式化 + 导出 */}
       <div
         className="flex shrink-0 flex-wrap items-center gap-1 border-b px-1.5 py-1"
@@ -590,10 +590,10 @@ export default function MarkdownEditor({
         )}
       </div>
 
-      {/* 正文 */}
+      {/* 正文（宽容器左右分屏，窄容器自动上下堆叠防止压成竖条） */}
       <div
         ref={rowRef}
-        className={`flex min-h-0 flex-1 ${draggingSplit ? "select-none" : ""}`}
+        className={`flex min-h-0 flex-1 flex-col @[520px]:flex-row ${draggingSplit ? "select-none" : ""}`}
         style={draggingSplit ? { cursor: "col-resize" } : undefined}
       >
         {mode === "wysiwyg" ? (
@@ -620,8 +620,8 @@ export default function MarkdownEditor({
               <>
                 <div
                   key="source"
-                  className="flex min-h-0 min-w-0 shrink-0 flex-col"
-                  style={{ width: `${splitPct}%` }}
+                  className="flex h-1/2 min-h-[140px] min-w-0 shrink-0 flex-col border-b @[520px]:h-auto @[520px]:border-b-0 @[520px]:w-[var(--md-split-w)]"
+                  style={{ "--md-split-w": `${splitPct}%`, borderColor: "var(--vsc-border)" }}
                 >
                   <CodeEditor
                     language="markdown"
@@ -687,7 +687,7 @@ export default function MarkdownEditor({
                     patchIdeUi({ markdownSplitPct: 50 });
                   }}
                   onKeyDown={onSplitKeyDown}
-                  className="group relative w-[7px] shrink-0 cursor-col-resize select-none focus-visible:outline-none"
+                  className="group relative hidden w-[7px] shrink-0 cursor-col-resize select-none focus-visible:outline-none @[520px]:block"
                   style={{ touchAction: "none" }}
                 >
                   <span

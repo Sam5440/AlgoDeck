@@ -32,6 +32,7 @@ import {
   CircleX,
   FlaskConical,
   FolderTree,
+  GripVertical,
   Keyboard,
   ListTree,
   LoaderCircle,
@@ -77,6 +78,23 @@ import { PanelHeader, ProblemsList, QuickOpen, StatusBar, StatusItem } from "@/c
 import { LAYOUT_DEFAULTS, modulesOn, useWorkbenchLayout } from "@/components/ide/useWorkbenchLayout";
 import { useStudioSharedGeometry } from "@/components/studio/StudioContext";
 import { StudioTestCasesView, StudioTestResultsView } from "@/components/studio/StudioCasesPane";
+import {
+  shouldSuppressTabClick,
+  startPaneSwapDrag,
+  StudioDraggableTabButton,
+  StudioTabPortal,
+  useStudioDragPreview,
+} from "@/components/studio/StudioDrag";
+import StudioPane from "@/components/studio/StudioPane";
+import {
+  paneOfTab,
+  resolvePaneActiveTab,
+  slotOfModule,
+  STUDIO_MODULE_LABELS,
+  studioGridTemplate,
+  studioSlotGridStyle,
+  tabsInPane,
+} from "@/lib/studio-layout.mjs";
 import { detectPlatform, useIdeShortcuts } from "@/components/ide/useIdeShortcuts";
 import ShortcutsHelp from "@/components/ide/ShortcutsHelp";
 import {
@@ -257,9 +275,9 @@ export default function IdePage({
   const router = useRouter();
   const wb = useWorkbenchLayout({ compact: embedded });
   const studio = useStudioSharedGeometry();
+  const studioDrag = useStudioDragPreview();
   const studioColRef = useRef(null);
   const [studioDrawer, setStudioDrawer] = useState(null); // null | 'files' | 'outline' | 'tabs'
-  const [studioRunnerTab, setStudioRunnerTab] = useState("cases"); // cases | result | terminal | problems | settings
   const [studioRowDragging, setStudioRowDragging] = useState(false);
   const studioCmdRef = useRef({});
   const [chatOpen, setChatOpen] = useState(false);
@@ -1186,15 +1204,16 @@ export default function IdePage({
   );
 
   const beginRun = useCallback(
-    (channel, langId, sampleIndex = null) => {
+    (channel, langId, sampleIndex = null, overridePath = null) => {
       interruptRun(channel);
+      const targetPath = overridePath ?? activePath;
       const runRef = channel === "samples" ? sampleRunRef : terminalRunRef;
       const client = getClient(langId, channel);
       const task = {
         client,
         checks: new AbortController(),
         langId,
-        path: activePath,
+        path: targetPath,
         generation: channel === "samples" ? ++sampleRunGenerationRef.current : null,
       };
       runRef.current = task;
@@ -1230,7 +1249,7 @@ export default function IdePage({
         setTermStage("");
         setConsoleText("");
       } else {
-        setSampleRun(sampleIndex == null ? null : { path: activePath, index: sampleIndex });
+        setSampleRun(sampleIndex == null ? null : { path: targetPath, index: sampleIndex });
         setSampleStage("");
         setSampleError(null);
       }
@@ -1239,31 +1258,33 @@ export default function IdePage({
     [cp?.pythonVersion, interruptRun, appendConsole, activePath, getClient],
   );
 
-  /** 运行全部样例（编译一次多例复用 / Python 逐例）。 */
+  /** 运行全部样例（编译一次多例复用 / Python 逐例）。支持传入覆盖路径以解决从 .md 点运行时的闭包滞后。 */
   const runAllSamples = useCallback(
-    async (samples, sampleIndex = -1) => {
-      if (!activePath || !samples.length) return;
-      if (lang !== "cpp" && lang !== "python") {
+    async (samples, sampleIndex = -1, override = null) => {
+      const targetPath = override?.path ?? activePath;
+      const targetLang = override?.lang ?? lang;
+      if (!targetPath || !samples.length) return;
+      if (targetLang !== "cpp" && targetLang !== "python") {
         toast.info("当前文件不是可运行代码（Markdown / 纯文本）");
         return;
       }
-      const { client, isCurrent, onLog, onStage, finish, generation, signal } = beginRun("samples", lang, sampleIndex);
+      const { client, isCurrent, onLog, onStage, finish, generation, signal } = beginRun("samples", targetLang, sampleIndex, targetPath);
       const setCases = (update) => {
         setResultsMap((previous) => {
           if (generation !== sampleRunGenerationRef.current) return previous;
-          const stored = previous[activePath] ?? [];
+          const stored = previous[targetPath] ?? [];
           const next = typeof update === "function" ? update(stored) : update;
-          if (sampleIndex < 0) return { ...previous, [activePath]: next };
+          if (sampleIndex < 0) return { ...previous, [targetPath]: next };
           const keep = stored.filter((item) => item.index !== sampleIndex);
           if (next.length) keep.push({ ...next.at(-1), index: sampleIndex });
-          return { ...previous, [activePath]: keep.sort((left, right) => left.index - right.index) };
+          return { ...previous, [targetPath]: keep.sort((left, right) => left.index - right.index) };
         });
       };
       setCases([]);
-      const source = contentRef.current[activePath] ?? "";
+      const source = override?.code ?? contentRef.current[targetPath] ?? "";
       const ranCases = [];
       try {
-        if (lang === "cpp") {
+        if (targetLang === "cpp") {
           const res = await client.runCases({
             source,
             std: cp?.cppStd ?? "c++20",
@@ -1328,7 +1349,7 @@ export default function IdePage({
       } catch (exn) {
         if (!isCurrent()) return;
         setSampleError({
-          path: activePath,
+          path: targetPath,
           message: exn.message,
           diagnostics: exn.error?.diagnostics ?? [],
           rawLog: exn.error?.rawLog ? truncate(exn.error.rawLog, 12000) : "",
@@ -1592,9 +1613,10 @@ export default function IdePage({
     patchIdeUi({ recent });
   }, [mounted, recent]);
 
-  // Studio 模式命令总线：监听顶部居中动作胶囊（运行/停止/检查/笔记）并同步运行态
+  // Studio 模式命令总线：监听顶部居中动作胶囊（运行/停止/检查/笔记/提交前切回代码标签）并同步运行态与徽标
   useEffect(() => {
     if (!studioMode) return undefined;
+    studio.dispatch({ type: "registerIdeTabs", tabs: ["cases", "result", "terminal", "problems", "settings"] });
     const onCmd = (e) => {
       const cmd = e?.detail;
       if (!cmd) return;
@@ -1602,22 +1624,52 @@ export default function IdePage({
       else if (cmd.type === "stop-samples") studioCmdRef.current.stopSamples?.();
       else if (cmd.type === "check") studioCmdRef.current.checkCode?.();
       else if (cmd.type === "open-notes") studioCmdRef.current.openNotes?.();
+      else if (cmd.type === "prepare-submit") studioCmdRef.current.prepareSubmit?.();
     };
     window.addEventListener("ac-studio-cmd", onCmd);
     return () => window.removeEventListener("ac-studio-cmd", onCmd);
-  }, [studioMode]);
+  }, [studioMode, studio.dispatch]);
+
+  const studioCasesList = resultsMap[activePath] ?? [];
+  const studioPassCount = studioCasesList.filter((c) => c.verdict === "AC").length;
+  const studioSampleTotal = sampleSet.cases.length;
+  const studioSampleRunning = sampleRun?.path === activePath;
+  const studioTermRunning = termRunState !== "idle";
 
   useEffect(() => {
     if (!studioMode) return;
     window.dispatchEvent(
       new CustomEvent("ac-studio-status", {
         detail: {
-          running: sampleRun?.path === activePath,
+          running: studioSampleRunning,
           diagCount: diags.length,
         },
       }),
     );
-  }, [studioMode, sampleRun, activePath, diags.length]);
+    studio.dispatch({
+      type: "setIdeBadges",
+      badges: {
+        result: {
+          badge: studioSampleRunning ? "…" : studioCasesList.length ? `${studioPassCount}/${studioSampleTotal}` : null,
+          tone: studioCasesList.length && studioPassCount === studioSampleTotal ? "ok" : studioCasesList.length ? "fail" : null,
+        },
+        terminal: { badge: studioTermRunning ? "运行中" : null },
+        problems: {
+          badge: diags.length || null,
+          tone: diags.some((d) => d.severity === "error") ? "fail" : null,
+        },
+      },
+    });
+  }, [
+    studioMode,
+    studioSampleRunning,
+    studioCasesList.length,
+    studioPassCount,
+    studioSampleTotal,
+    studioTermRunning,
+    diags,
+    studio.dispatch,
+  ]);
 
   /* ---------- 渲染 ---------- */
   const dirty = (f) => (savedSnapshot[f.path] ?? null) !== f.content;
@@ -1776,6 +1828,7 @@ export default function IdePage({
             activeFile={activeFile}
             files={files}
             folders={folderRecords}
+            studioMode={studioMode}
           />
         );
       default:
@@ -1888,32 +1941,107 @@ export default function IdePage({
 
   if (studioMode) {
     const isMobileStudio = wb.isMobile;
+    const isTabletStudio = studio.breakpoint === "tablet";
+    const editorSlot = slotOfModule(studio.layout, "editor");
+    const runnerSlot = slotOfModule(studio.layout, "runner");
     const edFullscreen = studio.fullscreenPane === "editor";
     const runFullscreen = studio.fullscreenPane === "runner";
-    const runnerCollapsed = !isMobileStudio && studio.layout.collapsed.runner;
+    const edCollapsed = !isMobileStudio && Boolean(studio.layout.collapsedSlots?.[editorSlot]);
+    const runnerCollapsed = !isMobileStudio && Boolean(studio.layout.collapsedSlots?.[runnerSlot]);
     const showEditorCard = !isMobileStudio || studio.mobileTab === "editor";
     const showRunnerCard = !isMobileStudio || studio.mobileTab === "runner";
-    const sampleRunning = sampleRun?.path === activePath;
-    const activeDirty = activeFile ? dirty(activeFile) : false;
+    const studioAvail = studio.availableTabs ?? [];
+    const hasAiStudio = studioAvail.includes("deepseek") || studioAvail.includes("inline");
+    const gridMeta = studioGridTemplate(studio.layout, studio.breakpoint, { hasAi: hasAiStudio });
 
-    const triggerStudioSamples = () => {
-      setStudioRunnerTab("result");
-      if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
-      if (isMobileStudio) studio.dispatch({ type: "mobileTab", tab: "runner" });
-      runAllSamples(sampleSet.cases);
+    const editorDraggedTabIds = tabsInPane(studio.layout, "editor", studioAvail);
+    const editorActiveTab = resolvePaneActiveTab(studio.layout, "editor", studioAvail);
+    const runnerTabIds = tabsInPane(studio.layout, "runner", studioAvail);
+    const runnerActiveTab = resolvePaneActiveTab(studio.layout, "runner", studioAvail);
+
+    const isRunnableFile = (file) => file && (file.lang === "cpp" || file.lang === "python");
+    const resolveCodeFilePath = () => {
+      const curFile = workspaceFiles.get(activeRef.current);
+      if (isRunnableFile(curFile)) return curFile.path;
+      const pinFile = workspaceFiles.get(pinnedRef.current);
+      if (isRunnableFile(pinFile)) return pinFile.path;
+      const curDir =
+        activeRef.current && activeRef.current.includes("/")
+          ? activeRef.current.slice(0, activeRef.current.lastIndexOf("/"))
+          : "";
+      const seedIdx = problemSeed?.index ? String(problemSeed.index).toLowerCase() : "";
+      const openRunnable = openPaths.map((p) => workspaceFiles.get(p)).filter(isRunnableFile);
+      if (curDir && seedIdx) {
+        const hit = openRunnable.find(
+          (f) => f.path.startsWith(`${curDir}/`) && f.name.toLowerCase().startsWith(`${seedIdx}.`),
+        );
+        if (hit) return hit.path;
+      }
+      if (curDir) {
+        const hit = openRunnable.find((f) => f.path.startsWith(`${curDir}/`));
+        if (hit) return hit.path;
+      }
+      if (openRunnable[0]) return openRunnable[0].path;
+      const allRunnable = files.filter(isRunnableFile);
+      if (curDir) {
+        const hit = allRunnable.find((f) => f.path.startsWith(`${curDir}/`));
+        if (hit) return hit.path;
+      }
+      return allRunnable[0]?.path ?? activeRef.current;
+    };
+
+    const ensureCodeTabActive = () => {
+      const codePath = resolveCodeFilePath();
+      if (codePath && codePath !== activeRef.current) {
+        if (activeRef.current) flushPendingSave(activeRef.current)?.catch(() => {});
+        activeRef.current = codePath;
+        openFile(codePath);
+      }
+      studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
+      const file = workspaceFiles.get(codePath);
+      const codeLang = file?.lang ?? "cpp";
+      const codeText = codePath ? contentRef.current[codePath] ?? file?.content ?? "" : "";
+      const codeSamples =
+        vaultProblem && file?.path === activePath
+          ? sampleSet.cases
+          : sampleSetOf(samplesMap, codePath).cases;
+      return { codePath, codeLang, codeText, codeSamples };
+    };
+
+    const triggerStudioSamples = (overrideCases = null) => {
+      const { codePath, codeLang, codeText, codeSamples } = ensureCodeTabActive();
+      const list = Array.isArray(overrideCases) ? overrideCases : codeSamples;
+      studio.dispatch({ type: "activateTabAndReveal", tabId: "result" });
+      if (!codePath || (codeLang !== "cpp" && codeLang !== "python")) {
+        toast.info("未找到可运行的代码文件（C++ / Python）");
+        return;
+      }
+      if (!list.length) {
+        toast.info("当前代码文件暂无测试用例，请先在「测试用例」标签添加");
+        return;
+      }
+      runAllSamples(list, -1, { path: codePath, lang: codeLang, code: codeText });
     };
 
     studioCmdRef.current = {
-      runSamples: triggerStudioSamples,
+      runSamples: () => triggerStudioSamples(),
       stopSamples: () => stopRun("samples"),
+      prepareSubmit: () => {
+        ensureCodeTabActive();
+      },
       checkCode: () => {
-        setStudioRunnerTab("problems");
-        if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
-        if (isMobileStudio) studio.dispatch({ type: "mobileTab", tab: "runner" });
-        toast.info(diags.length ? `静态分析发现 ${diags.length} 条诊断` : "当前代码语法检查正常（0 诊断）");
+        studio.dispatch({ type: "activateTabAndReveal", tabId: "problems" });
+        toast.info(diags.length ? `静态分析发现 ${diags.length} 条诊断（已在编辑器行内标红/标黄）` : "当前代码语法检查正常（0 诊断）");
       },
       openNotes: () => {
+        studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
+        const curDir =
+          activeRef.current && activeRef.current.includes("/")
+            ? activeRef.current.slice(0, activeRef.current.lastIndexOf("/"))
+            : "";
         const mdPath =
+          (curDir && openPaths.find((p) => p.startsWith(`${curDir}/`) && p.endsWith(".md"))) ||
+          (curDir && files.find((f) => f.path.startsWith(`${curDir}/`) && f.path.endsWith(".md"))?.path) ||
           openPaths.find((p) => p.endsWith(".md")) ||
           files.find((f) => f.path.endsWith(".md"))?.path;
         if (mdPath) {
@@ -1921,8 +2049,7 @@ export default function IdePage({
           if (isMobileStudio) studio.dispatch({ type: "mobileTab", tab: "editor" });
           toast.info(`已打开题解笔记：${mdPath.split("/").pop()}`);
         } else {
-          const baseDir = activePath && activePath.includes("/") ? activePath.slice(0, activePath.lastIndexOf("/")) : "";
-          const notePath = baseDir ? `${baseDir}/notes.md` : "notes.md";
+          const notePath = curDir ? `${curDir}/notes.md` : "notes.md";
           createFile(notePath);
           if (isMobileStudio) studio.dispatch({ type: "mobileTab", tab: "editor" });
         }
@@ -1946,7 +2073,8 @@ export default function IdePage({
     const startStudioRowDrag = (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
-      const rect = studioColRef.current?.getBoundingClientRect();
+      const wsEl = studioColRef.current?.closest(".studio-workspace");
+      const rect = wsEl?.getBoundingClientRect();
       if (!rect || rect.height <= 0) return;
       const startY = e.clientY;
       const startSplit = studio.layout.midSplit;
@@ -1958,7 +2086,7 @@ export default function IdePage({
         studio.dispatch({ type: "midSplit", value: next });
         studio.dispatch({
           type: "hud",
-          hud: { x: ev.clientX, y: ev.clientY, text: `代码 ${Math.round(next)}% / 测试 ${Math.round(100 - next)}%` },
+          hud: { x: ev.clientX, y: ev.clientY, text: `上 ${Math.round(next)}% / 下 ${Math.round(100 - next)}%` },
         });
       };
       const onUp = () => {
@@ -1974,12 +2102,42 @@ export default function IdePage({
       window.addEventListener("pointercancel", onUp);
     };
 
+    const collapseDirForSlot = (slot) => {
+      if (isMobileStudio) return null;
+      if (slot === "left") return "left";
+      if (slot === "right") return "right";
+      return "down";
+    };
+
+    const activeDirty = activeFile ? dirty(activeFile) : false;
     const analysisBadge =
       analysisMode === "enhanced"
         ? lang === "python"
           ? "Pyright 增强"
           : "clangd 增强"
         : "轻量检查";
+    const onSwapModules = (sourcePane, targetPane) =>
+      studio.dispatch({ type: "swapModules", sourcePane, targetPane });
+    const onMoveTab = (tabId, targetPane, beforeTabId = null) =>
+      studio.dispatch({ type: "moveTab", tabId, targetPane, beforeTabId });
+
+    const isEdSwapTarget = studioDrag?.kind === "pane" && studioDrag.targetPane === "editor" && studioDrag.sourcePane !== "editor";
+    const isEdTabTarget = studioDrag?.kind === "tab" && studioDrag.targetPane === "editor";
+    const isTabActiveInHost = (tabId) => {
+      const hostPane = paneOfTab(studio.layout, tabId);
+      const hostSlot = slotOfModule(studio.layout, hostPane);
+      if (!isMobileStudio && studio.layout.collapsedSlots?.[hostSlot]) return false;
+      return resolvePaneActiveTab(studio.layout, hostPane, studioAvail) === tabId;
+    };
+
+    const EdCollapseIcon =
+      collapseDirForSlot(editorSlot) === "left"
+        ? ChevronDown
+        : collapseDirForSlot(editorSlot) === "right"
+          ? ChevronUp
+          : edCollapsed
+            ? ChevronUp
+            : ChevronDown;
 
     return (
       <div
@@ -1987,289 +2145,394 @@ export default function IdePage({
           ideRef.current = el;
           studioColRef.current = el;
         }}
-        className="vsc flex h-full min-h-0 w-full flex-col"
+        className={isMobileStudio ? "vsc flex h-full min-h-0 w-full flex-col" : "vsc studio-slot-contents"}
         style={editorBg ? { "--vsc-editor": editorBg } : undefined}
       >
-        {/* 中上 Bento 卡片：Demo 1:1 编辑器卡片（顶行文件标签 + 次行语言/优化/补全/格式化工具条 + 纯净 Monaco + 底行状态栏） */}
+        {/* 代码编辑器卡片（按 slots 零卸载定位，支持拖拽交换与拖入功能标签） */}
         {showEditorCard && (
-          <article
-            data-studio-pane="editor"
-            data-fullscreen={edFullscreen ? "true" : undefined}
-            className={`studio-pane ${edFullscreen ? "studio-pane-fullscreen" : ""}`}
-            style={{
-              flex: isMobileStudio || runnerCollapsed ? "1 1 0%" : `0 0 ${studio.layout.midSplit}%`,
-            }}
+          <div
+            className={`min-h-0 min-w-0 flex flex-col ${
+              isMobileStudio ? "flex-1" : isTabletStudio && editorSlot === "right" ? "studio-drawer-slot" : ""
+            }`}
+            style={isMobileStudio ? undefined : studioSlotGridStyle(editorSlot)}
           >
-            {/* Row 1: 文件树按钮 + 真实已打开文件标签 + 恢复/全屏 */}
-            <header
-              className="studio-pane-header"
-              onDoubleClick={(e) => {
-                if (e.target.closest("button,a,input,select")) return;
-                studio.dispatch({ type: "fullscreen", paneId: "editor" });
-              }}
-            >
-              <div className="studio-pane-tabs" role="tablist">
-                <button
-                  type="button"
-                  data-active={studioDrawer === "files" ? "true" : undefined}
-                  onClick={() => setStudioDrawer((prev) => (prev === "files" ? null : "files"))}
-                  title="展开/收起比赛工作区文件树"
-                  aria-label="工作区文件树"
-                  className="studio-act-btn mr-0.5 shrink-0"
+            {edCollapsed && (editorSlot === "left" || editorSlot === "right") ? (
+              <button
+                type="button"
+                data-studio-uncollapse="editor"
+                onClick={() => studio.dispatch({ type: "collapseSlot", slotId: editorSlot, force: false })}
+                title="点击展开代码编辑器"
+                className="studio-collapsed-strip"
+              >
+                <Braces className="text-primary size-4" />
+                <span className="studio-v-label">代码</span>
+              </button>
+            ) : (
+              <article
+                data-studio-pane="editor"
+                data-studio-slot={editorSlot}
+                data-fullscreen={edFullscreen ? "true" : undefined}
+                data-drop-target={isEdSwapTarget ? "true" : undefined}
+                data-tab-drop-target={isEdTabTarget ? "true" : undefined}
+                className={`studio-pane flex-1 ${edFullscreen ? "studio-pane-fullscreen" : ""}`}
+              >
+                {/* Row 1: 拖拽手柄 + 文件树按钮 + 已打开文件标签 + 拖入的功能标签 + 恢复/全屏/折叠 */}
+                <header
+                  data-studio-pane-header="editor"
+                  className="studio-pane-header"
+                  onPointerDown={(e) => {
+                    if (e.target.closest("button,a,input,select,[data-studio-draggable-tab]")) return;
+                    startPaneSwapDrag(e, "editor", onSwapModules);
+                  }}
+                  onDoubleClick={(e) => {
+                    if (e.target.closest("button,a,input,select")) return;
+                    studio.dispatch({ type: "fullscreen", paneId: "editor" });
+                  }}
                 >
-                  <FolderTree className="size-3.5" />
-                </button>
-                {openPaths.map((p) => {
-                  const f = workspaceFiles.get(p);
-                  const name = f?.name || p.split("/").pop();
-                  const isActive = p === activePath;
-                  const isMod = f ? dirty(f) : false;
-                  const hue = pathHue(p);
-                  return (
-                    <div
-                      key={p}
-                      role="tab"
-                      aria-selected={isActive}
-                      data-active={isActive ? "true" : undefined}
-                      onClick={() => setActivePath(p)}
-                      onAuxClick={(e) => {
-                        if (e.button === 1) {
-                          e.preventDefault();
-                          closeTab(p);
-                        }
-                      }}
-                      title={p}
-                      className="studio-tab-btn group cursor-pointer pr-1.5"
-                    >
-                      <span
-                        className="size-1.5 shrink-0 rounded-full"
-                        style={{ background: `hsl(${hue} 78% 54%)` }}
-                      />
-                      <span className="max-w-[9rem] truncate">{name}</span>
-                      {isMod && <span className="text-primary text-[10px]" title="未保存">●</span>}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          closeTab(p);
-                        }}
-                        aria-label={`关闭 ${name}`}
-                        className="hover:bg-muted-foreground/20 ml-0.5 grid size-4 place-items-center rounded opacity-55 transition-opacity group-hover:opacity-100"
-                      >
-                        <X className="size-2.5" />
-                      </button>
-                    </div>
-                  );
-                })}
-                {openPaths.length === 0 && (
-                  <span className="text-muted-foreground px-2 text-xs">未打开文件</span>
-                )}
-              </div>
-
-              <div className="flex shrink-0 items-center gap-0.5">
-                {!isMobileStudio && (
                   <button
                     type="button"
-                    data-studio-reset="editor"
-                    onClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
-                    title="恢复代码区默认高度"
-                    aria-label="恢复editor默认尺寸"
-                    className="studio-act-btn"
+                    data-studio-drag-handle="editor"
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                      startPaneSwapDrag(e, "editor", onSwapModules);
+                    }}
+                    title="拖动「代码」到其他模块上以交换位置"
+                    aria-label="拖动交换代码模块位置"
+                    className="studio-grip-btn self-start"
                   >
-                    <RotateCcw className="size-3.5" />
+                    <GripVertical className="size-3.5" />
                   </button>
-                )}
-                <button
-                  type="button"
-                  data-studio-fullscreen="editor"
-                  data-active={edFullscreen ? "true" : undefined}
-                  onClick={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
-                  title={edFullscreen ? "恢复代码区大小（Esc）" : "全屏代码区"}
-                  aria-label={edFullscreen ? "恢复editor大小" : "全屏editor"}
-                  className="studio-act-btn"
-                >
-                  {edFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-                </button>
-              </div>
-            </header>
-
-            {/* Row 2: Demo 同款紧凑编辑器工具条（语言标准 / 优化等级 / clangd 状态 / AI 补全 / 格式化 / 换行 / 大纲 / 快捷键） */}
-            <div className="border-border bg-card flex min-h-9 shrink-0 flex-wrap items-center gap-1.5 border-b px-2.5 py-1">
-              {lang === "cpp" ? (
-                <>
-                  <select
-                    value={cp.cppStd || "c++20"}
-                    onChange={(e) => patchCp({ cppStd: e.target.value })}
-                    aria-label="C++ 标准"
-                    className="border-border bg-background text-foreground h-6 rounded-[6px] border px-1.5 text-[11px] font-medium outline-none"
-                  >
-                    <option value="c++20">C++ 20 (WASM)</option>
-                    <option value="c++17">C++ 17 (WASM)</option>
-                    <option value="c++14">C++ 14 (WASM)</option>
-                  </select>
-                  <select
-                    value={cp.cppOptimization || "O0"}
-                    onChange={(e) => patchCp({ cppOptimization: e.target.value })}
-                    aria-label="优化等级"
-                    className="border-border bg-background text-foreground h-6 rounded-[6px] border px-1.5 text-[11px] font-medium outline-none"
-                  >
-                    <option value="O0">-O0 快速</option>
-                    <option value="O1">-O1 均衡</option>
-                    <option value="O2">-O2 优化</option>
-                  </select>
-                </>
-              ) : (
-                <span className="border-border bg-muted text-foreground inline-flex h-6 items-center rounded-[6px] border px-2 text-[11px] font-medium">
-                  {langLabel}
-                </span>
-              )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  setStudioRunnerTab("settings");
-                  if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
-                }}
-                title="点击打开语言服务与编译器设置"
-                className="inline-flex h-[22px] items-center gap-1 rounded-full bg-emerald-500/12 px-2 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
-              >
-                <span className="size-1.5 rounded-full bg-emerald-500" />
-                <span>{analysisBadge}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !ai?.enabled;
-                  patchAi({ enabled: next });
-                  toast.info(next ? "已开启 AI 行内代码补全" : "已关闭 AI 行内代码补全");
-                }}
-                aria-pressed={Boolean(ai?.enabled)}
-                title="切换 AI 行内幽灵补全 (FIM)"
-                className={`inline-flex h-6 items-center gap-1 rounded-[6px] px-2 text-[11px] font-medium transition-colors ${
-                  ai?.enabled
-                    ? 'bg-primary/12 text-primary font-semibold'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                }`}
-              >
-                <Sparkles className="size-3" />
-                <span>补全</span>
-              </button>
-
-              <div className="ml-auto flex items-center gap-0.5">
-                <button type="button" onClick={doStudioFormat} title="格式化代码" aria-label="格式化代码" className="studio-act-btn">
-                  <AlignLeft className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => patchCp({ wordWrap: cp.wordWrap === false })}
-                  data-active={cp.wordWrap !== false ? "true" : undefined}
-                  title={cp.wordWrap !== false ? "关闭自动换行" : "开启自动换行"}
-                  aria-label="切换自动换行"
-                  className="studio-act-btn"
-                >
-                  <WrapText className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStudioDrawer((prev) => (prev === "outline" ? null : "outline"))}
-                  data-active={studioDrawer === "outline" ? "true" : undefined}
-                  title="展开/收起代码结构大纲"
-                  aria-label="代码结构大纲"
-                  className="studio-act-btn hidden sm:grid"
-                >
-                  <ListTree className="size-3.5" />
-                </button>
-                <button type="button" onClick={saveNow} title="保存草稿 (⌘S)" aria-label="保存代码" className="studio-act-btn">
-                  <Save className="size-3.5" />
-                </button>
-                <button type="button" onClick={() => setHelpOpen(true)} title="快捷键帮助 (⇧⌘/)" aria-label="快捷键帮助" className="studio-act-btn">
-                  <Keyboard className="size-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="relative flex min-h-0 flex-1 overflow-hidden" style={{ background: "var(--vsc-editor)" }}>
-              {studioDrawer && (
-                <aside
-                  aria-label="工作区抽屉"
-                  className="border-border bg-card flex h-full w-56 shrink-0 flex-col border-r"
-                >
-                  <div className="border-border flex h-8 items-center justify-between border-b px-2 text-xs font-medium">
-                    <span>{studioDrawer === "files" ? "工作区文件" : studioDrawer === "outline" ? "代码结构" : "活动标签"}</span>
+                  <div className="studio-pane-tabs" role="tablist">
                     <button
                       type="button"
-                      onClick={() => setStudioDrawer(null)}
-                      aria-label="关闭工作区抽屉"
-                      className="studio-act-btn size-6"
+                      data-active={studioDrawer === "files" ? "true" : undefined}
+                      onClick={() => setStudioDrawer((prev) => (prev === "files" ? null : "files"))}
+                      title="展开/收起比赛工作区文件树"
+                      aria-label="工作区文件树"
+                      className="studio-act-btn mr-0.5 shrink-0"
                     >
-                      <X className="size-3.5" />
+                      <FolderTree className="size-3.5" />
                     </button>
+                    {openPaths.map((p) => {
+                      const f = workspaceFiles.get(p);
+                      const name = f?.name || p.split("/").pop();
+                      const isActive = editorActiveTab === "code" && p === activePath;
+                      const isMod = f ? dirty(f) : false;
+                      const hue = pathHue(p);
+                      return (
+                        <div
+                          key={p}
+                          role="tab"
+                          aria-selected={isActive}
+                          data-active={isActive ? "true" : undefined}
+                          data-studio-file-tab={p}
+                          onClick={() => {
+                            setActivePath(p);
+                            studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
+                          }}
+                          onAuxClick={(e) => {
+                            if (e.button === 1) {
+                              e.preventDefault();
+                              closeTab(p);
+                            }
+                          }}
+                          title={p}
+                          className="studio-tab-btn group cursor-pointer pr-1.5"
+                        >
+                          <span
+                            className="size-1.5 shrink-0 rounded-full"
+                            style={{ background: `hsl(${hue} 78% 54%)` }}
+                          />
+                          <span className="max-w-[9rem] truncate">{name}</span>
+                          {isMod && <span className="text-primary text-[10px]" title="未保存">●</span>}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              closeTab(p);
+                            }}
+                            aria-label={`关闭 ${name}`}
+                            className="hover:bg-muted-foreground/20 ml-0.5 grid size-4 place-items-center rounded opacity-55 transition-opacity group-hover:opacity-100"
+                          >
+                            <X className="size-2.5" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                    {openPaths.length === 0 && (
+                      <span className="text-muted-foreground px-2 text-xs">未打开文件</span>
+                    )}
+                    {editorDraggedTabIds.map((tabId) => (
+                      <StudioDraggableTabButton
+                        key={tabId}
+                        tabId={tabId}
+                        paneId="editor"
+                        active={editorActiveTab === tabId}
+                        badgeInfo={studio.tabBadges?.[tabId] || null}
+                        drag={studioDrag}
+                        onActivate={(id) => {
+                          if (shouldSuppressTabClick()) return;
+                          studio.dispatch({ type: "activateTab", paneId: "editor", tabId: id });
+                        }}
+                        onMoveTab={onMoveTab}
+                      />
+                    ))}
                   </div>
-                  <div className="min-h-0 flex-1 overflow-hidden">{renderModule(studioDrawer)}</div>
-                </aside>
-              )}
 
-              <EditorPane
-                bare
-                problemKey={privateContest ? `private:${privateContest}` : boundKey}
-                openPaths={openPaths}
-                files={files}
-                activePath={activePath}
-                pinnedPath={pinnedPath}
-                onSelectTab={setActivePath}
-                onCloseTab={closeTab}
-                onCloseMany={closeTabs}
-                onTogglePin={togglePin}
-                wordWrap={cp.wordWrap !== false}
-                fontSize={cp.editorFontSize ?? 13}
-                code={code}
-                lang={lang}
-                onChange={handleEditorChange}
-                readOnly={lockedPaths.has(activePath)}
-                onSave={saveNow}
-                theme={cp.editorTheme}
-                diagnostics={diags}
-                languageService={languageService}
-                analysisMode={analysisMode}
-                monitorLag={monitorLag}
-                getCppContext={() => ({ complete, path: activePath, std: cp.cppStd, auto: cp.autoCheck })}
-                getAi={() => loadAiSettings()}
-                onAiStatus={setAiStatus}
-                onCursor={setCursor}
-                isDirty={dirty}
-                running={running}
-                onRun={() => {
-                  setStudioRunnerTab("terminal");
-                  if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
-                  if (isMobileStudio) studio.dispatch({ type: "mobileTab", tab: "runner" });
-                  runInTerminal();
-                }}
-                onStop={() => stopRun("terminal")}
-                onNewFile={() => setStudioDrawer("files")}
-                showRun={L.showRun && runnable}
-              />
-            </div>
+                  <div className="flex shrink-0 items-center gap-0.5 self-start">
+                    {!isMobileStudio && (
+                      <button
+                        type="button"
+                        data-studio-reset="editor"
+                        onClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
+                        title="恢复代码区默认高度"
+                        aria-label="恢复editor默认尺寸"
+                        className="studio-act-btn"
+                      >
+                        <RotateCcw className="size-3.5" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      data-studio-fullscreen="editor"
+                      data-active={edFullscreen ? "true" : undefined}
+                      onClick={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
+                      title={edFullscreen ? "恢复代码区大小（Esc）" : "全屏代码区"}
+                      aria-label={edFullscreen ? "恢复editor大小" : "全屏editor"}
+                      className="studio-act-btn"
+                    >
+                      {edFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+                    </button>
+                    {!isMobileStudio && (
+                      <button
+                        type="button"
+                        data-studio-collapse="editor"
+                        onClick={() => studio.dispatch({ type: "collapseSlot", slotId: editorSlot })}
+                        title={edCollapsed ? "展开代码区" : "折叠代码区"}
+                        aria-label={edCollapsed ? "展开editor" : "折叠editor"}
+                        className="studio-act-btn"
+                      >
+                        <EdCollapseIcon className="size-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </header>
 
-            {/* 编辑器底栏（对齐 Demo：左侧保存与路径状态，右侧实时行列） */}
-            <footer className="border-border bg-muted/40 text-muted-foreground flex h-[30px] shrink-0 items-center justify-between gap-2 border-t px-3 text-[11px]">
-              <span className="truncate">
-                {activeDirty ? "● 未保存改动（⌘S 保存）" : "● 已保存至工作区"}
-                {activePath ? ` · ${activePath}` : ""}
-              </span>
-              <span className="shrink-0 font-mono tabular-nums">
-                行 {cursor.line}, 列 {cursor.col}
-              </span>
-            </footer>
-          </article>
+                {/* Row 2: 紧凑编辑器工具条（仅代码视图下显示；Markdown/纯文本隐藏编译器检查徽章与补全开关） */}
+                {!edCollapsed && editorActiveTab === "code" && (
+                  <div className="border-border bg-card flex min-h-9 shrink-0 flex-wrap items-center gap-1.5 border-b px-2.5 py-1">
+                    {lang === "cpp" ? (
+                      <>
+                        <select
+                          value={cp.cppStd || "c++20"}
+                          onChange={(e) => patchCp({ cppStd: e.target.value })}
+                          aria-label="C++ 标准"
+                          className="border-border bg-background text-foreground h-6 rounded-[6px] border px-1.5 text-[11px] font-medium outline-none"
+                        >
+                          <option value="c++20">C++ 20 (WASM)</option>
+                          <option value="c++17">C++ 17 (WASM)</option>
+                          <option value="c++14">C++ 14 (WASM)</option>
+                        </select>
+                        <select
+                          value={cp.cppOptimization || "O0"}
+                          onChange={(e) => patchCp({ cppOptimization: e.target.value })}
+                          aria-label="优化等级"
+                          className="border-border bg-background text-foreground h-6 rounded-[6px] border px-1.5 text-[11px] font-medium outline-none"
+                        >
+                          <option value="O0">-O0 快速</option>
+                          <option value="O1">-O1 均衡</option>
+                          <option value="O2">-O2 优化</option>
+                        </select>
+                      </>
+                    ) : (
+                      <span className="border-border bg-muted text-foreground inline-flex h-6 items-center rounded-[6px] border px-2 text-[11px] font-medium">
+                        {langLabel}
+                      </span>
+                    )}
+
+                    {runnable && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => studio.dispatch({ type: "activateTabAndReveal", tabId: "settings" })}
+                          title="点击打开语言服务与编译器设置"
+                          className="inline-flex h-[22px] items-center gap-1 rounded-full bg-emerald-500/12 px-2 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+                        >
+                          <span className="size-1.5 rounded-full bg-emerald-500" />
+                          <span>{analysisBadge}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = !ai?.enabled;
+                            patchAi({ enabled: next });
+                            toast.info(next ? "已开启 AI 行内代码补全" : "已关闭 AI 行内代码补全");
+                          }}
+                          aria-pressed={Boolean(ai?.enabled)}
+                          title="切换 AI 行内幽灵补全 (FIM)"
+                          className={`inline-flex h-6 items-center gap-1 rounded-[6px] px-2 text-[11px] font-medium transition-colors ${
+                            ai?.enabled
+                              ? "bg-primary/12 text-primary font-semibold"
+                              : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                          }`}
+                        >
+                          <Sparkles className="size-3" />
+                          <span>补全</span>
+                        </button>
+                      </>
+                    )}
+
+                    <div className="ml-auto flex items-center gap-0.5">
+                      {runnable && (
+                        <button type="button" onClick={doStudioFormat} title="格式化代码" aria-label="格式化代码" className="studio-act-btn">
+                          <AlignLeft className="size-3.5" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => patchCp({ wordWrap: cp.wordWrap === false })}
+                        data-active={cp.wordWrap !== false ? "true" : undefined}
+                        title={cp.wordWrap !== false ? "关闭自动换行" : "开启自动换行"}
+                        aria-label="切换自动换行"
+                        className="studio-act-btn"
+                      >
+                        <WrapText className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setStudioDrawer((prev) => (prev === "outline" ? null : "outline"))}
+                        data-active={studioDrawer === "outline" ? "true" : undefined}
+                        title="展开/收起代码结构大纲"
+                        aria-label="代码结构大纲"
+                        className="studio-act-btn hidden sm:grid"
+                      >
+                        <ListTree className="size-3.5" />
+                      </button>
+                      <button type="button" onClick={saveNow} title="保存草稿 (⌘S)" aria-label="保存代码" className="studio-act-btn">
+                        <Save className="size-3.5" />
+                      </button>
+                      <button type="button" onClick={() => setHelpOpen(true)} title="快捷键帮助 (⇧⌘/)" aria-label="快捷键帮助" className="studio-act-btn">
+                        <Keyboard className="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* 编辑器本体（即使切到拖入的功能标签也保持挂载，绝不销毁 Monaco！） */}
+                <div
+                  className="relative min-h-0 flex-1 overflow-hidden"
+                  style={{
+                    background: "var(--vsc-editor)",
+                    display: !edCollapsed && editorActiveTab === "code" ? "flex" : "none",
+                  }}
+                >
+                  {studioDrawer && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label="关闭工作区抽屉遮罩"
+                        onClick={() => setStudioDrawer(null)}
+                        className="absolute inset-0 z-10 bg-black/20"
+                      />
+                      <aside
+                        aria-label="工作区抽屉"
+                        data-studio-file-drawer="true"
+                        className="border-border bg-card absolute inset-y-0 left-0 z-20 flex h-full w-[min(276px,86%)] flex-col border-r shadow-xl"
+                      >
+                        <div className="border-border flex h-8 shrink-0 items-center justify-between border-b px-2.5 text-xs font-semibold">
+                          <span>{studioDrawer === "files" ? "工作区文件" : studioDrawer === "outline" ? "代码结构" : "活动标签"}</span>
+                          <button
+                            type="button"
+                            onClick={() => setStudioDrawer(null)}
+                            aria-label="关闭工作区抽屉"
+                            className="studio-act-btn size-6"
+                          >
+                            <X className="size-3.5" />
+                          </button>
+                        </div>
+                        <div className="min-h-0 flex-1 overflow-hidden">{renderModule(studioDrawer)}</div>
+                      </aside>
+                    </>
+                  )}
+
+                  <EditorPane
+                    bare
+                    problemKey={privateContest ? `private:${privateContest}` : boundKey}
+                    openPaths={openPaths}
+                    files={files}
+                    activePath={activePath}
+                    pinnedPath={pinnedPath}
+                    onSelectTab={setActivePath}
+                    onCloseTab={closeTab}
+                    onCloseMany={closeTabs}
+                    onTogglePin={togglePin}
+                    wordWrap={cp.wordWrap !== false}
+                    fontSize={cp.editorFontSize ?? 13}
+                    code={code}
+                    lang={lang}
+                    onChange={handleEditorChange}
+                    readOnly={lockedPaths.has(activePath)}
+                    onSave={saveNow}
+                    theme={cp.editorTheme}
+                    diagnostics={diags}
+                    languageService={languageService}
+                    analysisMode={analysisMode}
+                    monitorLag={monitorLag}
+                    getCppContext={() => ({ complete, path: activePath, std: cp.cppStd, auto: cp.autoCheck })}
+                    getAi={() => loadAiSettings()}
+                    onAiStatus={setAiStatus}
+                    onCursor={setCursor}
+                    isDirty={dirty}
+                    running={running}
+                    onRun={() => {
+                      studio.dispatch({ type: "activateTabAndReveal", tabId: "terminal" });
+                      runInTerminal();
+                    }}
+                    onStop={() => stopRun("terminal")}
+                    onNewFile={() => setStudioDrawer("files")}
+                    showRun={L.showRun && runnable}
+                  />
+                </div>
+
+                {/* 拖入 editor 的功能标签渲染宿主 */}
+                <div
+                  data-studio-tab-host="editor"
+                  className="min-h-0 flex-1 flex-col overflow-hidden"
+                  style={{ display: !edCollapsed && editorActiveTab !== "code" ? "flex" : "none" }}
+                />
+
+                {/* 编辑器底栏 */}
+                {!edCollapsed && editorActiveTab === "code" && (
+                  <footer className="border-border bg-muted/40 text-muted-foreground flex h-[30px] shrink-0 items-center justify-between gap-2 border-t px-3 text-[11px]">
+                    <span className="truncate">
+                      {activeDirty ? "● 未保存改动（⌘S 保存）" : "● 已保存至工作区"}
+                      {activePath ? ` · ${activePath}` : ""}
+                    </span>
+                    <span className="shrink-0 font-mono tabular-nums">
+                      行 {cursor.line}, 列 {cursor.col}
+                    </span>
+                  </footer>
+                )}
+
+                {isEdSwapTarget && (
+                  <div className="studio-drop-overlay">
+                    <span className="bg-primary text-primary-foreground rounded-[8px] px-3 py-1.5 text-xs font-semibold shadow-md">
+                      松开以交换：{STUDIO_MODULE_LABELS[studioDrag.sourcePane] || studioDrag.sourcePane} ↔ 代码
+                    </span>
+                  </div>
+                )}
+              </article>
+            )}
+          </div>
         )}
 
-        {/* 拖拽手柄：中上代码 ↔ 中下测试与终端 */}
-        {!isMobileStudio && !runnerCollapsed && (
+        {/* 拖拽手柄：midTop ↔ midBottom */}
+        {!isMobileStudio && gridMeta.showRowSplitter && (
           <div
             role="separator"
             aria-orientation="horizontal"
-            aria-label="拖动调整代码区与测试终端高度"
+            aria-label="拖动调整中列上下模块高度"
             title="拖动调整高度，双击恢复默认"
             tabIndex={0}
             data-studio-splitter="row"
@@ -2277,183 +2540,121 @@ export default function IdePage({
             onPointerDown={startStudioRowDrag}
             onDoubleClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
             onKeyDown={(e) => {
-              const h = studioColRef.current?.getBoundingClientRect().height || 760;
+              const h = studioColRef.current?.closest(".studio-workspace")?.getBoundingClientRect().height || 760;
               if (e.key === "ArrowUp") { e.preventDefault(); studio.dispatch({ type: "resizeRow", deltaPct: e.shiftKey ? -6 : -2, colHeight: h }); }
               else if (e.key === "ArrowDown") { e.preventDefault(); studio.dispatch({ type: "resizeRow", deltaPct: e.shiftKey ? 6 : 2, colHeight: h }); }
               else if (e.key === "Home") { e.preventDefault(); studio.dispatch({ type: "reset", paneId: "editor" }); }
             }}
             className="studio-splitter-h"
+            style={{ gridColumn: "3 / 4", gridRow: "2 / 3" }}
           />
         )}
 
-        {/* 中下 Bento 卡片：Demo 同款 [ 测试用例 | 测试结果 | 交互终端 | 诊断 | 设置 ] */}
+        {/* 测试用例/结果/终端/诊断/设置 模块卡片（按 slots 零卸载定位，支持拖拽交换与拖入任意标签） */}
         {showRunnerCard && (
-          <article
-            data-studio-pane="runner"
-            data-fullscreen={runFullscreen ? "true" : undefined}
-            className={`studio-pane ${runFullscreen ? "studio-pane-fullscreen" : ""}`}
-            style={{
-              flex: runnerCollapsed ? "0 0 38px" : "1 1 0%",
-              marginTop: runnerCollapsed ? "6px" : undefined,
-            }}
+          <div
+            className={`min-h-0 min-w-0 flex flex-col ${
+              isMobileStudio ? "flex-1" : isTabletStudio && runnerSlot === "right" ? "studio-drawer-slot" : ""
+            }`}
+            style={isMobileStudio ? undefined : studioSlotGridStyle(runnerSlot)}
           >
-            <header
-              className="studio-pane-header"
-              onDoubleClick={(e) => {
-                if (e.target.closest("button,a,input,select")) return;
-                studio.dispatch({ type: "fullscreen", paneId: "runner" });
-              }}
-            >
-              <div className="studio-pane-tabs" role="tablist">
-                {[
-                  { id: "cases", label: "测试用例", icon: CheckSquare, iconCls: "text-emerald-600 dark:text-emerald-400" },
-                  {
-                    id: "result",
-                    label: "测试结果",
-                    icon: TerminalIcon,
-                    badge: sampleRunning ? "…" : cases.length ? `${passCount}/${sampleSet.cases.length}` : null,
-                    badgeTone: cases.length && passCount === sampleSet.cases.length ? "ok" : cases.length ? "fail" : null,
-                  },
-                  { id: "terminal", label: "交互终端", icon: FlaskConical, badge: running ? "运行中" : null },
-                  { id: "problems", label: "诊断", icon: CircleX, badge: diags.length || null },
-                  { id: "settings", label: "设置", icon: Settings2, badge: null },
-                ].map((t) => {
-                  const Icon = t.icon;
-                  const active = studioRunnerTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      data-active={active ? "true" : undefined}
-                      data-studio-runner-tab={t.id}
-                      onClick={() => {
-                        setStudioRunnerTab(t.id);
-                        if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
-                      }}
-                      className="studio-tab-btn"
-                    >
-                      <Icon className={`size-3.5 shrink-0 ${t.iconCls || ""}`} />
-                      <span>{t.label}</span>
-                      {t.badge != null && (
-                        <span
-                          className={`rounded-full px-1.5 text-[10px] font-semibold tabular-nums ${
-                            t.badgeTone === "ok"
-                              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                              : t.badgeTone === "fail"
-                                ? "bg-red-500/15 text-red-700 dark:text-red-300"
-                                : "bg-muted text-muted-foreground"
-                          }`}
-                        >
-                          {t.badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex shrink-0 items-center gap-0.5">
-                {studioRunnerTab === "terminal" && !runnerCollapsed && (
-                  <>
-                    <ActionButton icon={Play} title={running ? "重新运行当前文件" : "运行当前文件"} onClick={runInTerminal} disabled={!activePath || !runnable} />
-                    {running && <ActionButton icon={Square} title="终止运行" onClick={() => stopRun("terminal")} />}
-                    <ActionButton icon={Trash2} title="清除终端" onClick={() => setConsoleText("")} />
-                  </>
-                )}
-                {!isMobileStudio && (
-                  <button
-                    type="button"
-                    data-studio-reset="runner"
-                    onClick={() => studio.dispatch({ type: "reset", paneId: "runner" })}
-                    title="恢复测试区默认高度"
-                    aria-label="恢复runner默认尺寸"
-                    className="studio-act-btn"
-                  >
-                    <RotateCcw className="size-3.5" />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  data-studio-fullscreen="runner"
-                  data-active={runFullscreen ? "true" : undefined}
-                  onClick={() => studio.dispatch({ type: "fullscreen", paneId: "runner" })}
-                  title={runFullscreen ? "恢复测试区大小（Esc）" : "全屏测试区"}
-                  aria-label={runFullscreen ? "恢复runner大小" : "全屏runner"}
-                  className="studio-act-btn"
-                >
-                  {runFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-                </button>
-                {!isMobileStudio && (
-                  <button
-                    type="button"
-                    data-studio-collapse="runner"
-                    onClick={() => studio.dispatch({ type: "collapse", key: "runner" })}
-                    title={runnerCollapsed ? "展开测试区" : "折叠测试区"}
-                    aria-label={runnerCollapsed ? "展开runner" : "折叠runner"}
-                    className="studio-act-btn"
-                  >
-                    {runnerCollapsed ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
-                  </button>
-                )}
-              </div>
-            </header>
-
-            {!runnerCollapsed && (
-              <div className="min-h-0 flex-1 overflow-hidden">
-                {studioRunnerTab === "cases" && (
-                  <StudioTestCasesView
-                    filePath={activePath}
-                    set={sampleSet}
-                    onChangeCases={(nextCases) => setFileSamples({ ...sampleSet, cases: nextCases })}
-                    onImportProblem={importProblem}
-                    onUnbindProblem={() => setFileSamples({ ...sampleSet, problem: null })}
-                    importing={importing}
-                    results={cases}
-                    runningIdx={sampleRun?.path === activePath ? sampleRun.index : null}
-                    onRunOne={(i, list) => {
-                      setStudioRunnerTab("result");
-                      runOneSample(i, list);
-                    }}
-                    onRunAll={triggerStudioSamples}
-                  />
-                )}
-                {studioRunnerTab === "result" && (
-                  <StudioTestResultsView
-                    judge={problem?.judge}
-                    cases={sampleSet.cases}
-                    results={cases}
-                    runningIdx={sampleRun?.path === activePath ? sampleRun.index : null}
-                    stage={sampleStage}
-                    error={sampleError?.path === activePath ? sampleError : null}
-                    onRunAll={triggerStudioSamples}
-                    onStop={() => stopRun("samples")}
-                    onClearResults={() => {
-                      setResultsMap((prev) => ({ ...prev, [activePath]: [] }));
-                      if (sampleError?.path === activePath) setSampleError(null);
-                    }}
-                  />
-                )}
-                {studioRunnerTab === "terminal" && (
-                  <TerminalPane
-                    text={consoleText}
-                    waitingInput={termRunState === "waiting-input"}
-                    stdin={stdinText}
-                    onStdinChange={setStdinText}
-                    onSendLine={sendLine}
-                    onSendEof={sendEof}
-                    consoleRef={consoleRef}
-                  />
-                )}
-                {studioRunnerTab === "problems" && (
-                  <ProblemsList diags={diags} filePath={activePath} lang={lang} status={checkState} />
-                )}
-                {studioRunnerTab === "settings" && renderModule("settings")}
-              </div>
+            {runnerCollapsed && (runnerSlot === "left" || runnerSlot === "right") ? (
+              <button
+                type="button"
+                data-studio-uncollapse="runner"
+                onClick={() => studio.dispatch({ type: "collapseSlot", slotId: runnerSlot, force: false })}
+                title="点击展开测试用例与终端"
+                className="studio-collapsed-strip"
+              >
+                <CheckSquare className="text-emerald-600 size-4" />
+                <span className="studio-v-label">测试用例</span>
+              </button>
+            ) : (
+              <StudioPane
+                paneId="runner"
+                slotId={runnerSlot}
+                tabIds={runnerTabIds}
+                activeTab={runnerActiveTab}
+                tabBadges={studio.tabBadges}
+                onTabChange={(id) => studio.dispatch({ type: "activateTab", paneId: "runner", tabId: id })}
+                onMoveTab={onMoveTab}
+                onSwapModules={onSwapModules}
+                extraActions={
+                  runnerActiveTab === "terminal" && !runnerCollapsed ? (
+                    <>
+                      <ActionButton icon={Play} title={running ? "重新运行当前文件" : "运行当前文件"} onClick={runInTerminal} disabled={!activePath || !runnable} />
+                      {running && <ActionButton icon={Square} title="终止运行" onClick={() => stopRun("terminal")} />}
+                      <ActionButton icon={Trash2} title="清除终端" onClick={() => setConsoleText("")} />
+                    </>
+                  ) : null
+                }
+                fullscreen={runFullscreen}
+                onToggleFullscreen={(id) => studio.dispatch({ type: "fullscreen", paneId: id })}
+                onReset={!isMobileStudio ? (id) => studio.dispatch({ type: "reset", paneId: id }) : undefined}
+                collapseDirection={collapseDirForSlot(runnerSlot)}
+                collapsed={runnerCollapsed}
+                onToggleCollapse={() => studio.dispatch({ type: "collapseSlot", slotId: runnerSlot })}
+                className="flex-1"
+              />
             )}
-          </article>
+          </div>
         )}
+
+        {/* IDE 拥有的功能标签内容投影（随独立标签拖拽动态切换宿主面板） */}
+        <StudioTabPortal tabId="cases" hostPane={paneOfTab(studio.layout, "cases")} active={isTabActiveInHost("cases")} className="overflow-hidden">
+          <StudioTestCasesView
+            filePath={activePath}
+            set={sampleSet}
+            onChangeCases={(nextCases) => setFileSamples({ ...sampleSet, cases: nextCases })}
+            onImportProblem={importProblem}
+            onUnbindProblem={() => setFileSamples({ ...sampleSet, problem: null })}
+            importing={importing}
+            results={cases}
+            runningIdx={studioSampleRunning ? sampleRun.index : null}
+            onRunOne={(i, list) => {
+              studio.dispatch({ type: "activateTabAndReveal", tabId: "result" });
+              runOneSample(i, list);
+            }}
+            onRunAll={triggerStudioSamples}
+          />
+        </StudioTabPortal>
+
+        <StudioTabPortal tabId="result" hostPane={paneOfTab(studio.layout, "result")} active={isTabActiveInHost("result")} className="overflow-hidden">
+          <StudioTestResultsView
+            judge={problem?.judge}
+            cases={sampleSet.cases}
+            results={cases}
+            runningIdx={studioSampleRunning ? sampleRun.index : null}
+            stage={sampleStage}
+            error={sampleError?.path === activePath ? sampleError : null}
+            onRunAll={triggerStudioSamples}
+            onStop={() => stopRun("samples")}
+            onClearResults={() => {
+              setResultsMap((prev) => ({ ...prev, [activePath]: [] }));
+              if (sampleError?.path === activePath) setSampleError(null);
+            }}
+          />
+        </StudioTabPortal>
+
+        <StudioTabPortal tabId="terminal" hostPane={paneOfTab(studio.layout, "terminal")} active={isTabActiveInHost("terminal")} className="overflow-hidden">
+          <TerminalPane
+            text={consoleText}
+            waitingInput={termRunState === "waiting-input"}
+            stdin={stdinText}
+            onStdinChange={setStdinText}
+            onSendLine={sendLine}
+            onSendEof={sendEof}
+            consoleRef={consoleRef}
+          />
+        </StudioTabPortal>
+
+        <StudioTabPortal tabId="problems" hostPane={paneOfTab(studio.layout, "problems")} active={isTabActiveInHost("problems")} className="overflow-hidden">
+          <ProblemsList diags={diags} filePath={activePath} lang={lang} status={checkState} />
+        </StudioTabPortal>
+
+        <StudioTabPortal tabId="settings" hostPane={paneOfTab(studio.layout, "settings")} active={isTabActiveInHost("settings")} className="overflow-hidden">
+          {renderModule("settings")}
+        </StudioTabPortal>
 
         {quickOpen && (
           <QuickOpen files={files} recent={recent} onPick={openFile} onCreate={createFile} onClose={() => setQuickOpen(false)} />

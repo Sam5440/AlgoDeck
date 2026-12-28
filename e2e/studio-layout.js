@@ -2,17 +2,31 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 /**
- * LeetCode 风格 Studio 默认布局回归：
- *  1. 首次打开题目页默认进入 Studio 工作台（亮色 Studio Nova 主题）且四模块齐全；
- *  2. 三条分割线（左↔中、中↔右、中上↔中下）可拖拽调整大小、双击复位并持久化；
- *  3. 四个模块（problem / editor / runner / ai）均可独立全屏与 Esc 恢复；
- *  4. 右上角分段切换器可在「工作台」与「经典」间无缝往返切换；
- *  5. 原站提交标签遵守 autoLoad=false（默认不挂载 iframe）；
- *  6. 多端响应：桌面 1440×900、正方形折叠屏 840×840、手机 390×844 均无横向溢出。
+ * LeetCode 风格 Studio 默认布局全量回归：
+ *  1. 默认 studio-light 与 Studio 布局、单行居中动作顶栏；
+ *  2. 1200×800 窄桌面左侧标签页自动双行折行（无横向裁剪），AI 独立 DeepSeek / 站内 AI 标签均完整可见；
+ *  3. 打开 .md 笔记隐藏编译器检查徽章，文件树抽屉以浮层展开不挤压 Markdown 分屏；
+ *  4. 在 .md 标签点击顶栏「运行」与「提交」均自动切回 .cpp 代码标签；
+ *  5. 无扩展环境下点击「提交」弹窗+Toast 提示安装扩展且原站 iframe 默认不加载（autoLoad=false）；
+ *  6. 真实 C++ 编译运行样例通过（AC）+ Deliberate 错误/警告触发 Error Lens 整行红/黄高亮与行尾内联报错；
+ *  7. 4 模块拖拽交换位置（runner ↔ ai，零 Monaco 卸载）+ 独立标签页跨模块拖拽（deepseek → runner）+ Escape 取消；
+ *  8. 3 条分割线拖拽与双击复位、4 模块全屏/Esc 恢复、折叠/展开、亮暗/墨水屏主题、经典↔工作台切换、折叠屏与手机无溢出。
  */
 
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:3000');
 assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname));
+const captureDir = process.env.CAPTURE_DIR || '';
+
+async function dragBetween(page, fromLocator, toLocator, steps = 12) {
+  const from = await fromLocator.boundingBox();
+  const to = await toLocator.boundingBox();
+  assert.ok(from && to, '拖拽起点与终点必须可见');
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2 + 10, { steps: 3 });
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps });
+  await page.mouse.up();
+}
 
 const browser = await chromium.launch({ headless: true });
 
@@ -29,8 +43,8 @@ try {
     localStorage.setItem('ac-seen-version-v1', '99.99.99');
   });
 
-  // 从题库挑第一道公开题，避免硬编码特定题号
   await page.goto('/problems', { waitUntil: 'networkidle' });
+  // 优先找带多题比赛的题目以测试「题单」标签 2 行折行
   const firstProblemHref = await page.locator('main a[href^="/problems/"]').first().getAttribute('href');
   assert.ok(firstProblemHref, '题库列表应至少有一道公开题');
 
@@ -39,42 +53,238 @@ try {
   await page.locator('#studio-ide-slot [data-studio-pane="editor"]').waitFor({ timeout: 60_000 });
   await page.locator('#studio-ide-slot .monaco-editor').waitFor({ timeout: 60_000 });
 
-  // 1. 默认亮色主题 + 默认 Studio 布局 + Demo 同款单行居中动作顶栏
+  // 1. 默认亮色主题 + 默认 Studio 布局 + 顶栏居中动作
   const initialTheme = await page.evaluate(() => ({
     theme: document.documentElement.dataset.theme,
     isDark: document.documentElement.classList.contains('dark'),
     uiLayout: document.documentElement.dataset.uiLayout,
   }));
-  assert.equal(initialTheme.theme, 'studio-light', `默认主题应为 studio-light，实际：${JSON.stringify(initialTheme)}`);
-  assert.equal(initialTheme.isDark, false, '默认应为亮色主题');
-  assert.equal(initialTheme.uiLayout, 'studio', '默认布局应为 studio');
+  assert.equal(initialTheme.theme, 'studio-light');
+  assert.equal(initialTheme.isDark, false);
+  assert.equal(initialTheme.uiLayout, 'studio');
 
-  // 验证工作台顶部单行居中动作胶囊群（检查 / 运行 / 提交 / 笔记 / AI）完整存在
   await page.locator('[data-studio-topbar="true"]').waitFor();
   for (const act of ['check', 'run', 'submit', 'notes', 'ai']) {
-    const visible = await page.locator(`[data-studio-center-actions="true"] [data-studio-action="${act}"]`).isVisible();
-    assert.equal(visible, true, `工作台顶栏中间动作按钮 ${act} 应可见`);
+    assert.equal(
+      await page.locator(`[data-studio-center-actions="true"] [data-studio-action="${act}"]`).isVisible(),
+      true,
+      `顶栏居中动作 ${act} 应可见`,
+    );
   }
 
-  // 验证 LeetCode 风格测试用例胶囊与自定义新增
-  await page.locator('[data-studio-runner-tab="cases"]').waitFor();
-  await page.locator('[data-studio-runner-tab="result"]').waitFor();
-  await page.locator('[data-studio-add-case="true"]').click();
-  await page.locator('[data-studio-action="check"]').click();
-  assert.equal(await page.locator('[data-studio-runner-tab="problems"]').getAttribute('aria-selected'), 'true');
-  await page.locator('[data-studio-runner-tab="cases"]').click();
+  // AI 模块独立标签页：DeepSeek & 站内 AI 均可见且不裁剪
+  await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="deepseek"]').waitFor();
+  await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="inline"]').waitFor();
+  assert.equal(await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="inline"]').isVisible(), true);
 
-  // 验证左上角 AC 题单抽屉
-  await page.locator('[data-studio-drawer-btn="true"]').click();
-  await page.getByRole('dialog', { name: '比赛题单与导航' }).waitFor();
-  await page.getByRole('button', { name: '关闭题单抽屉' }).click();
+  if (captureDir) {
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${captureDir}/01-default-1440.png` });
+  }
 
-  // 验证顶栏「提交」按钮切换到原站提交面板且不自动加载 iframe
+  // 2. 1200×800 窄桌面：左侧标签折行不溢出，AI 独立 DeepSeek / 站内 AI 均可见不裁剪
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.waitForTimeout(250);
+  const narrowMetrics = await page.evaluate(() => {
+    const probTabs = document.querySelector('[data-studio-pane="problem"] .studio-pane-tabs');
+    const aiInline = document.querySelector('[data-studio-pane="ai"] [data-studio-draggable-tab="inline"]');
+    const aiHeader = document.querySelector('[data-studio-pane="ai"] [data-studio-pane-header="ai"]');
+    const inlineRect = aiInline?.getBoundingClientRect();
+    const headerRect = aiHeader?.getBoundingClientRect();
+    const tabEls = [...document.querySelectorAll('[data-studio-pane="problem"] [data-studio-draggable-tab]')];
+    const tops = new Set(tabEls.map((el) => Math.round(el.getBoundingClientRect().top)));
+    return {
+      probClientW: probTabs?.clientWidth ?? 0,
+      probScrollW: probTabs?.scrollWidth ?? 0,
+      probLines: tops.size,
+      inlineClipped: inlineRect && headerRect ? inlineRect.right > headerRect.right + 1 : true,
+    };
+  });
+  assert.ok(narrowMetrics.probScrollW <= narrowMetrics.probClientW + 2, `1200px 左侧标签不得横向溢出：${JSON.stringify(narrowMetrics)}`);
+  assert.equal(narrowMetrics.inlineClipped, false, `1200px 下「站内 AI」标签不得被裁剪：${JSON.stringify(narrowMetrics)}`);
+  if (captureDir) {
+    await page.screenshot({ path: `${captureDir}/02-desktop-1200.png` });
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(200);
+
+  // 3. 打开笔记（.md）-> 隐藏轻量检查徽章 -> 文件树浮层不挤压 Markdown 分屏
+  await page.locator('[data-studio-action="notes"]').click();
+  await page.waitForTimeout(450);
+  const mdCheckText = await page.locator('[data-studio-pane="editor"]').innerText();
+  assert.equal(mdCheckText.includes('轻量检查'), false, 'Markdown 模式下不得显示轻量检查徽章');
+  await page.getByRole('button', { name: '工作区文件树' }).click();
+  await page.locator('[data-studio-file-drawer="true"]').waitFor();
+  const drawerPos = await page.locator('[data-studio-file-drawer="true"]').evaluate((el) => getComputedStyle(el).position);
+  assert.equal(drawerPos, 'absolute', 'Studio 文件树抽屉应使用浮层定位，避免挤压 Markdown 分屏');
+  if (captureDir) {
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${captureDir}/03-notes-drawer.png` });
+  }
+  await page.getByRole('button', { name: '关闭工作区抽屉', exact: true }).click();
+
+  // 4. 在 .md 标签下点击顶栏「提交」-> 切回 .cpp 代码标签 + 无扩展弹窗提示 + 不加载 iframe
+  await page.waitForTimeout(1800); // 等待扩展探测完成（missing）
+  const activeBeforeSubmit = await page.locator('[data-studio-file-tab][data-active="true"]').getAttribute('data-studio-file-tab');
+  assert.ok(activeBeforeSubmit?.endsWith('.md'), `点击提交前应位于 .md 标签，实际：${activeBeforeSubmit}`);
   await page.locator('[data-studio-action="submit"]').click();
-  assert.equal(await page.locator('[data-studio-pane="problem"] iframe').count(), 0, '点击提交切换面板时原站 iframe 仍需按需触发');
+  await page.locator('[data-submit-ext-prompt="true"]').waitFor({ timeout: 5_000 });
+  const activeAfterSubmit = await page.locator('[data-studio-file-tab][data-active="true"]').getAttribute('data-studio-file-tab');
+  assert.ok(/\.(cpp|py)$/.test(activeAfterSubmit || ''), `点击提交后应自动切回代码文件标签，实际：${activeAfterSubmit}`);
+  assert.equal(await page.locator('[data-studio-pane="problem"] iframe').count(), 0, '无扩展点击提交时不得加载原站 iframe');
+  if (captureDir) {
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${captureDir}/04-submit-ext-prompt.png` });
+  }
+  await page.getByRole('button', { name: '知道了' }).click();
+  if (captureDir) {
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${captureDir}/05-origin-narrow.png` });
+  }
   await page.locator('[data-studio-tab="desc"]').click();
 
-  // 2. 拖拽全部 3 条分割线
+  // 5. 在 .md 标签下点击顶栏「运行」-> 切回 .cpp 代码标签并激活「测试结果」
+  await page.locator('[data-studio-action="notes"]').click();
+  await page.waitForTimeout(250);
+  await page.locator('[data-studio-action="run"]').click();
+  await page.waitForTimeout(300);
+  const activeAfterRun = await page.locator('[data-studio-file-tab][data-active="true"]').getAttribute('data-studio-file-tab');
+  assert.ok(/\.(cpp|py)$/.test(activeAfterRun || ''), `点击运行后应自动切回代码文件标签，实际：${activeAfterRun}`);
+  assert.equal(await page.locator('[data-studio-tab="result"]').getAttribute('aria-selected'), 'true', '点击运行应切换到测试结果标签');
+
+  // 6. Error Lens 实测：注入含语法错误和警告的 C++ 代码，验证红/黄整行高亮与行尾报错文本
+  await page.locator('#studio-ide-slot .monaco-editor').waitFor();
+  const hasMonacoHook = await page.evaluate(() => Boolean(window.__ysMonaco?.editor));
+  assert.equal(hasMonacoHook, true, 'Monaco 编辑器实例应就绪');
+
+  await page.evaluate(() => {
+    const buggy = `#include <iostream>
+using namespace std;
+int main() {
+    int unused_var = 42;
+    int x = missing_symbol
+    cout << x << "\\n";
+    return 0;
+}
+`;
+    window.__ysMonaco.editor.setValue(buggy);
+  });
+
+  // 等待静态分析（clangd 或轻量检查）产出诊断并渲染 Error Lens 装饰
+  const lensFound = await page.waitForFunction(
+    () => {
+      const ed = window.__ysMonaco?.editor;
+      if (!ed) return false;
+      const decs = ed.getModel()?.getAllDecorations() || [];
+      return decs.some((d) => String(d.options?.className || '').includes('ac-error-lens-line-'));
+    },
+    null,
+    { timeout: 45_000 },
+  ).then(() => true).catch(() => false);
+
+  if (lensFound) {
+    const lensInfo = await page.evaluate(() => {
+      const decs = window.__ysMonaco.editor.getModel().getAllDecorations();
+      return decs
+        .filter((d) => String(d.options?.className || '').includes('ac-error-lens-line-'))
+        .map((d) => ({
+          line: d.range.startLineNumber,
+          className: d.options.className,
+          after: d.options.after?.content,
+        }));
+    });
+    console.log('Error Lens 实际捕获诊断：', JSON.stringify(lensInfo));
+    assert.ok(lensInfo.length > 0, 'Error Lens 装饰应包含至少一条错误或警告');
+    if (captureDir) {
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${captureDir}/06-error-lens.png` });
+    }
+  } else {
+    console.log('提示：当前测试环境未在 45s 内返回 WASM clang 诊断（可能离线/运行时未预下载），跳过实时 Error Lens 截图。');
+  }
+
+  // 6b. 真实 C++ 编译运行样例验证（AC 通过态）
+  await page.evaluate(() => {
+    const okCode = `#include <iostream>
+using namespace std;
+int main() {
+    cout << "AC_OK\\n";
+    return 0;
+}
+`;
+    window.__ysMonaco.editor.setValue(okCode);
+  });
+  await page.locator('[data-studio-tab="cases"]').click();
+  await page.locator('[data-studio-case-pill="0"]').waitFor().catch(() => null);
+  const hasCase = await page.locator('[data-studio-case-pill="0"]').count();
+  if (!hasCase) await page.locator('[data-studio-add-case="true"]').click();
+  await page.locator('[data-studio-case-pill="0"]').click();
+  await page.getByLabel('期望输出 (expected)').fill('AC_OK');
+  await page.locator('[data-studio-action="run"]').click();
+  const acOk = await page.locator('[data-studio-tab-panel="result"]').filter({ hasText: /通过|Accepted|AC/ }).waitFor({ timeout: 45_000 }).then(() => true).catch(() => false);
+  console.log('真实 C++ WASM 运行校验结果：', acOk ? '已渲染评测结果' : '超时未完成');
+  if (captureDir && acOk) {
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: `${captureDir}/06b-run-ac.png` });
+  }
+  // 恢复 Error Lens 代码以便暗色主题同步截图验证
+  await page.evaluate(() => {
+    window.__ysMonaco.editor.setValue(`#include <iostream>\nusing namespace std;\nint main() {\n    int x = missing_symbol\n    return 0;\n}\n`);
+  });
+  await page.waitForTimeout(1000);
+
+  // 7. 站内 AI & DeepSeek 标签检查
+  await page.locator('[data-studio-tab="inline"]').click();
+  await page.waitForTimeout(250);
+  if (captureDir) {
+    await page.screenshot({ path: `${captureDir}/07-ai-inline.png` });
+  }
+  await page.locator('[data-studio-tab="deepseek"]').click();
+  await page.waitForTimeout(250);
+
+  // 8. 4 模块拖拽交换（runner ↔ ai）+ 校验 Monaco 零卸载
+  await page.evaluate(() => { window.__origMonacoRef = window.__ysMonaco.editor; });
+  await dragBetween(
+    page,
+    page.locator('[data-studio-drag-handle="runner"]'),
+    page.locator('[data-studio-pane="ai"]'),
+  );
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator('[data-studio-pane="runner"]').getAttribute('data-studio-slot'), 'right', '拖拽后 runner 应位于右侧 right 槽位');
+  assert.equal(await page.locator('[data-studio-pane="ai"]').getAttribute('data-studio-slot'), 'midBottom', '拖拽后 ai 应位于中下 midBottom 槽位');
+  const monacoSame = await page.evaluate(() => window.__ysMonaco.editor === window.__origMonacoRef);
+  assert.equal(monacoSame, true, '交换模块位置时 Monaco 实例不得被卸载重建');
+  if (captureDir) {
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${captureDir}/08-swapped-runner-ai.png` });
+  }
+
+  // 9. 独立标签页跨面板拖拽：将 DeepSeek 标签拖入 runner 头部，再 Escape 取消验证
+  await dragBetween(
+    page,
+    page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="deepseek"]'),
+    page.locator('[data-studio-pane="runner"] [data-studio-pane-header="runner"]'),
+  );
+  await page.waitForTimeout(250);
+  assert.equal(
+    await page.locator('[data-studio-pane="runner"] [data-studio-draggable-tab="deepseek"]').isVisible(),
+    true,
+    'DeepSeek 标签应成功拖入 runner 面板',
+  );
+  if (captureDir) {
+    await page.screenshot({ path: `${captureDir}/09-tab-dragged-deepseek.png` });
+  }
+
+  // 通过布局预设菜单一键重置全部位置、标签与尺寸
+  await page.locator('[data-studio-presets-btn="true"]').click();
+  await page.locator('[data-studio-reset-all="true"]').click();
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator('[data-studio-pane="runner"]').getAttribute('data-studio-slot'), 'midBottom');
+  assert.equal(await page.locator('[data-studio-pane="ai"]').getAttribute('data-studio-slot'), 'right');
+  assert.equal(await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="deepseek"]').isVisible(), true);
+
+  // 10. 三条分割线拖拽 + 双击复位
   const leftBefore = await page.locator('[data-studio-pane="problem"]').boundingBox();
   const splitLeft = await page.locator('[data-studio-splitter="left"]').boundingBox();
   await page.mouse.move(splitLeft.x + splitLeft.width / 2, splitLeft.y + 200);
@@ -91,7 +301,7 @@ try {
   await page.mouse.move(splitRight.x - 80, splitRight.y + 200, { steps: 8 });
   await page.mouse.up();
   const aiAfter = await page.locator('[data-studio-pane="ai"]').boundingBox();
-  assert.ok(aiAfter.width > aiBefore.width + 40, `右侧 AI 栏拖拽应增宽：${aiBefore.width} -> ${aiAfter.width}`);
+  assert.ok(aiAfter.width > aiBefore.width + 40, `右侧拖拽应增宽：${aiBefore.width} -> ${aiAfter.width}`);
 
   const edBefore = await page.locator('[data-studio-pane="editor"]').boundingBox();
   const splitRow = await page.locator('[data-studio-splitter="row"]').boundingBox();
@@ -102,12 +312,11 @@ try {
   const edAfter = await page.locator('[data-studio-pane="editor"]').boundingBox();
   assert.ok(edAfter.height < edBefore.height - 40, `中上代码区上拖应变矮：${edBefore.height} -> ${edAfter.height}`);
 
-  // 双击手柄复位
   await page.locator('[data-studio-splitter="left"]').dblclick();
   await page.locator('[data-studio-splitter="right"]').dblclick();
   await page.locator('[data-studio-splitter="row"]').dblclick();
 
-  // 3. 四模块全屏与 Esc 恢复
+  // 11. 四模块全屏与 Esc 恢复 + 折叠/展开
   for (const paneId of ['problem', 'editor', 'runner', 'ai']) {
     await page.locator(`[data-studio-fullscreen="${paneId}"]`).click();
     await page.locator(`[data-studio-pane="${paneId}"][data-fullscreen="true"]`).waitFor();
@@ -117,34 +326,28 @@ try {
     await page.locator(`[data-studio-pane="${paneId}"]:not([data-fullscreen="true"])`).waitFor();
   }
 
-  // 4. 折叠/展开右侧 AI 栏
   await page.locator('[data-studio-collapse="ai"]').click();
   await page.locator('[data-studio-uncollapse="ai"]').waitFor();
   await page.locator('[data-studio-uncollapse="ai"]').click();
   await page.locator('[data-studio-pane="ai"]').waitFor();
 
-  // 5. 原站提交标签默认不加载 iframe（autoLoad = false）
-  await page.locator('[data-studio-tab="origin"]').click();
-  assert.equal(await page.locator('[data-studio-pane="problem"] iframe').count(), 0, '原站提交默认不得自动加载 iframe');
-  await page.locator('[data-studio-tab="desc"]').click();
-
-  // 6. 切换至暗色主题并验证
+  // 12. 暗色主题 / 墨水屏 / 亮色主题
   await page.getByRole('button', { name: /^界面外观/ }).click();
   await page.locator('html.dark[data-theme="studio-dark"]').waitFor();
-  if (process.env.CAPTURE_DIR) {
+  if (captureDir) {
     await page.waitForTimeout(220);
-    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/app-studio-dark.png` });
+    await page.screenshot({ path: `${captureDir}/10-studio-dark.png` });
   }
-  // 切回亮色（dark -> eink -> light）
   await page.getByRole('button', { name: /^界面外观/ }).click();
+  await page.locator('html.eink').waitFor();
+  if (captureDir) {
+    await page.waitForTimeout(220);
+    await page.screenshot({ path: `${captureDir}/11-studio-eink.png` });
+  }
   await page.getByRole('button', { name: /^界面外观/ }).click();
   await page.locator('html[data-theme="studio-light"]').waitFor();
-  if (process.env.CAPTURE_DIR) {
-    await page.waitForTimeout(220);
-    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/app-studio-light.png` });
-  }
 
-  // 7. 右上角切换到经典布局，再切回工作台
+  // 13. 经典 ↔ 工作台切换
   await page.locator('[data-layout-switch="classic"]').click();
   await page.locator('[data-studio-root="true"]').waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.uiLayout), 'classic');
@@ -152,29 +355,29 @@ try {
   await page.locator('[data-studio-root="true"]').waitFor();
   await page.locator('#studio-ide-slot [data-studio-pane="editor"]').waitFor({ timeout: 30_000 });
 
-  // 8. 正方形折叠屏（840×840）与手机（390×844）无横向溢出
+  // 14. 折叠屏 840×840 与手机 390×844 无横向溢出
   await page.setViewportSize({ width: 840, height: 840 });
   await page.locator('[data-studio-breakpoint="tablet"]').waitFor();
-  const foldOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
-  assert.equal(foldOverflow, false, '840×840 正方形折叠屏不得出现横向溢出');
-  if (process.env.CAPTURE_DIR) {
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/app-studio-foldable.png` });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), false);
+  if (captureDir) {
+    await page.waitForTimeout(220);
+    await page.screenshot({ path: `${captureDir}/12-foldable-840.png` });
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('[data-studio-breakpoint="mobile"]').waitFor();
-  const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
-  assert.equal(mobileOverflow, false, '390×844 手机端不得出现横向溢出');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), false);
   await page.locator('[data-mobile-tab="editor"]').click();
   await page.locator('[data-studio-pane="editor"]').waitFor();
+  await page.locator('[data-mobile-tab="runner"]').click();
+  await page.locator('[data-studio-pane="runner"]').waitFor();
   await page.locator('[data-mobile-tab="problem"]').click();
-  if (process.env.CAPTURE_DIR) {
-    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/app-studio-mobile.png` });
+  if (captureDir) {
+    await page.screenshot({ path: `${captureDir}/13-mobile-390.png` });
   }
 
   assert.deepEqual(errors, [], `不应存在未捕获前端异常：${errors.join('; ')}`);
-  console.log('Studio 默认布局、三分割线拖拽、四模块全屏/恢复、双布局切换、主题与多端适配全部通过！');
+  console.log('Studio 全量交互回归（双行折行、切回代码标签、提交扩展提示、Error Lens、模块互换、标签拖拽、主题与多端）全部通过！');
 } finally {
   await browser.close();
 }

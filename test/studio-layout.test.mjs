@@ -6,16 +6,29 @@ import {
   computeStudioColumns,
   DEFAULT_UI_LAYOUT,
   loadStudioLayout,
+  moduleInSlot,
+  moveStudioTab,
   normalizeStudioLayout,
   normalizeUiLayout,
+  paneOfTab,
   resetStudioPane,
   resizeStudioColumn,
   resizeStudioMidRow,
+  resolvePaneActiveTab,
   saveStudioLayout,
+  setStudioActiveTab,
+  slotOfModule,
   STUDIO_DEFAULTS,
   STUDIO_LAYOUT_KEY,
+  STUDIO_MODULES,
+  STUDIO_TAB_IDS,
   studioBreakpoint,
+  studioGridTemplate,
+  swapStudioModules,
+  swapStudioSlots,
+  tabsInPane,
   toggleStudioCollapse,
+  toggleStudioSlotCollapse,
 } from '../lib/studio-layout.mjs';
 import { DEFAULT_THEME_CANDIDATES, DEFAULT_THEME_ID, mappedIdeTheme, STUDIO_THEMES } from '../lib/themes.js';
 
@@ -37,22 +50,80 @@ describe('Studio 工作台布局纯逻辑', () => {
     assert.equal(normalizeUiLayout('classic'), 'classic');
   });
 
-  test('normalizeStudioLayout 容忍损坏/越界数据并安全钳制', () => {
+  test('normalizeStudioLayout 兼容 v1 数据并容忍损坏/越界字段', () => {
     const clean = normalizeStudioLayout({
+      schema: 1,
       cols: { left: 95, right: 90 },
       midSplit: 5,
       collapsed: { left: 1, ai: 0, runner: 'yes' },
-      problemTab: 'evil',
-      runnerTab: 'terminal',
+      problemTab: 'origin',
+      runnerTab: 'samples',
     });
+    assert.equal(clean.schema, 2);
     assert.ok(clean.cols.left + clean.cols.right <= 78.1);
     assert.equal(clean.midSplit, 22);
     assert.deepEqual(clean.collapsed, { left: true, ai: false, runner: true });
-    assert.equal(clean.problemTab, 'desc');
-    assert.equal(clean.runnerTab, 'terminal');
+    assert.deepEqual(clean.collapsedSlots, { left: true, midTop: false, midBottom: true, right: false });
+    assert.equal(clean.activeTabs.problem, 'origin');
+    assert.equal(clean.activeTabs.runner, 'cases');
+    assert.equal(clean.activeTabs.ai, 'deepseek');
+
+    const badSlots = normalizeStudioLayout({
+      slots: { left: 'ai', midTop: 'ai', midBottom: 'hack', right: 'ai' },
+    });
+    assert.equal(new Set(Object.values(badSlots.slots)).size, 4);
+    for (const mod of STUDIO_MODULES) {
+      assert.ok(Object.values(badSlots.slots).includes(mod));
+    }
   });
 
-  test('拖拽列宽与行高遵循像素最小边界，避免面板挤压白屏', () => {
+  test('4 个模块拖拽交换保持双射且更新槽位查询', () => {
+    const base = normalizeStudioLayout(STUDIO_DEFAULTS);
+    const swapped = swapStudioModules(base, 'runner', 'ai');
+    assert.equal(slotOfModule(swapped, 'runner'), 'right');
+    assert.equal(slotOfModule(swapped, 'ai'), 'midBottom');
+    assert.equal(moduleInSlot(swapped, 'right'), 'runner');
+    assert.equal(moduleInSlot(swapped, 'midBottom'), 'ai');
+
+    const back = swapStudioSlots(swapped, 'right', 'midBottom');
+    assert.deepEqual(back.slots, STUDIO_DEFAULTS.slots);
+  });
+
+  test('独立标签页跨面板移动、重排、唯一归属与活跃回退', () => {
+    const base = normalizeStudioLayout(STUDIO_DEFAULTS);
+    // 将 DeepSeek 从 ai 拖到 runner 的 cases 前面
+    const moved = moveStudioTab(base, 'deepseek', 'runner', 'cases');
+    assert.equal(paneOfTab(moved, 'deepseek'), 'runner');
+    assert.equal(moved.tabOrder.runner[0], 'deepseek');
+    assert.equal(moved.tabOrder.runner[1], 'cases');
+    assert.equal(moved.activeTabs.runner, 'deepseek');
+    assert.equal(moved.activeTabs.ai, 'inline');
+
+    // 验证所有标签恰好只归属一个面板
+    const flat = Object.values(moved.tabOrder).flat();
+    assert.equal(flat.length, STUDIO_TAB_IDS.length);
+    assert.equal(new Set(flat).size, STUDIO_TAB_IDS.length);
+
+    // 同一面板内重排
+    const reordered = moveStudioTab(moved, 'settings', 'runner', 'cases');
+    assert.equal(reordered.tabOrder.runner[0], 'deepseek');
+    assert.equal(reordered.tabOrder.runner[1], 'settings');
+    assert.equal(reordered.tabOrder.runner[2], 'cases');
+
+    // 拖入 editor 后活跃为该功能标签，再切回 code
+    const inEd = moveStudioTab(reordered, 'problems', 'editor');
+    assert.equal(inEd.activeTabs.editor, 'problems');
+    assert.deepEqual(tabsInPane(inEd, 'editor'), ['problems']);
+    const backCode = setStudioActiveTab(inEd, 'editor', 'code');
+    assert.equal(backCode.activeTabs.editor, 'code');
+
+    // 私有模式隐藏 ai / origin 后自动回退活跃标签
+    const visible = ['desc', 'meta', 'cases', 'result', 'terminal', 'problems', 'settings'];
+    assert.equal(resolvePaneActiveTab(base, 'ai', visible), null);
+    assert.equal(resolvePaneActiveTab(setStudioActiveTab(base, 'problem', 'origin'), 'problem', visible), 'desc');
+  });
+
+  test('拖拽列宽与行高遵循像素最小边界，防止面板挤压白屏', () => {
     const base = normalizeStudioLayout(STUDIO_DEFAULTS);
     const widerLeft = resizeStudioColumn(base, 'left', 80, 1440, { hasAi: true });
     assert.ok(widerLeft.cols.left <= 100 - base.cols.right - 24);
@@ -69,17 +140,21 @@ describe('Studio 工作台布局纯逻辑', () => {
     assert.ok(rowDown.midSplit <= 82);
   });
 
-  test('折叠、重置、预设与多端断点计算', () => {
+  test('折叠防全隐、重置、预设与网格轨道计算', () => {
     const base = normalizeStudioLayout(STUDIO_DEFAULTS);
+    const both = toggleStudioSlotCollapse(toggleStudioSlotCollapse(base, 'midTop', true), 'midBottom', true);
+    assert.equal(both.collapsedSlots.midBottom, true);
+    assert.equal(both.collapsedSlots.midTop, false);
+
     const collapsed = toggleStudioCollapse(base, 'ai', true);
-    assert.equal(collapsed.collapsed.ai, true);
+    assert.equal(collapsed.collapsedSlots.right, true);
 
     const focused = applyStudioPreset(base, 'focus');
     assert.equal(focused.cols.left, 44);
-    assert.equal(focused.collapsed.ai, true);
+    assert.equal(focused.collapsedSlots.right, true);
 
     const resetAi = resetStudioPane(focused, 'ai');
-    assert.equal(resetAi.collapsed.ai, false);
+    assert.equal(resetAi.collapsedSlots.right, false);
     assert.equal(resetAi.cols.right, STUDIO_DEFAULTS.cols.right);
 
     assert.equal(studioBreakpoint(1440), 'desktop');
@@ -89,6 +164,17 @@ describe('Studio 工作台布局纯逻辑', () => {
     const privateDesktop = computeStudioColumns(base, 1440, { hasAi: false });
     assert.equal(privateDesktop.showAiInline, false);
     assert.equal(privateDesktop.rightPct, 0);
+
+    const tpl = studioGridTemplate(base, 'desktop', { hasAi: true });
+    assert.equal(tpl.showLeftSplitter, true);
+    assert.equal(tpl.showRightSplitter, true);
+    assert.equal(tpl.showRowSplitter, true);
+    assert.match(tpl.gridTemplateColumns, /fr/);
+    assert.match(tpl.gridTemplateRows, /fr/);
+
+    const privateTpl = studioGridTemplate(swapStudioModules(base, 'runner', 'ai'), 'desktop', { hasAi: false });
+    assert.equal(privateTpl.showRightSplitter, true);
+    assert.equal(privateTpl.showRowSplitter, false);
 
     const foldable = computeStudioColumns(base, 840, { hasAi: true });
     assert.equal(foldable.breakpoint, 'tablet');
@@ -102,12 +188,16 @@ describe('Studio 工作台布局纯逻辑', () => {
       getItem: (k) => map.get(k) ?? null,
       setItem: (k, v) => map.set(k, String(v)),
     };
-    saveStudioLayout({ ...STUDIO_DEFAULTS, cols: { left: 40, right: 22 }, fullscreenPane: 'editor' }, store);
+    const custom = moveStudioTab(swapStudioModules(STUDIO_DEFAULTS, 'runner', 'ai'), 'deepseek', 'problem');
+    saveStudioLayout({ ...custom, cols: { left: 40, right: 22 }, fullscreenPane: 'editor' }, store);
     assert.ok(map.has(STUDIO_LAYOUT_KEY));
     const parsed = JSON.parse(map.get(STUDIO_LAYOUT_KEY));
     assert.equal('fullscreenPane' in parsed, false);
+    assert.equal(parsed.schema, 2);
     const loaded = loadStudioLayout(store);
     assert.equal(loaded.cols.left, 40);
     assert.equal(loaded.cols.right, 22);
+    assert.equal(slotOfModule(loaded, 'runner'), 'right');
+    assert.equal(paneOfTab(loaded, 'deepseek'), 'problem');
   });
 });

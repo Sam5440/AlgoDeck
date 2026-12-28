@@ -3,17 +3,38 @@
 /**
  * 统一 Studio 工作台面板卡片外壳：
  * - 外层 12px 连续圆角 + 内缩 6px 子元素；
- * - 头部标签切换 + 恢复默认尺寸 / 全屏与恢复 / 折叠操作；
+ * - 标题栏左侧拖拽手柄（GripVertical）或空白区拖动可与其他模块交换整个槽位；
+ * - 标签页支持宽度不足时自动双行折行，且每个功能标签均支持独立拖拽重排或跨面板移动；
+ * - 内部常驻 `[data-studio-tab-host={paneId}]` 供 `StudioTabPortal` 跨组件无闪烁投影内容；
  * - 双击标题栏空白处切换全屏，全屏时原位提升不销毁 DOM 与组件状态。
  */
 
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  GripVertical,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+} from 'lucide-react';
+import { STUDIO_MODULE_LABELS } from '@/lib/studio-layout.mjs';
+import {
+  startPaneSwapDrag,
+  StudioDraggableTabButton,
+  useStudioDragPreview,
+} from './StudioDrag';
 
 export default function StudioPane({
   paneId,
-  tabs = [],
-  activeTab,
+  slotId = null,
+  tabIds = [],
+  activeTab = null,
+  tabBadges = {},
   onTabChange,
+  onMoveTab,
+  onSwapModules,
   headerLeft = null,
   extraActions = null,
   subbar = null,
@@ -21,13 +42,18 @@ export default function StudioPane({
   fullscreen = false,
   onToggleFullscreen,
   onReset,
-  collapseDirection = null, // 'left' | 'right' | 'down' | null
+  collapseDirection = null, // 'left' | 'right' | 'down' | 'up' | null
   collapsed = false,
   onToggleCollapse,
+  enableSwapDrag = true,
   className = '',
   style,
   children,
 }) {
+  const drag = useStudioDragPreview();
+  const isSwapTarget = drag?.kind === 'pane' && drag.targetPane === paneId && drag.sourcePane !== paneId;
+  const isTabTarget = drag?.kind === 'tab' && drag.targetPane === paneId;
+
   const CollapseIcon =
     collapseDirection === 'left'
       ? ChevronLeft
@@ -37,49 +63,63 @@ export default function StudioPane({
           ? ChevronUp
           : ChevronDown;
 
+  const paneLabel = STUDIO_MODULE_LABELS[paneId] || paneId;
+
   return (
     <article
       data-studio-pane={paneId}
+      data-studio-slot={slotId || undefined}
       data-fullscreen={fullscreen ? 'true' : undefined}
+      data-drop-target={isSwapTarget ? 'true' : undefined}
+      data-tab-drop-target={isTabTarget ? 'true' : undefined}
       className={`studio-pane ${fullscreen ? 'studio-pane-fullscreen' : ''} ${className}`}
       style={style}
     >
       <header
+        data-studio-pane-header={paneId}
         className="studio-pane-header"
+        onPointerDown={(e) => {
+          if (!enableSwapDrag || !onSwapModules) return;
+          if (e.target.closest('button,a,input,select,[data-studio-draggable-tab]')) return;
+          startPaneSwapDrag(e, paneId, onSwapModules);
+        }}
         onDoubleClick={(e) => {
           if (!onToggleFullscreen || e.target.closest('button,a,input,select')) return;
           onToggleFullscreen(paneId);
         }}
       >
-        <div className="studio-pane-tabs" role={tabs.length ? 'tablist' : undefined}>
+        {enableSwapDrag && onSwapModules && (
+          <button
+            type="button"
+            data-studio-drag-handle={paneId}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              startPaneSwapDrag(e, paneId, onSwapModules);
+            }}
+            title={`拖动「${paneLabel}」到其他模块上以交换位置`}
+            aria-label={`拖动交换${paneLabel}模块位置`}
+            className="studio-grip-btn self-start"
+          >
+            <GripVertical className="size-3.5" />
+          </button>
+        )}
+        <div className="studio-pane-tabs" role={tabIds.length ? 'tablist' : undefined}>
           {headerLeft}
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = tab.id === activeTab;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                data-active={active ? 'true' : undefined}
-                data-studio-tab={tab.id}
-                onClick={() => onTabChange?.(tab.id)}
-                className="studio-tab-btn"
-              >
-                {Icon ? <Icon className={`size-3.5 shrink-0 ${tab.iconClass || ''}`} /> : null}
-                <span>{tab.label}</span>
-                {tab.badge != null && tab.badge !== '' ? (
-                  <span className="bg-muted text-muted-foreground rounded-full px-1.5 text-[10px] font-semibold tabular-nums">
-                    {tab.badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
+          {tabIds.map((tabId) => (
+            <StudioDraggableTabButton
+              key={tabId}
+              tabId={tabId}
+              paneId={paneId}
+              active={tabId === activeTab}
+              badgeInfo={tabBadges?.[tabId] || null}
+              drag={drag}
+              onActivate={onTabChange}
+              onMoveTab={onMoveTab}
+            />
+          ))}
         </div>
 
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-0.5 self-start">
           {extraActions}
           {onReset && (
             <button
@@ -122,8 +162,23 @@ export default function StudioPane({
       </header>
 
       {!collapsed && subbar}
-      {!collapsed && <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">{children}</div>}
+      {!collapsed && (
+        <div
+          data-studio-tab-host={paneId}
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
+        >
+          {children}
+        </div>
+      )}
       {!collapsed && footer}
+
+      {isSwapTarget && (
+        <div className="studio-drop-overlay">
+          <span className="bg-primary text-primary-foreground rounded-[8px] px-3 py-1.5 text-xs font-semibold shadow-md">
+            松开以交换：{STUDIO_MODULE_LABELS[drag.sourcePane] || drag.sourcePane} ↔ {paneLabel}
+          </span>
+        </div>
+      )}
     </article>
   );
 }

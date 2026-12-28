@@ -25,19 +25,19 @@ export default function TerminalPane({ text, waitingInput, stdin, onStdinChange,
   }, [waitingInput]);
 
   return (
-    <div className="flex h-full min-h-0 min-w-0">
+    <div className="@container flex h-full min-h-0 min-w-0 flex-col @[440px]:flex-row">
       <div
         ref={(el) => {
           outRef.current = el;
           if (typeof consoleRef === "object" && consoleRef) consoleRef.current = el;
         }}
-        className="min-w-0 flex-1 cursor-text overflow-auto px-5 py-1 font-mono text-[12px] leading-[17px]"
+        className="min-h-0 min-w-0 flex-1 cursor-text overflow-auto px-3 py-2 font-mono text-[12px] leading-[18px]"
         style={{ background: "var(--vsc-terminal)", color: "var(--vsc-terminal-fg)" }}
         onClick={() => waitingInput && inputRef.current?.focus()}
         aria-live="polite"
       >
         <pre className="m-0 font-[inherit] whitespace-pre-wrap">
-          {text || <span className="opacity-60">输出会显示在这里：编译诊断、程序 stdout/stderr、对拍进度。按 F5 运行当前文件。{"\n"}</span>}
+          {text || <span className="opacity-60">输出会显示在这里：编译诊断、程序 stdout/stderr、对拍进度。按 F5 或点击「运行」执行当前文件。{"\n"}</span>}
         </pre>
         {waitingInput && (
           <div className="flex items-center">
@@ -64,9 +64,12 @@ export default function TerminalPane({ text, waitingInput, stdin, onStdinChange,
         )}
       </div>
 
-      {/* stdin 分屏 */}
-      <div className="hidden shrink-0 flex-col border-l sm:flex" style={{ width: stdinW, borderColor: "var(--vsc-border)", background: "var(--vsc-panel)" }}>
-        <label htmlFor="ide-stdin" className="flex h-[22px] shrink-0 items-center px-2 text-[11px] uppercase opacity-80" title="「运行」时整体作为标准输入喂给程序">
+      {/* stdin 分屏（宽容器并排，窄容器上下堆叠，确保交换到窄列仍可用） */}
+      <div
+        className="flex h-[84px] shrink-0 flex-col border-t @[440px]:h-auto @[440px]:w-[clamp(150px,32%,280px)] @[440px]:border-t-0 @[440px]:border-l"
+        style={{ borderColor: "var(--vsc-border)", background: "var(--vsc-panel)" }}
+      >
+        <label htmlFor="ide-stdin" className="flex h-[22px] shrink-0 items-center px-2.5 text-[11px] font-medium uppercase opacity-75" title="「运行」时整体作为标准输入喂给程序">
           stdin
         </label>
         <textarea
@@ -75,7 +78,7 @@ export default function TerminalPane({ text, waitingInput, stdin, onStdinChange,
           onChange={(e) => onStdinChange(e.target.value)}
           placeholder={"运行时作为标准输入，例如：\n3\n1 2 3"}
           spellCheck={false}
-          className="min-h-0 flex-1 resize-none border-0 px-2 py-1 font-mono text-[12px] leading-[17px] outline-none placeholder:opacity-50 focus:shadow-[inset_0_0_0_1px_var(--vsc-accent)]"
+          className="min-h-0 flex-1 resize-none border-0 px-2.5 py-1.5 font-mono text-[12px] leading-[17px] outline-none placeholder:opacity-50 focus:shadow-[inset_0_0_0_1px_var(--vsc-accent)]"
           style={{ background: "var(--vsc-terminal)", color: "var(--vsc-terminal-fg)" }}
         />
       </div>

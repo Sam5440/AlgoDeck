@@ -394,6 +394,7 @@ export function IdeSettingsPanel({
   activeFile = null,
   files = [],
   folders = [],
+  studioMode = false,
 }) {
   const { settings, customThemes } = useSettings();
   const [cleanupTab, setCleanupTab] = useState("ui");
@@ -509,6 +510,7 @@ export function IdeSettingsPanel({
           </Row>
         </Group>
 
+        {!studioMode && (
         <Group title="功能块摆放">
           <p className="mb-1 text-[11px] leading-4 opacity-60">每个功能块放在左侧栏还是右侧栏；同侧多个功能块以标签切换。</p>
           {MODULES.map((m) => {
@@ -530,6 +532,14 @@ export function IdeSettingsPanel({
             左侧 {leftCount} 个 · 右侧 {rightCount} 个
           </p>
         </Group>
+        )}
+        {studioMode && (
+          <Group title="工作台布局">
+            <p className="text-[11px] leading-5 opacity-70">
+              当前处于 Studio 工作台模式：拖动任意模块左上角手柄可交换 4 个模块位置；拖动任意标签页可重排或移入其他模块；顶栏网格按钮可切换预设或重置全部位置。
+            </p>
+          </Group>
+        )}
 
         <Group title="编辑器">
           <Row label="语言服务模式" hint="增强模式提供类型检查、语义补全和函数签名。">

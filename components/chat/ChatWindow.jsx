@@ -96,6 +96,7 @@ export default function ChatWindow({
   hasHtmlArtifact = false,
   floatOnTop = false,
   docked = false,
+  compactToolbar = false,
   extraActions = null,
 }) {
   if (docked) {
@@ -113,7 +114,7 @@ export default function ChatWindow({
         }}
       >
         <div className="relative flex h-full min-h-0 flex-col" inert={!!popup}>
-          <div className="studio-pane-header flex shrink-0 items-center gap-0.5 select-none">
+          <div className={`flex shrink-0 items-center gap-0.5 border-b px-1.5 select-none ${compactToolbar ? 'bg-muted/30 min-h-8 py-0.5' : 'studio-pane-header'}`}>
             {leftSidebar && (
               <IconButton
                 data-sidebar-toggle="left"
