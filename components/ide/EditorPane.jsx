@@ -109,9 +109,68 @@ export default function EditorPane({
   pageFullscreen,
   onToggleFullscreen,
   onTogglePageFullscreen,
+  /** Studio 工作台精简模式：由外层 Studio 卡片提供标签栏与子工具条，仅渲染纯编辑器区域。 */
+  bare = false,
 }) {
   const fileOf = (path) => files.find((f) => f.path === path);
   const active = fileOf(activePath);
+
+  if (bare) {
+    return (
+      <section aria-label="代码编辑器" className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden" style={{ background: "var(--vsc-editor)" }}>
+        {activePath ? (
+          <div className="relative min-h-0 flex-1" data-language-mode={analysisMode}>
+            <EditorLagNotice active={monitorLag} />
+            {lang === "markdown" ? (
+              <MarkdownEditor
+                value={code}
+                onChange={onChange}
+                readOnly={readOnly}
+                filePath={activePath}
+                theme={theme}
+                diagnostics={diagnostics}
+                getAi={getAi}
+                onAiStatus={onAiStatus}
+                onCursor={onCursor}
+              />
+            ) : (
+              <CodeEditor
+                problemKey={problemKey}
+                language={lang}
+                value={code}
+                onChange={onChange}
+                readOnly={readOnly}
+                wordWrap={wordWrap}
+                fontSize={fontSize}
+                diagnostics={diagnostics}
+                getCppContext={getCppContext}
+                languageService={languageService}
+                theme={theme}
+                getAi={getAi}
+                onAiStatus={onAiStatus}
+                onReady={(editor) => {
+                  const report = () => {
+                    const pos = editor.getPosition();
+                    const sel = editor.getSelection();
+                    const model = editor.getModel();
+                    const selLen = sel && model && !sel.isEmpty() ? model.getValueInRange(sel).length : 0;
+                    onCursor?.({ line: pos?.lineNumber ?? 1, col: pos?.column ?? 1, sel: selLen });
+                  };
+                  editor.onDidChangeCursorPosition(report);
+                  editor.onDidChangeCursorSelection(report);
+                  report();
+                }}
+              />
+            )}
+          </div>
+        ) : (
+          <div className="min-h-0 flex-1">
+            <Watermark onNewFile={onNewFile} />
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section aria-label="代码编辑器" className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" style={{ background: "var(--vsc-editor)" }}>

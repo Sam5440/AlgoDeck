@@ -39,7 +39,7 @@ try {
   await page.locator('#studio-ide-slot [data-studio-pane="editor"]').waitFor({ timeout: 60_000 });
   await page.locator('#studio-ide-slot .monaco-editor').waitFor({ timeout: 60_000 });
 
-  // 1. 默认亮色主题 + 默认 Studio 布局
+  // 1. 默认亮色主题 + 默认 Studio 布局 + Demo 同款单行居中动作顶栏
   const initialTheme = await page.evaluate(() => ({
     theme: document.documentElement.dataset.theme,
     isDark: document.documentElement.classList.contains('dark'),
@@ -48,6 +48,31 @@ try {
   assert.equal(initialTheme.theme, 'studio-light', `默认主题应为 studio-light，实际：${JSON.stringify(initialTheme)}`);
   assert.equal(initialTheme.isDark, false, '默认应为亮色主题');
   assert.equal(initialTheme.uiLayout, 'studio', '默认布局应为 studio');
+
+  // 验证工作台顶部单行居中动作胶囊群（检查 / 运行 / 提交 / 笔记 / AI）完整存在
+  await page.locator('[data-studio-topbar="true"]').waitFor();
+  for (const act of ['check', 'run', 'submit', 'notes', 'ai']) {
+    const visible = await page.locator(`[data-studio-center-actions="true"] [data-studio-action="${act}"]`).isVisible();
+    assert.equal(visible, true, `工作台顶栏中间动作按钮 ${act} 应可见`);
+  }
+
+  // 验证 LeetCode 风格测试用例胶囊与自定义新增
+  await page.locator('[data-studio-runner-tab="cases"]').waitFor();
+  await page.locator('[data-studio-runner-tab="result"]').waitFor();
+  await page.locator('[data-studio-add-case="true"]').click();
+  await page.locator('[data-studio-action="check"]').click();
+  assert.equal(await page.locator('[data-studio-runner-tab="problems"]').getAttribute('aria-selected'), 'true');
+  await page.locator('[data-studio-runner-tab="cases"]').click();
+
+  // 验证左上角 AC 题单抽屉
+  await page.locator('[data-studio-drawer-btn="true"]').click();
+  await page.getByRole('dialog', { name: '比赛题单与导航' }).waitFor();
+  await page.getByRole('button', { name: '关闭题单抽屉' }).click();
+
+  // 验证顶栏「提交」按钮切换到原站提交面板且不自动加载 iframe
+  await page.locator('[data-studio-action="submit"]').click();
+  assert.equal(await page.locator('[data-studio-pane="problem"] iframe').count(), 0, '点击提交切换面板时原站 iframe 仍需按需触发');
+  await page.locator('[data-studio-tab="desc"]').click();
 
   // 2. 拖拽全部 3 条分割线
   const leftBefore = await page.locator('[data-studio-pane="problem"]').boundingBox();

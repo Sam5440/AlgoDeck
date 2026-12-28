@@ -80,6 +80,7 @@ import { loadAiSettings } from "@/lib/ai/ai-settings";
 import { getTokenStats, fmtTokens } from "@/lib/ai/tokenStats";
 import { useSettings } from "@/components/settings";
 import { useStudioSharedGeometry } from "@/components/studio/StudioContext";
+import { StudioTestCasesView, StudioTestResultsView } from "@/components/studio/StudioCasesPane";
 import { normalizeUiLayout } from "@/lib/studio-layout.mjs";
 import { usePanelFocus } from "./usePanelFocus";
 import { Badge } from "@/components/ui/badge";
@@ -151,6 +152,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const studioColRef = useRef(null);
   const [studioSlot, setStudioSlot] = useState(null);
   const [studioRowDragging, setStudioRowDragging] = useState(false);
+  const [studioRunnerTab, setStudioRunnerTab] = useState("cases"); // cases | result | interactive | check
+  const studioCmdRef = useRef({});
   const [mounted, setMounted] = useState(false);
   const [cp, setCp] = useState(null); // 编译器偏好
   const [open, setPanelOpen] = useState(false);
@@ -1224,6 +1227,28 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     setRunState("running");
   };
 
+  useEffect(() => {
+    if (!isStudio) return undefined;
+    const onCmd = (e) => {
+      const cmd = e?.detail;
+      if (!cmd) return;
+      if (cmd.type === "run-samples") studioCmdRef.current.runSamples?.();
+      else if (cmd.type === "stop-samples") studioCmdRef.current.stopSamples?.();
+      else if (cmd.type === "check") studioCmdRef.current.checkCode?.();
+    };
+    window.addEventListener("ac-studio-cmd", onCmd);
+    return () => window.removeEventListener("ac-studio-cmd", onCmd);
+  }, [isStudio]);
+
+  useEffect(() => {
+    if (!isStudio) return;
+    window.dispatchEvent(
+      new CustomEvent("ac-studio-status", {
+        detail: { running: runState !== "idle", diagCount: diags.length },
+      }),
+    );
+  }, [isStudio, runState, diags.length]);
+
   if (!mounted || !cp) return null;
 
   const busy = runState !== "idle";
@@ -1237,6 +1262,24 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     const runnerCollapsed = !isMobile && studio.layout.collapsed.runner;
     const showEditorCard = !isMobile || studio.mobileTab === "editor";
     const showRunnerCard = !isMobile || studio.mobileTab === "runner";
+
+    studioCmdRef.current = {
+      runSamples: () => {
+        setMode("samples");
+        setStudioRunnerTab("result");
+        if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
+        if (isMobile) studio.dispatch({ type: "mobileTab", tab: "runner" });
+        doRun("samples");
+      },
+      stopSamples: () => stopRun(),
+      checkCode: () => {
+        setMode("check");
+        setStudioRunnerTab("check");
+        if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
+        if (isMobile) studio.dispatch({ type: "mobileTab", tab: "runner" });
+        doRun("check");
+      },
+    };
 
     const startStudioRowDrag = (e) => {
       if (e.button !== 0) return;
@@ -1440,7 +1483,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           />
         )}
 
-        {/* 中下 Bento 卡片：模拟赛样例对拍 / 交互运行 / 编译检查 */}
+        {/* 中下 Bento 卡片：模拟赛 LeetCode 风格 测试用例 / 测试结果 / 交互运行 / 编译检查 */}
         {showRunnerCard && (
           <article
             data-studio-pane="runner"
@@ -1459,24 +1502,29 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               }}
             >
               <div className="studio-pane-tabs" role="tablist">
-                {MODES.map((m) => (
+                {[
+                  { id: "cases", label: "测试用例", mode: "samples" },
+                  { id: "result", label: "测试结果", mode: "samples", badge: cases.length ? `${passCount}/${cases.length}` : null },
+                  { id: "interactive", label: "交互终端", mode: "interactive" },
+                  { id: "check", label: "编译检查", mode: "check", badge: diags.length || null },
+                ].map((t) => (
                   <button
-                    key={m.id}
+                    key={t.id}
                     type="button"
                     role="tab"
-                    aria-selected={mode === m.id}
-                    data-active={mode === m.id ? "true" : undefined}
-                    disabled={busy}
+                    aria-selected={studioRunnerTab === t.id}
+                    data-active={studioRunnerTab === t.id ? "true" : undefined}
                     onClick={() => {
-                      setMode(m.id);
+                      setStudioRunnerTab(t.id);
+                      setMode(t.mode);
                       if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
                     }}
                     className="studio-tab-btn"
                   >
-                    <span>{m.label}</span>
-                    {m.id === "samples" && cases.length > 0 && (
+                    <span>{t.label}</span>
+                    {t.badge != null && (
                       <span className="bg-muted text-muted-foreground rounded-full px-1.5 text-[10px] font-semibold">
-                        {passCount}/{cases.length}
+                        {t.badge}
                       </span>
                     )}
                   </button>
@@ -1523,68 +1571,45 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             </header>
 
             {!runnerCollapsed && (
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
-                {mode === "samples" && (
-                  <div className="flex min-h-0 flex-1 flex-col gap-2">
-                    <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
-                      {cases.length > 0 && (
-                        <p className="text-muted-foreground text-xs">
-                          通过 {passCount}/{cases.length} · 耗时 {cases.reduce((a, c) => a + (c.elapsedMs ?? 0), 0)} ms
-                        </p>
-                      )}
-                      {cases.length === 0 && !busy && (
-                        <p className="text-muted-foreground text-xs">点击上方「运行」按样例逐例对拍。</p>
-                      )}
-                      {cases.map((c) => (
-                        <div key={c.index} className="rounded-md border">
-                          <details className="text-xs" open={c.verdict !== "AC"}>
-                            <summary className="flex cursor-pointer items-center gap-2 px-2.5 py-1.5">
-                              {isAlternative(c) ? (
-                                <AlternativeVerdict />
-                              ) : (
-                                <Badge
-                                  variant="outline"
-                                  className={`border-transparent px-1.5 font-mono text-[10px] text-white ${
-                                    c.verdict === "AC" ? "bg-emerald-600" : c.verdict === "WA" ? "bg-red-500" : "bg-amber-600"
-                                  }`}
-                                >
-                                  {c.verdict}
-                                </Badge>
-                              )}
-                              <span>样例 {c.index + 1}</span>
-                              {c.elapsedMs != null && <span className="text-muted-foreground">{c.elapsedMs}ms</span>}
-                            </summary>
-                            <div className="space-y-1.5 border-t px-2.5 py-2 font-mono">
-                              <SampleIO label="输入" text={effectiveSamples[c.index]?.input} />
-                              <SampleIO label="期望输出" text={c.expected} />
-                              <SampleIO label="实际输出" text={c.actual} bad={c.verdict !== "AC"} />
-                            </div>
-                          </details>
-                          <CheckerResult result={c} />
-                        </div>
-                      ))}
-                      <CheckerInfo judge={judge} />
-                    </div>
-                    <pre
-                      ref={consoleRef}
-                      aria-label="编译日志"
-                      className="h-20 shrink-0 overflow-auto rounded-md border bg-background p-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap"
-                    >
-                      {consoleText || "点击「运行」后此处显示编译与逐例进度。\n"}
-                    </pre>
-                  </div>
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                {studioRunnerTab === "cases" && (
+                  <StudioTestCasesView
+                    filePath={storageKey}
+                    set={{ cases: effectiveSamples }}
+                    onChangeCases={(nextCases) => {
+                      setSampleCases(nextCases);
+                      scheduleSamples(() => saveSampleCases(storageKey, nextCases));
+                    }}
+                    results={cases}
+                    runningIdx={busy ? -1 : null}
+                    onRunAll={() => {
+                      setStudioRunnerTab("result");
+                      doRun("samples");
+                    }}
+                  />
                 )}
-
-                {(mode === "interactive" || mode === "check") && (
-                  <div className="flex min-h-0 flex-1 flex-col gap-2">
+                {studioRunnerTab === "result" && (
+                  <StudioTestResultsView
+                    judge={judge}
+                    cases={effectiveSamples}
+                    results={cases}
+                    runningIdx={busy ? -1 : null}
+                    stage={stage}
+                    onRunAll={() => doRun("samples")}
+                    onStop={stopRun}
+                    onClearResults={() => setCases([])}
+                  />
+                )}
+                {(studioRunnerTab === "interactive" || studioRunnerTab === "check") && (
+                  <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
                     <pre
-                      ref={mode === "interactive" ? consoleRef : undefined}
+                      ref={studioRunnerTab === "interactive" ? consoleRef : undefined}
                       aria-label="编译日志"
                       className="min-h-0 flex-1 overflow-auto rounded-md border bg-background p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap"
                     >
-                      {consoleText || (mode === "interactive" ? "点击「运行」启动交互程序。\n" : "点击「检查」运行语法与编译检查。\n")}
+                      {consoleText || (studioRunnerTab === "interactive" ? "点击「运行」启动交互程序。\n" : "点击「检查」运行语法与编译检查。\n")}
                     </pre>
-                    {mode === "interactive" && (
+                    {studioRunnerTab === "interactive" && (
                       <div className="flex items-center gap-1.5">
                         <input
                           value={inputLine}

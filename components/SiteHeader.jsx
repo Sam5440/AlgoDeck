@@ -85,10 +85,11 @@ export default function SiteHeader() {
     prevDock.current = dock;
     remeasure();
   }, [dockAvailable, dockLabel, studioProblem]);
-  // 顶栏宽度变化 → 重新测量
+  // 顶栏宽度变化 → 重新测量（含从 studioProblem=true 切回 classic 首次挂载 DOM 时）
   useLayoutEffect(() => {
+    if (studioProblem) return undefined;
     const row = rowRef.current;
-    if (!row) return;
+    if (!row) return undefined;
     let last = row.clientWidth;
     const ro = new ResizeObserver(() => {
       const width = row.clientWidth;
@@ -99,8 +100,9 @@ export default function SiteHeader() {
     });
     ro.observe(row);
     return () => ro.disconnect();
-  }, []);
+  }, [studioProblem]);
   useLayoutEffect(() => {
+    if (studioProblem) return;
     const box = navBoxRef.current;
     const inner = navInnerRef.current;
     const row = rowRef.current;
@@ -143,7 +145,7 @@ export default function SiteHeader() {
     } else if (level < STEPS.length) {
       setLevel(level + 1);
     }
-  }, [level, tick, dockAvailable, visibleCount]);
+  }, [level, tick, dockAvailable, visibleCount, studioProblem]);
   const shownNav = ALL_NAV.slice(0, visibleCount);
   const overflowNav = ALL_NAV.slice(visibleCount);
   const isActive = (href) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
@@ -191,6 +193,8 @@ export default function SiteHeader() {
   const toggleCompiler = () => {
     window.dispatchEvent(new CustomEvent('ysc-compiler-toggle'));
   };
+  if (studioProblem) return null;
+
   return (
     <header className="border-border bg-card/90 sticky top-0 z-50 border-b backdrop-blur">
       <div
