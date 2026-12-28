@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Check, ChevronRight, Download, Globe, MessageSquare, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { chatGroups, updateChatGroup } from '@/lib/chat-store';
+import { baseChatScope, chatGroups, updateChatGroup } from '@/lib/chat-store';
 import { DEEPSEEK_MODELS } from '@/lib/deepseek-web.mjs';
 import { chatClient, readChatContext } from '@/lib/chat-worker-client';
 import { IconButton } from './ChatWindow';
@@ -101,7 +101,7 @@ export function HistoryMenu({ scope, activeId, select, create, createAttributes,
     };
   }, [scope]);
   const filtered = groups.map((group) => ({ ...group, items: group.items.filter((item) =>
-    `${group.scope} ${group.title || ''} ${item.title}`.toLowerCase().includes(query.trim().toLowerCase())) })).filter((group) => group.items.length);
+    `${baseChatScope(group.scope)} ${group.title || ''} ${item.title}`.toLowerCase().includes(query.trim().toLowerCase())) })).filter((group) => group.items.length);
   function confirm(group, item) {
     const remove = edit.action === 'delete';
     if (item.path) {
@@ -120,7 +120,7 @@ export function HistoryMenu({ scope, activeId, select, create, createAttributes,
     </div>
     <div className={sidebar ? 'min-h-0 flex-1 overflow-auto px-1.5 pb-2' : 'min-h-0 overflow-auto px-2 pb-3'}>
       {filtered.map((group) => <section key={group.scope}>
-        <h4 className="text-muted-foreground flex items-center gap-2 px-2 pt-2 pb-1 text-xs"><span className="truncate">{group.scope === 'global' ? '未绑定题目' : `${group.scope} ${group.title || ''}`}</span>{scope === group.scope && <span className="text-primary shrink-0">当前</span>}</h4>
+        <h4 className="text-muted-foreground flex items-center gap-2 px-2 pt-2 pb-1 text-xs"><span className="truncate">{baseChatScope(group.scope) === 'global' ? '未绑定题目' : `${baseChatScope(group.scope)} ${group.title || ''}`}</span>{scope === group.scope && <span className="text-primary shrink-0">当前</span>}</h4>
         {group.items.map((item) => {
           const key = `${group.scope}/${item.id}`;
           const editing = edit?.key === key;

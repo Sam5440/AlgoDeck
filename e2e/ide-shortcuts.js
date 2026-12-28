@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 /**
@@ -46,6 +47,7 @@ const cp = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'
 
 try {
   // ---------- /ide ----------
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/ide`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.vsc [aria-label="代码编辑器"] .monaco-editor', { timeout: 90_000 });
   await page.waitForTimeout(1200);
@@ -134,6 +136,7 @@ try {
     const cur = JSON.parse(localStorage.getItem(k) || '{}');
     localStorage.setItem(k, JSON.stringify({ ...cur, keymap: true }));
   }, CP_KEY);
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/atcoder/abc001_1`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#compiler-panel .monaco-editor', { timeout: 90_000 });
   await page.waitForTimeout(1500);
@@ -178,6 +181,7 @@ try {
     };
     localStorage.setItem(key, JSON.stringify([contest]));
   }, ['ac-simulator-contests-v1', simId]);
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/contests/sim/${simId}/problems/1`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#compiler-panel .monaco-editor', { timeout: 90_000 });
   await page.waitForTimeout(1200);

@@ -73,6 +73,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useExtensionReady } from '@/components/useExtensionReady';
 import { chatClient } from '@/lib/chat-worker-client';
+import { baseChatScope } from '@/lib/chat-store';
 import { getCurrentCode } from '@/lib/editor-bridge';
 import {
   LATEST_EXTENSION_VERSION,
@@ -80,6 +81,7 @@ import {
 import { resolveOriginUrls } from '@/lib/origin-platforms.mjs';
 import {
   normalizeUiLayout,
+  paneOfTab,
   resolvePaneActiveTab,
   slotOfModule,
   STUDIO_MODULE_LABELS,
@@ -302,6 +304,8 @@ function StudioTopbar({
   platform,
   contestHref,
   contestTitle,
+  contestBackLabel,
+  notesEnabled,
   problemsList,
   current,
   topExtra,
@@ -313,6 +317,7 @@ function StudioTopbar({
 }) {
   const router = useRouter();
   const {
+    availableList,
     breakpoint,
     applyPreset,
     aiDrawerOpen,
@@ -344,9 +349,11 @@ function StudioTopbar({
     return chatClient.subscribeActivity((payload) => {
       const runningScopes = Array.isArray(payload?.runningScopes) ? payload.runningScopes : [];
       const unreadScopes = Array.isArray(payload?.unreadScopes) ? payload.unreadScopes : [];
+      const sameScope = (scope) => baseChatScope(scope) === chatScope;
+      const running = runningScopes.some(sameScope);
       setAiActivity({
-        running: runningScopes.includes(chatScope),
-        unread: !runningScopes.includes(chatScope) && unreadScopes.includes(chatScope),
+        running,
+        unread: !running && unreadScopes.some(sameScope),
       });
     });
   }, [hasAi, chatScope]);
@@ -382,18 +389,38 @@ function StudioTopbar({
     if (chosen) router.push(problemHref(platform, chosen));
   };
 
-  const aiSlot = slotOfModule(layout, 'ai');
-  const aiActive =
+  const aiTabIds = ['inline', 'deepseek'].filter((id) => (availableList || []).includes(id));
+  const aiPaneActive = resolvePaneActiveTab(layout, 'ai', availableList);
+  const activeAiTab =
+    (aiPaneActive === 'inline' || aiPaneActive === 'deepseek' ? aiPaneActive : null) ||
+    aiTabIds.find((id) => {
+      const hostPane = paneOfTab(layout, id);
+      const hostTabs = tabsInPane(layout, hostPane, availableList);
+      return hostTabs.includes(id) && resolvePaneActiveTab(layout, hostPane, availableList) === id;
+    });
+  const activeAiPane = activeAiTab ? paneOfTab(layout, activeAiTab) : null;
+  const activeAiSlot = activeAiPane ? slotOfModule(layout, activeAiPane) : null;
+  const aiActive = Boolean(activeAiTab) && (
     breakpoint === 'mobile'
-      ? mobileTab === 'ai'
-      : breakpoint === 'tablet' && aiSlot === 'right'
+      ? mobileTab === activeAiPane
+      : breakpoint === 'tablet' && activeAiSlot === 'right'
         ? aiDrawerOpen
-        : !layout.collapsedSlots?.[aiSlot];
+        : !layout.collapsedSlots?.[activeAiSlot]
+  );
 
   const toggleAi = () => {
-    if (breakpoint === 'mobile') setMobileTab('ai');
-    else if (breakpoint === 'tablet' && aiSlot === 'right') setAiDrawerOpen((v) => !v);
-    else toggleSlotCollapse(aiSlot);
+    if (!hasAi) return;
+    if (!activeAiTab) {
+      activateTabAndReveal(aiTabIds[0] || 'deepseek');
+      return;
+    }
+    if (breakpoint === 'mobile') {
+      setMobileTab(activeAiPane);
+    } else if (breakpoint === 'tablet' && activeAiSlot === 'right') {
+      setAiDrawerOpen((v) => !v);
+    } else {
+      toggleSlotCollapse(activeAiSlot);
+    }
   };
 
   const isMobile = breakpoint === 'mobile';
@@ -464,17 +491,19 @@ function StudioTopbar({
           </>
         )}
 
-        {topExtra ? (
-          <div className="ml-1 hidden min-w-0 items-center lg:flex">{topExtra}</div>
-        ) : contestTitle ? (
+        {contestTitle ? (
           <Link
             href={contestHref || '/contests'}
             prefetch={false}
             title={contestTitle}
-            className="text-muted-foreground hover:text-foreground ml-1 hidden max-w-[11rem] truncate rounded-[6px] px-2 py-1 text-xs font-medium transition-colors xl:inline-block"
+            className="text-muted-foreground hover:text-foreground ml-1 inline-flex min-w-0 max-w-[11rem] items-center gap-0.5 rounded-[6px] px-1.5 py-1 text-xs font-medium transition-colors sm:px-2.5"
           >
-            {contestTitle}
+            <ChevronLeft className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{contestBackLabel || contestTitle}</span>
           </Link>
+        ) : null}
+        {topExtra ? (
+          <div className="ml-1 hidden min-w-0 items-center lg:flex">{topExtra}</div>
         ) : null}
       </div>
 
@@ -551,16 +580,18 @@ function StudioTopbar({
             </button>
           )}
 
-          <button
-            type="button"
-            data-studio-action="notes"
-            onClick={() => dispatchStudioCmd({ type: 'open-notes' })}
-            title="打开本题 Markdown 笔记（.md）"
-            aria-label="打开本题笔记"
-            className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 items-center gap-1 rounded-[6px] px-2 text-xs font-semibold transition-colors"
-          >
-            <FileEdit className="size-3.5" />
-          </button>
+          {notesEnabled && (
+            <button
+              type="button"
+              data-studio-action="notes"
+              onClick={() => dispatchStudioCmd({ type: 'open-notes' })}
+              title="打开本题 Markdown 笔记（.md）"
+              aria-label="打开本题笔记"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 items-center gap-1 rounded-[6px] px-2 text-xs font-semibold transition-colors"
+            >
+              <FileEdit className="size-3.5" />
+            </button>
+          )}
 
           {hasAi && (
             <button
@@ -790,10 +821,13 @@ function StudioInner({
   current,
   contestHref,
   contestTitle,
+  contestBackLabel = null,
+  notesEnabled = true,
   problemsList = [],
   segments = [],
   originProps = null,
   chatProblem = null,
+  issueHref = null,
   metaStartTime = null,
   offlineOnly = false,
   topExtra = null,
@@ -833,10 +867,11 @@ function StudioInner({
   } = useStudio();
 
   const ext = useExtensionReady();
-  const [poppedChat, setPoppedChat] = useState(false);
+  const [poppedChat, setPoppedChat] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [submitPromptOpen, setSubmitPromptOpen] = useState(false);
   const pendingSubmitCheckRef = useRef(null);
+  const poppedRestoreRef = useRef(null);
 
   const isMobile = breakpoint === 'mobile';
   const isTablet = breakpoint === 'tablet';
@@ -983,11 +1018,18 @@ function StudioInner({
         gridTemplateRows: grid.gridTemplateRows,
       };
 
+  const poppedSource =
+    (aiActiveTab === 'inline' || aiActiveTab === 'deepseek' ? aiActiveTab : null) ||
+    ['inline', 'deepseek'].find((id) => isTabActiveInHost(id)) ||
+    aiTabIds.find((id) => id === 'inline' || id === 'deepseek') ||
+    'inline';
+
   const aiPopoutButton = (
     <button
       type="button"
       onClick={() => {
-        setPoppedChat(true);
+        poppedRestoreRef.current = { slot: aiSlot, drawerOpen: aiDrawerOpen };
+        setPoppedChat(poppedSource);
         if (isTablet && aiSlot === 'right') setAiDrawerOpen(false);
         else toggleSlotCollapse(aiSlot, true);
       }}
@@ -1007,6 +1049,8 @@ function StudioInner({
         platform={platform}
         contestHref={contestHref}
         contestTitle={contestTitle}
+        contestBackLabel={contestBackLabel}
+        notesEnabled={notesEnabled}
         problemsList={problemsList}
         current={current}
         topExtra={topExtra}
@@ -1315,6 +1359,7 @@ function StudioInner({
                 problem={problem}
                 contestHref={contestHref}
                 contestTitle={contestTitle}
+                issueHref={issueHref}
                 startTime={metaStartTime}
               >
                 <JudgeMeta judge={problem.judge} />
@@ -1389,6 +1434,7 @@ function StudioInner({
               <ChatPanel
                 open
                 docked
+                active={isTabActiveInHost('deepseek')}
                 forcedSource="deepseek"
                 hideSourceSwitch
                 onSwitchSource={(src) => activateTabAndReveal(src)}
@@ -1410,6 +1456,7 @@ function StudioInner({
               <ChatPanel
                 open
                 docked
+                active={isTabActiveInHost('inline')}
                 forcedSource="inline"
                 hideSourceSwitch
                 onSwitchSource={(src) => activateTabAndReveal(src)}
@@ -1426,7 +1473,19 @@ function StudioInner({
 
         {/* 独立弹出 AI 浮窗（与停靠模式共享同一 chatClient Web Worker） */}
         {hasAi && poppedChat && (
-          <ChatPanel open problem={chatProblem} onClose={() => setPoppedChat(false)} />
+          <ChatPanel
+            open
+            problem={chatProblem}
+            initialSource={poppedChat}
+            onClose={() => {
+              const restore = poppedRestoreRef.current;
+              poppedRestoreRef.current = null;
+              setPoppedChat(null);
+              if (!restore) return;
+              if (restore.drawerOpen) setAiDrawerOpen(true);
+              if (layout.collapsedSlots?.[restore.slot]) toggleSlotCollapse(restore.slot, false);
+            }}
+          />
         )}
       </div>
 
@@ -1486,10 +1545,7 @@ function StudioInner({
 export default function StudioProblemShell({ children, ...props }) {
   const { settings } = useSettings();
   const mode = normalizeUiLayout(settings?.uiLayout);
-  const hasAi =
-    props.platform !== 'private' &&
-    Boolean(props.chatProblem) &&
-    settings?.chat?.floatingButton !== false;
+  const hasAi = props.platform !== 'private' && Boolean(props.chatProblem);
 
   if (mode === 'classic') return children;
 

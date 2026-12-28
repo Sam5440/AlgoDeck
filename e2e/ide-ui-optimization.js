@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { classicLayoutInit } from './_classic-layout.js';
 
 import { APP_VERSION } from '../lib/changelog.js';
 
@@ -31,6 +32,7 @@ try {
   // ---------- A. 题目页半屏 IDE（含 .compiler-box transform）：右键紧贴鼠标 + 布局 ----------
   const pCtx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
   const page = await pCtx.newPage();
+  await page.addInitScript(classicLayoutInit);
   page.on('pageerror', (e) => errors.push(`problem: ${e.message}`));
 
   await page.goto(`${base}/problems/codeforces/1582F1`, { waitUntil: 'domcontentloaded' });

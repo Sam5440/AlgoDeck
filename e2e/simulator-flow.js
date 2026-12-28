@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 
@@ -53,6 +54,7 @@ try {
   const startTime = new Date('2026-01-01T12:00:00Z');
   await page.clock.install({ time: startTime });
   await page.clock.pauseAt(startTime);
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/simulator`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: '新建比赛' }).click();
   await page.getByLabel('比赛名称').fill('E2E 计时赛');
@@ -99,6 +101,7 @@ try {
   const recipient = await browser.newContext();
   await skipVersionModal(recipient);
   const sharedPage = await recipient.newPage();
+  await sharedPage.addInitScript(classicLayoutInit);
   await sharedPage.goto(shareUrl);
   await sharedPage.getByText('自定义模拟赛', { exact: true }).waitFor();
   await sharedPage.locator('[aria-label="比赛题目"] > a').first().waitFor();
@@ -117,6 +120,7 @@ try {
   const compatRecipient = await browser.newContext();
   await skipVersionModal(compatRecipient);
   const compatPage = await compatRecipient.newPage();
+  await compatPage.addInitScript(classicLayoutInit);
   await compatPage.goto(compatUrl);
   await compatPage.getByText('自定义模拟赛', { exact: true }).waitFor();
   assert.equal(await compatPage.locator('[aria-label="比赛题目"] > a').count(), 15);
@@ -126,6 +130,7 @@ try {
   await compatRecipient.close();
   await page.getByRole('button', { name: '普通', exact: true }).click();
 
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/simulator`);
   await page.getByRole('button', { name: '管理比赛' }).click();
   await page.getByLabel('选择 E2E 计时赛').check();
@@ -147,6 +152,7 @@ try {
   await page.locator('a.contest-row').first().click();
   await page.getByText('时间到', { exact: true }).waitFor();
   assert.equal(await page.getByLabel('比赛计时', { exact: true }).innerText(), '00:01:00');
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/simulator`);
   await page.getByRole('button', { name: '管理比赛' }).click();
   await page.getByRole('button', { name: '全选筛选结果' }).click();
@@ -217,6 +223,7 @@ try {
     await page.waitForURL(/\/contests\/sim\/[^/]+#data=/);
     await page.getByRole('button', { name: '继续比赛' }).waitFor();
     await assertNoOverflow();
+    await page.addInitScript(classicLayoutInit);
     await page.goto(`${base}/simulator`);
     await page.getByRole('button', { name: '新建比赛' }).waitFor();
     await assertNoOverflow();
@@ -229,6 +236,7 @@ try {
   await skipVersionModal(legacyContext);
   const legacyPage = await legacyContext.newPage();
   const shareData = new URL(shareUrl).hash.slice(1);
+  await legacyPage.addInitScript(classicLayoutInit);
   await legacyPage.goto(`${base}/simulator#${shareData}`);
   await legacyPage.getByLabel('题目列表').waitFor();
   assert.equal((await legacyPage.getByLabel('题目列表').inputValue()).split('\n').length, 15);
@@ -237,6 +245,7 @@ try {
   await legacyPage.getByRole('button', { name: '保存并进入比赛' }).click();
   await legacyPage.getByText('自定义模拟赛', { exact: true }).waitFor();
   assert.equal(await legacyPage.locator('[aria-label="比赛题目"] > a').count(), 15);
+  await legacyPage.addInitScript(classicLayoutInit);
   await legacyPage.goto(`${base}/simulator?${shareData}`);
   await legacyPage.getByLabel('题目列表').waitFor();
   assert.equal((await legacyPage.getByLabel('题目列表').inputValue()).split('\n').length, 15);
@@ -257,6 +266,7 @@ try {
     },
     { key: storeKey, contests: listFixture },
   );
+  await listPage.addInitScript(classicLayoutInit);
   await listPage.goto(`${base}/simulator`);
   await listPage.getByText('51 场', { exact: true }).waitFor();
   assert.equal(await listPage.locator('a.contest-row').count(), 50);

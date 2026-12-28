@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
@@ -84,6 +85,7 @@ try {
   });
 
   const authPage = context.pages()[0];
+  await authPage.addInitScript(classicLayoutInit);
   await authPage.goto(`${origin}/`, { waitUntil: 'load' });
   await authPage.evaluate(() => {
     localStorage.setItem('deepseek-device-id:chat', 'device-workspace');
@@ -110,6 +112,17 @@ try {
     if (!localStorage.getItem('stmt-chat-group-v1-abc001_2')) {
       localStorage.setItem('stmt-chat-group-v1-abc001_2', JSON.stringify({ title: '风力', platform: 'atcoder' }));
       localStorage.setItem('stmt-chat-v1-abc001_2', JSON.stringify([{ role: 'user', content: '上一道题' }]));
+      localStorage.setItem('stmt-chat-sessions-v1-abc001_2::inline', JSON.stringify({
+        activeId: 'legacy',
+        sessions: [{
+          id: 'legacy',
+          title: '默认会话',
+          createdAt: 1700000000000,
+          updatedAt: 1700000000000,
+          renamed: true,
+          messages: [{ role: 'user', content: '上一道题' }],
+        }],
+      }));
       localStorage.setItem('stmt-chat-group-v1-abc007_1', JSON.stringify({
         title: 'A + B Problem',
         platform: 'atcoder',
@@ -117,6 +130,7 @@ try {
       }));
     }
   }, legacyPath);
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/atcoder/abc007_1`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'AI 对话', exact: true }).click();
   await input.waitFor();
@@ -151,7 +165,17 @@ try {
   await button('返回当前题').click();
   assert.equal(await input.inputValue(), '保留草稿');
 
-  // 3. 旧 DeepSeek 书签：不再使用分屏，点击在新标签打开原会话
+  // 3. 旧 DeepSeek 书签不属于站内 AI 的会话范围，历史和记录按来源隔离
+  await button('会话历史').click();
+  await panel.getByLabel('搜索会话').fill('旧版 DeepSeek');
+  await page.waitForTimeout(300);
+  assert.equal(await panel.getByText('DeepSeek 旧书签', { exact: false }).count(), 0, 'DeepSeek 旧书签不应出现在站内 AI 历史');
+  await page.keyboard.press('Escape');
+  await panel.getByPlaceholder('向 AI 提问…').waitFor();
+
+  // 4. 切换到 DeepSeek：与站内 AI 共用浮窗、上下文、试跑与消息界面，旧书签在新标签打开
+  await button('DeepSeek').click();
+  await panel.getByPlaceholder('向 DeepSeek 提问…').waitFor({ timeout: 10000 });
   await button('会话历史').click();
   await panel.getByLabel('搜索会话').fill('旧版 DeepSeek');
   await panel.getByText('DeepSeek 旧书签', { exact: false }).waitFor();
@@ -162,10 +186,6 @@ try {
   assert.equal(openedPages.length, 1);
   await openedPages[0].waitForURL(`${origin}${legacyPath}`, { timeout: 6000 });
   await openedPages[0].close();
-
-  // 4. 切换到 DeepSeek：与站内 AI 共用浮窗、上下文、试跑与消息界面
-  await button('DeepSeek').click();
-  await panel.getByPlaceholder('向 DeepSeek 提问…').waitFor({ timeout: 10000 });
   await button('新建对话').click();
   const modelButton = panel.getByRole('button', { name: '选择模型' });
   assert.match(await modelButton.innerText(), /DeepSeek 快速模式/);
@@ -214,11 +234,13 @@ try {
 
   // 会话与 DeepSeek 会话映射都保存在本机；刷新后仍停留在 DeepSeek 并可继续
   const saved = await page.evaluate(() => ({
-    sessions: JSON.parse(localStorage.getItem('stmt-chat-sessions-v1-abc007_1')),
+    sessions: JSON.parse(localStorage.getItem('stmt-chat-sessions-v1-abc007_1::deepseek')),
+    inline: JSON.parse(localStorage.getItem('stmt-chat-sessions-v1-abc007_1::inline')),
     mapping: JSON.parse(localStorage.getItem('ac-deepseek-conv-v1')),
     settings: JSON.parse(localStorage.getItem('stmt-settings-v1')),
   }));
   assert.ok(saved.sessions.sessions.some((item) => item.messages.some((msg) => msg.content === '第二轮 DeepSeek 回答')));
+  assert.equal(saved.inline?.sessions?.some((item) => item.messages.some((msg) => msg.content === '第二轮 DeepSeek 回答')), false);
   assert.ok(saved.mapping?.conversations && Object.keys(saved.mapping.conversations).length >= 1);
   assert.equal(saved.settings.chat.source, 'deepseek');
   assert.equal(saved.settings.chat.deepseekModel, 'deepseek-reasoner-search');
@@ -229,15 +251,18 @@ try {
   await panel.getByText('第二轮 DeepSeek 回答', { exact: true }).waitFor();
   assert.equal(await panel.getByRole('button', { name: 'DeepSeek', exact: true }).getAttribute('aria-pressed'), 'true');
 
-  // 切到站内 AI 再切回 DeepSeek：消息与会话不变，输入框仍可用
+  // 切到站内 AI 再切回 DeepSeek：两个来源的消息与会话互不串卷，输入框仍可用
   await button('站内 AI').click();
   await panel.getByPlaceholder('向 AI 提问…').waitFor();
-  await panel.getByText('第二轮 DeepSeek 回答', { exact: true }).waitFor();
+  assert.equal(await panel.getByText('第二轮 DeepSeek 回答', { exact: true }).count(), 0, '站内 AI 不应显示 DeepSeek 的消息');
+  assert.equal(await input.isDisabled(), false);
   await button('DeepSeek').click();
   await panel.getByPlaceholder('向 DeepSeek 提问…').waitFor();
+  await panel.getByText('第二轮 DeepSeek 回答', { exact: true }).waitFor();
   assert.equal(await input.isDisabled(), false);
 
   // 设置页可看到并调整默认对话来源与 DeepSeek 模型
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/settings#ai`, { waitUntil: 'domcontentloaded' });
   const sourceGroup = page.getByRole('radiogroup', { name: '默认对话来源' });
   await sourceGroup.waitFor();

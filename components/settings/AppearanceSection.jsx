@@ -140,6 +140,13 @@ export function ThemeGallery() {
     reloadCustomThemes();
   };
 
+  // 离开设置页时移除实时预览样式并让 Provider 重新套用已保存主题，
+  // 避免未保存的自定义主题泄漏到其他页面。
+  useEffect(() => () => {
+    document.getElementById('ac-theme-preview-css')?.remove();
+    reloadCustomThemes();
+  }, [reloadCustomThemes]);
+
   const startNew = () => {
     const tpl = TEMPLATE_THEMES.find((t) => t.id === tplId) || TEMPLATE_THEMES[0];
     const id = `custom-${Date.now().toString(36)}`;
@@ -179,8 +186,12 @@ export function ThemeGallery() {
     const patch = { themeCandidates: nextCandidates };
     if (settings.theme === t.id) patch.theme = DEFAULT_THEME_ID;
     setSettings(patch);
-    reloadCustomThemes();
-    if (editing?.id === t.id) setEditing(null);
+    if (editing?.id === t.id) {
+      setEditing(null);
+      stopPreview();
+    } else {
+      reloadCustomThemes();
+    }
     return next;
   };
 

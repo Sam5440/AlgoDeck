@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3096';
@@ -48,6 +49,7 @@ async function checkSwitch(browser, reducedMotion) {
   const edit = (value) => page.evaluate((text) => window.__ysMonaco.editor.setValue(text), value);
 
   try {
+    await page.addInitScript(classicLayoutInit);
     await page.goto(first);
     const firstPath = await checkFile('A.cpp', first);
     await page.waitForFunction(() => {

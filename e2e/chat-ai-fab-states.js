@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 /**
@@ -44,6 +45,7 @@ const ai = () => page.locator('.lang-fab button[data-ai-state]');
 const dialog = () => page.locator('[role="dialog"][aria-label="AI 对话"]');
 
 try {
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/atcoder/${PROBLEM}`, { waitUntil: 'domcontentloaded' });
   await ai().waitFor({ state: 'visible', timeout: 60_000 });
   assert.equal(await ai().getAttribute('data-ai-state'), 'idle');

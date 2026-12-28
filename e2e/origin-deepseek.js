@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
@@ -90,10 +91,12 @@ try {
 
   // 打开已登录的官网标签页，让 content-deepseek.js 把 userToken / deviceId 同步给扩展
   const deepseekPage = await context.newPage();
+  await deepseekPage.addInitScript(classicLayoutInit);
   await deepseekPage.goto(`${origin}/`, { waitUntil: 'load' });
   await deepseekPage.waitForTimeout(400);
 
   const page = context.pages().find((item) => item !== deepseekPage) || (await context.newPage());
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/guide`, { waitUntil: 'domcontentloaded' });
   const ready = await page.evaluate(() => new Promise((resolve) => {
     const fn = (event) => {
@@ -223,6 +226,7 @@ try {
 
   // 扩展弹窗与选项页：验证 DeepSeek 状态显示、清除缓存与手动从官网标签页同步
   const popupPage = await context.newPage();
+  await popupPage.addInitScript(classicLayoutInit);
   await popupPage.goto(new URL('/popup.html', worker.url()).href);
   await popupPage.locator('#dsState').filter({ hasText: '已同步登录态' }).waitFor();
   await popupPage.locator('#dsClearBtn').click();
@@ -232,6 +236,7 @@ try {
   await popupPage.close();
 
   const optionsPage = await context.newPage();
+  await optionsPage.addInitScript(classicLayoutInit);
   await optionsPage.goto(new URL('/options.html', worker.url()).href);
   await optionsPage.locator('#dsStatusBadge').filter({ hasText: '已同步' }).waitFor();
   assert.equal(await optionsPage.locator('#deepseekCookieSync').isChecked(), true);
@@ -252,6 +257,7 @@ try {
 
   // 1) 无官网标签页时，弹窗清除缓存后点「同步 DeepSeek 登录态」应在后台静默读取并关闭临时标签页
   const silentPopup = await context.newPage();
+  await silentPopup.addInitScript(classicLayoutInit);
   await silentPopup.goto(new URL('/popup.html', worker.url()).href);
   await silentPopup.locator('#dsState').filter({ hasText: '已同步登录态' }).waitFor();
   await silentPopup.locator('#dsClearBtn').click();
@@ -269,6 +275,7 @@ try {
 
   // 2b) 在选项页关闭「自动后台静默打开 DeepSeek 读取登录态」后，无缓存且无官网标签页时不打开后台标签并返回 needLogin
   const toggleOffOptions = await context.newPage();
+  await toggleOffOptions.addInitScript(classicLayoutInit);
   await toggleOffOptions.goto(new URL('/options.html', worker.url()).href);
   await toggleOffOptions.locator('#deepseekBgTab').uncheck();
   await toggleOffOptions.locator('#dsMsg').filter({ hasText: '已保存' }).waitFor();
@@ -281,6 +288,7 @@ try {
   assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0, '关闭后台静默同步后不应打开临时标签页');
 
   const toggleOnOptions = await context.newPage();
+  await toggleOnOptions.addInitScript(classicLayoutInit);
   await toggleOnOptions.goto(new URL('/options.html', worker.url()).href);
   await toggleOnOptions.locator('#deepseekBgTab').check();
   await toggleOnOptions.locator('#dsMsg').filter({ hasText: '已保存' }).waitFor();
@@ -293,6 +301,7 @@ try {
   // 2c) 清缓存且无官网标签页时，直接打开右下角 AI 对话应自动后台静默同步并显示 DeepSeek 登录态已同步
   await worker.evaluate(() => chrome.storage.local.remove('acDeepSeekAuth'));
   const chatPage = await context.newPage();
+  await chatPage.addInitScript(classicLayoutInit);
   await chatPage.goto(`${base}/problems/atcoder/arc234_b`, { waitUntil: 'domcontentloaded' });
   await chatPage.getByRole('button', { name: 'AI 对话', exact: true }).click();
   const chatDialog = chatPage.getByRole('dialog', { name: 'AI 对话', exact: true });
@@ -309,6 +318,7 @@ try {
   // 3) 模拟官网已退出登录：401 后后台探查确认未登录、清理缓存并关闭临时标签页，后续请求提示需要登录且不误认 aws-waf-token
   deepseekLoggedIn = false;
   const logoutTab = await context.newPage();
+  await logoutTab.addInitScript(classicLayoutInit);
   await logoutTab.goto(`${origin}/`, { waitUntil: 'load' });
   await logoutTab.close();
   await worker.evaluate(() => chrome.storage.local.set({
@@ -336,6 +346,7 @@ try {
     };
   });
   const chatPageLoggedOut = await context.newPage();
+  await chatPageLoggedOut.addInitScript(classicLayoutInit);
   await chatPageLoggedOut.goto(`${base}/problems/atcoder/arc234_b`, { waitUntil: 'domcontentloaded' });
   await chatPageLoggedOut.getByRole('button', { name: 'AI 对话', exact: true }).click();
   const loggedOutDialog = chatPageLoggedOut.getByRole('dialog', { name: 'AI 对话', exact: true });
@@ -389,6 +400,7 @@ try {
   });
   context.setDefaultTimeout(18000);
   const chatPageTimeout = await context.newPage();
+  await chatPageTimeout.addInitScript(classicLayoutInit);
   await chatPageTimeout.goto(`${base}/problems/atcoder/arc234_b`, { waitUntil: 'domcontentloaded' });
   await chatPageTimeout.evaluate(() => localStorage.removeItem('ac-deepseek-opened-day-v1'));
   const timeoutStarted = Date.now();

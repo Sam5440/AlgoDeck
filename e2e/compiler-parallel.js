@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 const base = new URL(process.env.BASE_URL || 'http://localhost:3000');
@@ -71,6 +72,7 @@ try {
     };
   });
 
+  await page.addInitScript(classicLayoutInit);
   await page.goto('/problems/luogu/P18194', { waitUntil: 'domcontentloaded' });
   const panel = page.locator('#compiler-panel');
   await panel.locator('[aria-label="关闭 IDE"]').waitFor();

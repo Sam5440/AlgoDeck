@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { CP_SETTINGS_KEY } from '../lib/compiler/cp-settings.js';
 import { VERSION_SEEN_KEY } from '../lib/version-update.mjs';
@@ -40,6 +41,7 @@ try {
       }
     };
   }, VERSION_SEEN_KEY);
+  await page.addInitScript(classicLayoutInit);
   await page.goto('/problems/luogu/P18194', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__ysMonaco?.editor.getModel()?.getLanguageId() === 'cpp');
   const edit = (code) => page.evaluate((text) => window.__ysMonaco.editor.setValue(text), code);

@@ -33,7 +33,7 @@ import ExtensionActions from '@/components/origin/ExtensionActions';
 import { useExtensionReady } from '@/components/useExtensionReady';
 import { chatClient } from '@/lib/chat-worker-client';
 import { downloadChatMarkdown } from '@/lib/chat-export';
-import { updateChatGroup } from '@/lib/chat-store';
+import { baseChatScope, chatSourceOf, migrateLegacyChatScope, scopedChatId, updateChatGroup } from '@/lib/chat-store';
 import { normalizeProviders } from '@/lib/ai-providers';
 import { chatReady, resolveChatCfg } from '@/lib/chat';
 import { DEEPSEEK_MODELS, DEEPSEEK_ORIGIN } from '@/lib/deepseek-web.mjs';
@@ -78,20 +78,25 @@ export default function ChatPanel({
   docked = false,
   extraActions = null,
   forcedSource = null,
+  initialSource = null,
+  active = true,
   hideSourceSwitch = false,
   onSwitchSource = null,
 }) {
   const drafts = useRef(new Map());
   if (!open || problem?.platform === 'private') return null;
+  const initial = forcedSource || initialSource;
   return (
     <Workspace
-      key={`${problem?.id || 'global'}:${forcedSource || 'auto'}`}
+      key={`${problem?.id || 'global'}:${initial || 'auto'}`}
       pageProblem={problem}
       drafts={drafts.current}
       onClose={onClose}
       docked={docked}
       extraActions={extraActions}
       forcedSource={forcedSource}
+      initialSource={initialSource}
+      active={active}
       hideSourceSwitch={hideSourceSwitch}
       onSwitchSource={onSwitchSource}
     />
@@ -226,14 +231,23 @@ function Workspace({
   docked = false,
   extraActions = null,
   forcedSource = null,
+  initialSource = null,
+  active = true,
   hideSourceSwitch = false,
   onSwitchSource = null,
 }) {
   const { settings, setSettings } = useSettings();
   const pageScope = String(pageProblem?.id || 'global');
   const [other, setOther] = useState(null);
+  const declaredSource = forcedSource === 'inline' || forcedSource === 'deepseek' ? forcedSource : null;
+  const sourceFromSettings = settings.chat?.source === 'inline' ? 'inline' : 'deepseek';
+  const [sourceChoice, setSourceChoice] = useState(() =>
+    initialSource === 'inline' || initialSource === 'deepseek' ? initialSource : null,
+  );
+  const source = declaredSource || sourceChoice || sourceFromSettings;
+  const ownScope = scopedChatId(pageScope, source);
   const chat = { ...settings.chat, requireMatch: !!other };
-  const scope = other?.scope || pageScope;
+  const scope = other?.scope || ownScope;
   const problem = other ? other.problem : pageProblem;
   const [view, setView] = useState(() => chatClient.viewOf(scope));
   const [popup, setPopup] = useState('');
@@ -251,9 +265,6 @@ function Workspace({
     attempts: 0,
   });
   const ext = useExtensionReady();
-  const source = forcedSource === 'inline' || forcedSource === 'deepseek'
-    ? forcedSource
-    : chat.source === 'inline' ? 'inline' : 'deepseek';
   const isDeepSeek = source === 'deepseek';
   const inputRef = useRef(null);
   const request = useRef(null);
@@ -266,15 +277,23 @@ function Workspace({
   popupRef.current = popup;
 
   useEffect(() => {
+    if (scope === ownScope && (!forcedSource || source === sourceFromSettings)) {
+      migrateLegacyChatScope(pageScope, source);
+    }
     chatClient.attach(scope);
-    chatClient.setViewing(scope, true);
     setView(chatClient.viewOf(scope));
     const unsubscribe = chatClient.subscribe(scope, setView);
     return () => {
       unsubscribe();
-      chatClient.setViewing(scope, false);
     };
   }, [scope]);
+  useEffect(() => {
+    chatClient.setViewing(scope, active);
+    return () => chatClient.setViewing(scope, false);
+  }, [scope, active]);
+  useEffect(() => {
+    if (other && chatSourceOf(other.scope) !== source) setOther(null);
+  }, [source, other]);
   useEffect(() => {
     if (problem) updateChatGroup(scope, { problem });
   }, [scope, problem]);
@@ -558,6 +577,16 @@ function Workspace({
     setOther(null);
     setNotice('');
   }
+  function switchSource(id) {
+    if (id !== source) {
+      request.current?.abort();
+      dismiss();
+      setNotice('');
+      setOther(null);
+      setSourceChoice(id);
+      patch({ source: id });
+    }
+  }
   async function select(group, item) {
     dismiss();
     request.current?.abort();
@@ -568,9 +597,12 @@ function Workspace({
       window.open(`${DEEPSEEK_ORIGIN}${item.path}`, '_blank', 'noopener,noreferrer');
       return;
     }
+    const groupBase = baseChatScope(group.scope);
+    const groupSource = chatSourceOf(group.scope);
+    if (groupSource) migrateLegacyChatScope(groupBase, groupSource);
     chatClient.session(group.scope, 'switch', { id: item.id });
     if (group.scope === scope && !other?.pending) return;
-    if (group.scope === pageScope) {
+    if (groupBase === pageScope) {
       setOther(null);
       return;
     }
@@ -583,10 +615,10 @@ function Workspace({
     const controller = new AbortController();
     request.current = controller;
     try {
-      const response = await fetch(`/api/problems/${group.platform}/${encodeURIComponent(group.scope)}`, { signal: controller.signal });
+      const response = await fetch(`/api/problems/${group.platform}/${encodeURIComponent(groupBase)}`, { signal: controller.signal });
       if (!response.ok) throw new Error();
       const record = await response.json();
-      if (String(record.id) !== group.scope || record.platform !== group.platform) throw new Error();
+      if (String(record.id) !== groupBase || record.platform !== group.platform) throw new Error();
       if (!controller.signal.aborted) setOther({ scope: group.scope, problem: record });
     } catch {
       if (!controller.signal.aborted) setNotice('无法载入这道题，仅供查看。请在原题继续。');
@@ -605,7 +637,7 @@ function Workspace({
   ) : (
     <>
       <div role="group" aria-label="对话来源" className="bg-muted inline-flex shrink-0 rounded-xl p-1">
-        {SOURCES.map(({ id, label }) => <button key={id} type="button" aria-pressed={source === id} disabled={id === 'deepseek' && !!other?.pending} onClick={() => { if (source !== id) { dismiss(); setNotice(''); patch({ source: id }); } }} className="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground rounded-lg px-2 py-1.5 text-xs font-medium transition-colors aria-pressed:shadow-sm @sm:px-3">{label}</button>)}
+        {SOURCES.map(({ id, label }) => <button key={id} type="button" aria-pressed={source === id} disabled={id === 'deepseek' && !!other?.pending} onClick={() => switchSource(id)} className="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground rounded-lg px-2 py-1.5 text-xs font-medium transition-colors aria-pressed:shadow-sm @sm:px-3">{label}</button>)}
       </div>
       <span className="min-w-0 flex-1" />
       <IconButton label="新建对话" icon={Plus} disabled={!!other?.pending} onClick={newSession} />
@@ -651,7 +683,7 @@ function Workspace({
     '运行代码': runner && <CodeRunner {...runner} problem={problem} onClose={dismiss} />,
     '更多操作': <div className="flex flex-col items-start overflow-auto p-2">
       <Button variant="ghost" disabled={!messages.length} onClick={() => {
-        downloadChatMarkdown(messages, { title: session.title, problemId: scope, url: problem?.url || '' }); dismiss();
+        downloadChatMarkdown(messages, { title: session.title, problemId: baseChatScope(scope), url: problem?.url || '' }); dismiss();
       }}><Download />导出对话为 Markdown 文档</Button>
       <Button variant="ghost" disabled={running || !messages.length} onClick={() => setPopup('清空当前会话')}><Eraser />清空当前会话</Button>
     </div>,
@@ -728,7 +760,7 @@ function Workspace({
     extraActions={extraActions}
   >
     <div className="text-muted-foreground flex shrink-0 items-center gap-2 px-3 pt-2 text-xs @sm:px-5">
-      <span className="truncate">{scope === 'global' ? '未绑定题目' : `${scope} · ${problem?.titleZh || problem?.title || '历史记录'}`}</span>
+      <span className="truncate">{baseChatScope(scope) === 'global' ? '未绑定题目' : `${baseChatScope(scope)} · ${problem?.titleZh || problem?.title || '历史记录'}`}</span>
       {other && <button className="text-primary shrink-0 font-medium" onClick={returnToPage}>返回当前题</button>}
       {messages.length > 0 && <button type="button" className="ml-auto max-w-[40%] shrink-0 truncate" onClick={() => {
         const v = window.visualViewport;
@@ -757,7 +789,7 @@ function Workspace({
               ，扩展会在后台自动读取登录态（未登录时请先前往官网登录）。
             </p>
           )
-            : !ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} onClick={() => { dismiss(); if (onSwitchSource) onSwitchSource('deepseek'); else patch({ source: 'deepseek' }); }}>DeepSeek 网页</button></div>}
+            : !ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} onClick={() => { if (onSwitchSource) { dismiss(); onSwitchSource('deepseek'); } else switchSource('deepseek'); }}>DeepSeek 网页</button></div>}
         </div>
       </ChatMessages>
       {running && <div role="status" className="text-muted-foreground shrink-0 px-4 pb-2 text-xs">{current.stage || '正在生成…'}{current.round > 0 ? ` · 第 ${current.round}/${AGENT_MAX_ROUNDS} 轮` : ''}</div>}

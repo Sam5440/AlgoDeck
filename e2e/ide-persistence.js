@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 /**
@@ -28,9 +29,15 @@ const reopenMarkdown = async () => {
   await page.locator('[aria-label="代码编辑器"] [role="tab"][aria-selected="true"][title$="/B.cpp"]').first().waitFor();
   await editorTab('B.md').click();
   await mdSection().waitFor();
+  // 刷新会重新打开右侧样例栏；关闭它以保持 ≥520px 的宽容器，验证横向分屏比例。
+  if (await page.locator('aside[aria-label="右侧栏"]').count()) {
+    await page.locator('[title="切换右侧栏 (⌥⌘B)"]').click();
+    await page.waitForTimeout(300);
+  }
 };
 
 try {
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/codeforces/2289B`, { waitUntil: 'networkidle' });
   await page.waitForSelector('#compiler-panel .monaco-editor', { timeout: 90_000 });
   await page.waitForTimeout(1200);
@@ -86,6 +93,12 @@ try {
   assert.ok(Math.abs(restored - after) <= 8, `分栏宽度刷新后应保持：${after} → ${restored}`);
 
   // ---------- 4. Markdown 模式 + 分屏比例 ----------
+  // 窄容器（左右侧栏都打开时编辑区不足 520px）会自动上下堆叠，这里先关闭右侧栏
+  // 留出宽容器来验证分屏比例拖拽与持久化。
+  if (await page.locator('aside[aria-label="右侧栏"]').count()) {
+    await page.locator('[title="切换右侧栏 (⌥⌘B)"]').click();
+    await page.waitForTimeout(300);
+  }
   await editorTab('.md').click();
   await mdSection().waitFor({ timeout: 60_000 });
   await mdSection().getByRole('button', { name: '预览', exact: true }).click();

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:3000');
@@ -64,6 +65,7 @@ try {
 
   const page = await context.newPage();
   await page.addInitScript(mockBridge, { first, second });
+  await page.addInitScript(classicLayoutInit);
   await page.goto(problem, { waitUntil: 'domcontentloaded' });
   const panel = page.locator('[data-origin-panel][data-bridge-ready="true"]');
   await panel.locator('select option[value="54"]').waitFor({ state: 'attached' });
@@ -107,6 +109,7 @@ try {
   const mobile = await context.newPage();
   await mobile.setViewportSize({ width: 320, height: 800 });
   const disconnected = mobile.locator('[data-origin-panel][data-bridge-ready="false"]').getByText('扩展未连接');
+  await mobile.addInitScript(classicLayoutInit);
   await mobile.goto(problem, { waitUntil: 'domcontentloaded' });
   await disconnected.waitFor();
   await checkRow(mobile, first, 'Wrong answer');
@@ -126,9 +129,11 @@ try {
   assert.ok(layout.left >= 0 && layout.right <= 320 && layout.overflow <= 1, JSON.stringify(layout));
   assert.equal(layout.before, layout.withoutPanel, '本站提交表格不应增加页面宽度');
   assert.ok(layout.scrollLeft > 0, '窄屏下表格应能独立横向滚动');
+  await mobile.addInitScript(classicLayoutInit);
   await mobile.goto(`${base.origin}/problems/codeforces/1000B`, { waitUntil: 'domcontentloaded' });
   await disconnected.waitFor();
   assert.equal(await mobile.locator(history).count(), 0, '同场其他题不得显示本题记录');
+  await mobile.addInitScript(classicLayoutInit);
   await mobile.goto(`${base.origin}/problems/codeforces/743A`, { waitUntil: 'domcontentloaded' });
   await disconnected.waitFor();
   const width = await mobile.evaluate(() => document.documentElement.scrollWidth);

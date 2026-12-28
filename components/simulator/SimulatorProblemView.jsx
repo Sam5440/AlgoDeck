@@ -50,6 +50,8 @@ export default function SimulatorProblemView({ contestId }) {
       current={current}
       contestHref={contestHref}
       contestTitle={`模拟赛 · ${contest.name}`}
+      contestBackLabel="返回模拟赛"
+      notesEnabled={false}
       problemsList={contestContext.problemsList}
       segments={segments}
       originProps={{

@@ -18,6 +18,7 @@ import { Bot, LoaderCircle } from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
 import { chatClient } from '@/lib/chat-worker-client';
+import { baseChatScope, chatSourceOf } from '@/lib/chat-store';
 // 对话面板（~950 行 + markdown 渲染）首次点开时才加载，减小题目页首包与水合开销
 const ChatPanel = dynamic(() => import('./ChatPanel'), { ssr: false });
 
@@ -27,10 +28,12 @@ export default function AiFab({ problem }) {
   const [loaded, setLoaded] = useState(false);
   const [interactive, setInteractive] = useState(false);
   const [slot, setSlot] = useState(null);
+  const [initialSource, setInitialSource] = useState(null);
   const [activity, setActivity] = useState({ runningScopes: [], unreadScopes: [] });
   useEffect(() => setInteractive(true), []);
 
-  const scope = problem?.id ? String(problem.id) : 'global';
+  const problemScope = problem?.id ? String(problem.id) : 'global';
+  const matchesProblem = (scope) => baseChatScope(scope) === problemScope;
 
   // 左侧语言浮栏挂载出 slot 后把按钮 portal 进去；首次挂载先后顺序不定，重试监听一次就绪事件。
   useEffect(() => {
@@ -56,14 +59,16 @@ export default function AiFab({ problem }) {
           unreadScopes: Array.isArray(payload?.unreadScopes) ? payload.unreadScopes : [],
         });
       }),
-    [scope],
+    [problemScope],
   );
 
   if (settings.chat?.floatingButton === false) return null;
 
-  const generating = activity.runningScopes.includes(scope);
-  const unread = !generating && activity.unreadScopes.includes(scope);
-  const bgCount = activity.runningScopes.filter((s) => s !== scope).length;
+  const generating = activity.runningScopes.some(matchesProblem);
+  const unread = !generating && activity.unreadScopes.some(matchesProblem);
+  const bgCount = activity.runningScopes.filter((scope) => !matchesProblem(scope)).length;
+  const focusedScope =
+    activity.runningScopes.find(matchesProblem) || activity.unreadScopes.find(matchesProblem);
   const state = generating ? 'generating' : unread ? 'unread' : 'idle';
 
   const tip =
@@ -100,6 +105,7 @@ export default function AiFab({ problem }) {
       type="button"
       disabled={!interactive}
       onClick={() => {
+        setInitialSource(chatSourceOf(focusedScope) || null);
         setLoaded(true);
         setOpen(true);
       }}
@@ -143,7 +149,14 @@ export default function AiFab({ problem }) {
   return (
     <>
       {slot ? createPortal(button, slot) : null}
-      {loaded && <ChatPanel problem={problem} open={open} onClose={() => setOpen(false)} />}
+      {loaded && (
+        <ChatPanel
+          problem={problem}
+          open={open}
+          initialSource={initialSource}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }

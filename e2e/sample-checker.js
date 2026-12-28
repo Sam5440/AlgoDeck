@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { simProblemHref } from '../lib/sim-contest.mjs';
 
@@ -68,6 +69,7 @@ try {
     });
   }, alternative);
 
+  await page.addInitScript(classicLayoutInit);
   await page.goto('/problems/atcoder/abc488_b', { waitUntil: 'domcontentloaded' });
   const samples = page.locator('#compiler-panel [aria-label="样例"]');
   const toggle = samples.getByRole('button', { name: '检验程序源码', exact: true });
@@ -124,6 +126,7 @@ try {
   }
 
   const contest = { id: 'sample-checker', name: '样例检验回归', problems: [{ platform: 'atcoder', id: 'abc488_b' }] };
+  await page.addInitScript(classicLayoutInit);
   await page.goto(simProblemHref(contest, 0), { waitUntil: 'domcontentloaded' });
   const dock = page.locator('#compiler-panel');
   await verifyDialog();

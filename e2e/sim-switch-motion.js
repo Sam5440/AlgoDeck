@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { CP_SETTINGS_KEY, draftKey } from '../lib/compiler/cp-settings.js';
 import { sampleKey } from '../lib/compiler/samples.js';
@@ -51,6 +52,7 @@ async function checkSwitch(width) {
 
   try {
     await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+    await page.addInitScript(classicLayoutInit);
     await page.goto(start);
     if (width === 390) {
       await edge.waitFor();

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 const base = new URL(process.env.BASE_URL || 'http://localhost:3000');
@@ -12,6 +13,7 @@ try {
     if (response.url().includes('/compiler/') && response.status() >= 400) errors.push(response.url());
   });
   await page.route('**/*', route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
+  await page.addInitScript(classicLayoutInit);
   await page.goto('/problems/luogu/P18194');
   await page.waitForFunction(() => window.__ysMonaco?.editor.getValue().includes('bits/stdc++'));
   const panel = page.locator('#compiler-panel');

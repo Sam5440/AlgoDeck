@@ -33,7 +33,9 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  CheckSquare,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   ChevronUp,
   GripVertical,
@@ -1322,6 +1324,13 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
       if (!isMobile && studio.layout.collapsedSlots?.[hostSlot]) return false;
       return resolvePaneActiveTab(studio.layout, hostPane, studioAvail) === tabId;
     };
+    const edCollapseDir = collapseDirForSlot(editorSlot);
+    const EdCollapseIcon =
+      edCollapseDir === 'left'
+        ? edCollapsed ? ChevronRight : ChevronLeft
+        : edCollapseDir === 'right'
+          ? edCollapsed ? ChevronLeft : ChevronRight
+          : edCollapsed ? ChevronUp : ChevronDown;
 
     studioCmdRef.current = {
       runSamples: () => {
@@ -1396,6 +1405,20 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             }`}
             style={isMobile ? undefined : studioSlotGridStyle(editorSlot)}
           >
+            {edCollapsed && (editorSlot === "left" || editorSlot === "right") ? (
+              <button
+                type="button"
+                data-studio-uncollapse="editor"
+                onClick={() => studio.dispatch({ type: "collapseSlot", slotId: editorSlot, force: false })}
+                title="点击展开代码编辑器"
+                aria-label="展开代码区"
+                className="studio-collapsed-strip"
+              >
+                <Terminal className="text-primary size-4" />
+                <span className="studio-v-label">代码</span>
+                <ChevronRight className="size-3.5" />
+              </button>
+            ) : (
             <article
               data-studio-pane="editor"
               data-studio-slot={editorSlot}
@@ -1524,6 +1547,18 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
                   >
                     {edFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
                   </button>
+                  {!isMobile && (
+                    <button
+                      type="button"
+                      data-studio-collapse="editor"
+                      onClick={() => studio.dispatch({ type: "collapseSlot", slotId: editorSlot })}
+                      title={edCollapsed ? "展开代码区" : "折叠代码区"}
+                      aria-label={edCollapsed ? "展开editor" : "折叠editor"}
+                      className="studio-act-btn"
+                    >
+                      <EdCollapseIcon className="size-3.5" />
+                    </button>
+                  )}
                 </div>
               </header>
 
@@ -1581,6 +1616,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
                 </div>
               )}
             </article>
+            )}
           </div>
         )}
 
@@ -1608,6 +1644,20 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             }`}
             style={isMobile ? undefined : studioSlotGridStyle(runnerSlot)}
           >
+            {runnerCollapsed && (runnerSlot === "left" || runnerSlot === "right") ? (
+              <button
+                type="button"
+                data-studio-uncollapse="runner"
+                onClick={() => studio.dispatch({ type: "collapseSlot", slotId: runnerSlot, force: false })}
+                title="点击展开测试用例与终端"
+                aria-label="展开测试用例与终端"
+                className="studio-collapsed-strip"
+              >
+                <CheckSquare className="text-emerald-600 size-4" />
+                <span className="studio-v-label">测试用例</span>
+                <ChevronRight className="size-3.5" />
+              </button>
+            ) : (
             <StudioPane
               paneId="runner"
               slotId={runnerSlot}
@@ -1630,6 +1680,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               onToggleCollapse={() => studio.dispatch({ type: "collapseSlot", slotId: runnerSlot })}
               className="flex-1"
             />
+            )}
           </div>
         )}
 

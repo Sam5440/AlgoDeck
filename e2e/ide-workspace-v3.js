@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from "playwright";
 
 /**
@@ -29,6 +30,7 @@ const check = (name, cond, detail = "") => {
 };
 
 try {
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/codeforces/1582F1`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(3500);
 
@@ -94,18 +96,19 @@ try {
   );
   await page.keyboard.press("Escape");
 
-  // 标签栏的填充条只能是 16px：它和 TabList 同时 flex-1 会把标签区压窄一半
+  // 标签区要占满顶部标签栏除动作区外的全部宽度，不能像旧版填充条那样被压窄一半
   const barBox = await page.evaluate(() => {
-    const bar = document.querySelector('section[aria-label="代码编辑器"] > div');
+    const section = document.querySelector('section[aria-label="代码编辑器"]');
+    const bar = section?.firstElementChild;
     const list = bar?.querySelector('[role="tablist"]');
-    const filler = [...(bar?.children ?? [])].find((c) => c.tagName === "SPAN");
+    const action = [...(bar?.children ?? [])].find((el) => el !== list?.parentElement);
     const w = (el) => Math.round(el.getBoundingClientRect().width);
-    if (!list || !filler) return null;
-    return { bar: w(bar), list: w(list), filler: w(filler), scrollW: list.scrollWidth };
+    if (!bar || !list) return null;
+    return { bar: w(bar), list: w(list), action: action ? w(action) : 0, scrollW: list.scrollWidth };
   });
   check(
-    "标签栏填充条不抢标签宽度",
-    barBox && barBox.filler <= 20 && barBox.list >= Math.min(barBox.scrollW, barBox.bar - 200),
+    "标签栏标签区不被动作区挤压",
+    barBox && barBox.list > 0 && barBox.list >= Math.min(barBox.scrollW, barBox.bar - barBox.action) - 8,
     JSON.stringify(barBox),
   );
 

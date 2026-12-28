@@ -137,7 +137,7 @@ import {
   removeKeys,
   setFromProblem,
 } from "@/lib/ide-samples";
-import { loadSessions } from "@/lib/chat-store";
+import { loadSessions, scopedChatId } from "@/lib/chat-store";
 import { planIdeDeletion, planIdeFileTransfer, transferIdeMap } from "@/lib/ide-file-ops.mjs";
 import { createSaveQueue } from "@/lib/ide-save-queue.mjs";
 
@@ -523,7 +523,12 @@ export default function IdePage({
     if (!mounted || problemSeed?.platform === "private") return;
     const chatOf = (scope) => {
       try {
-        return loadSessions(scope);
+        const states = ["deepseek", "inline"]
+          .map((source) => loadSessions(scopedChatId(scope, source)))
+          .filter(Boolean);
+        if (!states.length) return loadSessions(scope);
+        const latest = (state) => Math.max(0, ...state.sessions.map((session) => Number(session.updatedAt) || 0));
+        return states.sort((a, b) => latest(b) - latest(a))[0];
       } catch {
         return null;
       }

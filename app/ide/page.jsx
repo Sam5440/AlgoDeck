@@ -27,5 +27,10 @@ function loadRuns() {
  */
 export default function Page() {
   const summary = summarizeIdeCiRuns(loadRuns());
-  return <IdeShell ciSummary={summary} ciActionsUrl={GITHUB_ACTIONS_URL} />;
+  return (
+    <>
+      <h1 className="sr-only">IDE 编程台</h1>
+      <IdeShell ciSummary={summary} ciActionsUrl={GITHUB_ACTIONS_URL} />
+    </>
+  );
 }

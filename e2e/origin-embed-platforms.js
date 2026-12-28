@@ -16,6 +16,7 @@
  *   BASE_URL=https://ac.yslsy.top node e2e/origin-embed-platforms.js
  */
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -52,6 +53,7 @@ async function runCase(context, item) {
   const page = await context.newPage();
   const startedAt = Date.now();
   try {
+    await page.addInitScript(classicLayoutInit);
     await page.goto(`${BASE}/problems/${item.platform}/${item.problem}`, { waitUntil: 'domcontentloaded' });
     const panel = page.locator('[data-origin-panel="true"]');
     await panel.waitFor({ state: 'visible', timeout: 20000 });

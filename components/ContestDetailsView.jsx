@@ -7,7 +7,7 @@ import ContestExportButton from '@/components/ContestExportButton';
 import ContestBackLink from '@/components/ContestBackLink';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/utils';
 
 const PLATFORM_NAMES = { atcoder: 'AtCoder', codeforces: 'Codeforces', 'cf-gyms': 'Gym', nowcoder: '牛客', luogu: '洛谷', private: '私有化' };
@@ -33,7 +33,7 @@ export default function ContestDetailsView({ contest, problems, platform, isSimu
                   {isSimulator && Number.isFinite(contest.totalPoints) ? ` · ${contest.totalPoints} 分` : ''}
                 </Badge>
               </div>
-              <CardTitle className="text-2xl leading-snug tracking-tight">{contest.titleZh || contest.title}</CardTitle>
+              <h1 className="text-2xl leading-snug font-semibold tracking-tight">{contest.titleZh || contest.title}</h1>
               {contest.titleZh && contest.titleZh !== contest.title ? <CardDescription className="mt-1">{contest.title}</CardDescription> : null}
               <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                 <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{isSimulator ? '自定义题单' : formatDateTime(contest.startTime)}</span>

@@ -5,6 +5,7 @@
  *   BASE_URL=http://127.0.0.1:3000 node e2e/origin-embed.js
  */
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -40,6 +41,7 @@ async function testWithoutExtension() {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
     const page = await context.newPage();
 
+    await page.addInitScript(classicLayoutInit);
     await page.goto(`${BASE}/problems/nowcoder/nc141882pa`, { waitUntil: 'domcontentloaded' });
     const panel = page.locator('[data-origin-panel="true"]');
     await panel.waitFor({ state: 'visible', timeout: 15000 });
@@ -126,6 +128,7 @@ async function testWithoutExtension() {
     assert.match(await panel.textContent(), /需更新/);
 
     // /settings#origin 映射到编程分区并显示全部五平台
+    await page.addInitScript(classicLayoutInit);
     await page.goto(`${BASE}/settings#origin`, { waitUntil: 'domcontentloaded' });
     const sec = page.locator('#origin-embed');
     await sec.waitFor({ state: 'visible', timeout: 10000 });
@@ -154,11 +157,13 @@ async function testWithoutExtension() {
     await sec.getByText(new RegExp(`已连接 AC 原站联动扩展 v${LATEST_EXTENSION_VERSION.replace(/\./g, '\\.')} · 最新`)).waitFor({ timeout: 5000 });
     await assertInstallActions(sec);
     assert.equal(await sec.locator('[data-ext-update-changes="true"]').count(), 0, '已是最新版本时不应显示更新提示');
+    await page.addInitScript(classicLayoutInit);
     await page.goto(`${BASE}/problems/nowcoder/nc141882pa`, { waitUntil: 'domcontentloaded' });
     const panelLatest = page.locator('[data-origin-panel="true"]');
     await panelLatest.waitFor({ state: 'visible', timeout: 15000 });
     await assertInstallActions(panelLatest);
     console.log('✔ 无扩展降级与设置页校验通过');
+    await page.addInitScript(classicLayoutInit);
     await page.goto(`${BASE}/problems/luogu/P1000`, { waitUntil: 'domcontentloaded' });
     assert.match(await appearance.innerText(), /暂无记录/);
     assert.equal(await appearance.locator('time').count(), 0, '无原赛时间时不能用抓取时间替代');
@@ -205,6 +210,7 @@ async function testWithRealExtension() {
       });
     });
 
+    await page.addInitScript(classicLayoutInit);
     await page.goto(`${BASE}/problems/nowcoder/nc141882pa`, { waitUntil: 'domcontentloaded' });
     const panel = page.locator('[data-origin-panel="true"]');
     await panel.waitFor({ state: 'visible', timeout: 30000 });
@@ -326,6 +332,7 @@ async function testWithRealExtension() {
     assert.match(await iframe.getAttribute('src'), /ac\.nowcoder\.com\/acm\/contest\/141882/);
 
     // 验证 /settings#origin 正确识别已连接的扩展
+    await page.addInitScript(classicLayoutInit);
     await page.goto(`${BASE}/settings#origin`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(
       () => (document.querySelector('#origin-embed')?.textContent || '').includes('已连接 AC 原站联动扩展'),
@@ -361,6 +368,7 @@ async function testWithRealExtension() {
       });
     });
 
+    await page.addInitScript(classicLayoutInit);
     await page.goto(`${BASE}/problems/codeforces/1000a`, { waitUntil: 'domcontentloaded' });
     const cfPanel = page.locator('[data-origin-panel="true"]');
     await cfPanel.waitFor({ state: 'visible', timeout: 15000 });

@@ -163,6 +163,7 @@ export default function HomeDashboard({ data, config: override, preview = false 
   }, []);
   return (
     <div className="pb-12" data-home-root={preview ? 'preview' : 'home'}>
+      {((visual && widgets.length) || nodes.length) ? <h1 className="sr-only">AC 题库首页</h1> : null}
       {!preview && <div className="flex justify-end pt-4">
         <Link href="/settings#home" prefetch={false} className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1.5 text-xs transition-colors">
           <PencilLine className="size-3.5" />自定义首页

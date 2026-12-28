@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 /**
@@ -16,7 +17,7 @@ import { chromium } from 'playwright';
 
 const base = process.env.BASE_URL || 'http://127.0.0.1:3096';
 const PROBLEM = 'abc001_1';
-const SCOPE_KEY = `stmt-chat-sessions-v1-${PROBLEM}`;
+const SCOPE_KEY = `stmt-chat-sessions-v1-${PROBLEM}::inline`;
 const ANSWER = '这是后台生成的完整回复，切页不会中断。';
 
 const SETTINGS = {
@@ -94,6 +95,7 @@ const openChat = async () => {
 
 try {
   // ---------- A 题：发问，等请求进入在途状态 ----------
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/atcoder/${PROBLEM}`, { waitUntil: 'domcontentloaded' });
   await fab().first().waitFor({ state: 'visible', timeout: 60_000 });
   await openChat();
@@ -172,6 +174,7 @@ try {
   const p2 = await ctx2.newPage();
   const issues2 = [];
   p2.on('pageerror', (e) => issues2.push(e.message));
+  await p2.addInitScript(classicLayoutInit);
   await p2.goto(`${base}/problems/atcoder/abc001_2`, { waitUntil: 'domcontentloaded' });
   await p2.getByRole('button', { name: /AI 对话/ }).first().waitFor({ state: 'visible', timeout: 60_000 });
   await p2.getByRole('button', { name: /AI 对话/ }).first().click();

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { LATEST_EXTENSION_VERSION } from '../lib/origin-bridge.mjs';
 
@@ -18,6 +19,7 @@ try {
     }
     return route.abort();
   });
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base.origin}/problems/atcoder/arc234_b`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'AI 对话', exact: true }).click();
   const panel = page.getByRole('dialog', { name: 'AI 对话', exact: true });
@@ -35,7 +37,7 @@ try {
   assert.equal(await panel.locator('iframe').count(), 0);
   await panel.locator('[data-ext-store-link]').waitFor();
   await panel.locator('[data-ext-download-link]').waitFor();
-  assert.equal(await panel.getByText('也可以点顶部「站内 AI」使用自己的 API 服务商。').count(), 1);
+  assert.match(await panel.innerText(), /也可以切换到「站内 AI」标签使用自己的 API 服务商/);
 
   // 旧扩展（没有 DEEPSEEK_API 能力）提示更新并给出变更与版本对比
   await bridge('READY', { version: '2.2.0', caps: ['frame', 'fetch', 'DEEPSEEK_TXT', 'DEEPSEEK_SPLIT'] });

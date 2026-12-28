@@ -110,12 +110,12 @@ export default function HomeWidgetEditor({ widgets, onChange }) {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     select(widget.id);
-    resize.current = { ...metrics(), widget, x: event.pageX, y: event.pageY, pointer: event.pointerId };
+    resize.current = { ...metrics(), widget, x: event.clientX, y: event.clientY, pointer: event.pointerId };
   };
   const continueResize = (event) => {
     const start = resize.current;
     if (!start || start.pointer !== event.pointerId) return;
-    update(start.widget.id, resizeWidget(start.widget, start.widget.w + (event.pageX - start.x) / start.dx, start.widget.h + (event.pageY - start.y) / start.dy));
+    update(start.widget.id, resizeWidget(start.widget, start.widget.w + (event.clientX - start.x) / start.dx, start.widget.h + (event.clientY - start.y) / start.dy));
   };
   const anchorCells = packWidgets(rest, columns);
   const locate = (event) => {

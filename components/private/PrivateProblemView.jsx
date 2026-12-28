@@ -135,6 +135,7 @@ export default function PrivateProblemView({ contestId, entry, index }) {
       originProps={null}
       chatProblem={null}
       metaStartTime={payload.startTime ?? entry?.createdAt ?? null}
+      issueHref={privateProblemIssueUrl(contestId, prob?.index ?? index)}
       offlineOnly
       topExtra={<VaultShareActions contestId={contestId} />}
       trackers={privateIdeMount}

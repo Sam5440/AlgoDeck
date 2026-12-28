@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { VERSION_SEEN_KEY } from '../lib/version-update.mjs';
 import { IDE_SAMPLES_KEY } from '../lib/ide-samples.js';
@@ -23,6 +24,7 @@ try {
       };
     }
   }, VERSION_SEEN_KEY);
+  await page.addInitScript(classicLayoutInit);
   await page.goto('/contests/atcoder/arc233');
   await page.evaluate((sampleKey) => new Promise((resolve, reject) => {
     const request = indexedDB.open('ac-ide', 2);
