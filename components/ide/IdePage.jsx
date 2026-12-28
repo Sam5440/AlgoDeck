@@ -25,13 +25,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Braces,
+  ChevronDown,
+  ChevronUp,
   CircleX,
   FlaskConical,
+  FolderTree,
   LoaderCircle,
+  Maximize2,
+  Minimize2,
   PanelBottom,
   PanelLeft,
   PanelRight,
   Play,
+  RotateCcw,
+  Settings2,
   Sparkles,
   Square,
   Terminal as TerminalIcon,
@@ -61,6 +68,7 @@ import ChatPanel from "@/components/chat/ChatPanel";
 import { ActionButton } from "@/components/ide/vsc";
 import { PanelHeader, ProblemsList, QuickOpen, StatusBar, StatusItem } from "@/components/ide/Workbench";
 import { LAYOUT_DEFAULTS, modulesOn, useWorkbenchLayout } from "@/components/ide/useWorkbenchLayout";
+import { useStudioSharedGeometry } from "@/components/studio/StudioContext";
 import { detectPlatform, useIdeShortcuts } from "@/components/ide/useIdeShortcuts";
 import ShortcutsHelp from "@/components/ide/ShortcutsHelp";
 import {
@@ -224,6 +232,8 @@ export default function IdePage({
   ciActionsUrl = null,
   /** 嵌入模式：铺满父容器（题目页右半屏），不再主动占满视口 / 限宽居中。 */
   embedded = false,
+  /** LeetCode 风格 Studio 工作台双卡模式（上代码编辑器 + 下样例/终端/诊断，各自可拖拽与全屏）。 */
+  studioMode = false,
   visible = true,
   /** 题目页种子：{ platform, id, index, contest: {id,title,titleZh} }，用来自动建工作区。 */
   problemSeed = null,
@@ -238,6 +248,11 @@ export default function IdePage({
 }) {
   const router = useRouter();
   const wb = useWorkbenchLayout({ compact: embedded });
+  const studio = useStudioSharedGeometry();
+  const studioColRef = useRef(null);
+  const [studioDrawer, setStudioDrawer] = useState(null); // null | 'files' | 'outline' | 'tabs'
+  const [studioRunnerTab, setStudioRunnerTab] = useState("samples"); // samples | terminal | problems | settings
+  const [studioRowDragging, setStudioRowDragging] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false); // 快捷键一览（⇧⌘/）
@@ -1834,6 +1849,383 @@ export default function IdePage({
 
   const leftMods = modulesOn(L, "left");
   const rightMods = modulesOn(L, "right");
+
+  if (studioMode) {
+    const isMobileStudio = wb.isMobile;
+    const edFullscreen = studio.fullscreenPane === "editor";
+    const runFullscreen = studio.fullscreenPane === "runner";
+    const runnerCollapsed = !isMobileStudio && studio.layout.collapsed.runner;
+    const showEditorCard = !isMobileStudio || studio.mobileTab === "editor";
+    const showRunnerCard = !isMobileStudio || studio.mobileTab === "runner";
+
+    const startStudioRowDrag = (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const rect = studioColRef.current?.getBoundingClientRect();
+      if (!rect || rect.height <= 0) return;
+      const startY = e.clientY;
+      const startSplit = studio.layout.midSplit;
+      setStudioRowDragging(true);
+      document.body.classList.add("studio-resizing", "studio-resizing-row");
+      const onMove = (ev) => {
+        const dyPct = ((ev.clientY - startY) / rect.height) * 100;
+        const next = Math.round(Math.min(82, Math.max(22, startSplit + dyPct)) * 10) / 10;
+        studio.dispatch({ type: "midSplit", value: next });
+        studio.dispatch({
+          type: "hud",
+          hud: { x: ev.clientX, y: ev.clientY, text: `代码 ${Math.round(next)}% / 测试 ${Math.round(100 - next)}%` },
+        });
+      };
+      const onUp = () => {
+        setStudioRowDragging(false);
+        studio.dispatch({ type: "hud", hud: null });
+        document.body.classList.remove("studio-resizing", "studio-resizing-row");
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    };
+
+    return (
+      <div
+        ref={(el) => {
+          ideRef.current = el;
+          studioColRef.current = el;
+        }}
+        className="vsc flex h-full min-h-0 w-full flex-col"
+        style={editorBg ? { "--vsc-editor": editorBg } : undefined}
+      >
+        {/* 中上 Bento 卡片：代码编辑器（含滑出文件/结构/活动标签抽屉） */}
+        {showEditorCard && (
+          <article
+            data-studio-pane="editor"
+            data-fullscreen={edFullscreen ? "true" : undefined}
+            className={`studio-pane ${edFullscreen ? "studio-pane-fullscreen" : ""}`}
+            style={{
+              flex: isMobileStudio || runnerCollapsed ? "1 1 0%" : `0 0 ${studio.layout.midSplit}%`,
+            }}
+          >
+            <header
+              className="studio-pane-header"
+              onDoubleClick={(e) => {
+                if (e.target.closest("button,a,input,select")) return;
+                studio.dispatch({ type: "fullscreen", paneId: "editor" });
+              }}
+            >
+              <div className="studio-pane-tabs">
+                <button
+                  type="button"
+                  data-active={studioDrawer === "files" ? "true" : undefined}
+                  onClick={() => setStudioDrawer((prev) => (prev === "files" ? null : "files"))}
+                  title="打开/收起工作区文件树"
+                  aria-label="工作区文件树"
+                  className="studio-tab-btn"
+                >
+                  <FolderTree className="size-3.5" />
+                  <span>文件</span>
+                </button>
+                <button
+                  type="button"
+                  data-active={studioDrawer === "outline" ? "true" : undefined}
+                  onClick={() => setStudioDrawer((prev) => (prev === "outline" ? null : "outline"))}
+                  title="代码结构大纲"
+                  className="studio-tab-btn hidden sm:inline-flex"
+                >
+                  <span>结构</span>
+                </button>
+                <span className="text-muted-foreground mx-1 hidden text-[11px] sm:inline">·</span>
+                <span className="text-foreground truncate text-xs font-semibold">
+                  {activeFile ? activeFile.name : "代码编辑器"}
+                </span>
+                <span className="bg-muted text-muted-foreground ml-1 hidden rounded-full px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+                  {stdLabel}
+                </span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-0.5">
+                {runnable && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStudioRunnerTab("samples");
+                      if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
+                      if (isMobileStudio) studio.dispatch({ type: "mobileTab", tab: "runner" });
+                      runAllSamples();
+                    }}
+                    title="运行全部样例（独立样例通道）"
+                    className="bg-primary/12 text-primary hover:bg-primary/20 mr-1 inline-flex h-[26px] items-center gap-1 rounded-[6px] px-2 text-xs font-semibold transition-colors"
+                  >
+                    <Play className="size-3 fill-current" />
+                    <span>运行样例</span>
+                  </button>
+                )}
+                {!isMobileStudio && (
+                  <button
+                    type="button"
+                    data-studio-reset="editor"
+                    onClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
+                    title="恢复代码区默认高度"
+                    aria-label="恢复editor默认尺寸"
+                    className="studio-act-btn"
+                  >
+                    <RotateCcw className="size-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  data-studio-fullscreen="editor"
+                  data-active={edFullscreen ? "true" : undefined}
+                  onClick={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
+                  title={edFullscreen ? "恢复代码区大小（Esc）" : "全屏代码区"}
+                  aria-label={edFullscreen ? "恢复editor大小" : "全屏editor"}
+                  className="studio-act-btn"
+                >
+                  {edFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+                </button>
+              </div>
+            </header>
+
+            <div className="relative flex min-h-0 flex-1 overflow-hidden" style={{ background: "var(--vsc-editor)" }}>
+              {studioDrawer && (
+                <aside
+                  aria-label="工作区抽屉"
+                  className="border-border bg-card flex h-full w-56 shrink-0 flex-col border-r"
+                >
+                  <div className="border-border flex h-8 items-center justify-between border-b px-2 text-xs font-medium">
+                    <span>{studioDrawer === "files" ? "工作区文件" : studioDrawer === "outline" ? "代码结构" : "活动标签"}</span>
+                    <button
+                      type="button"
+                      onClick={() => setStudioDrawer(null)}
+                      aria-label="关闭工作区抽屉"
+                      className="studio-act-btn size-6"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </div>
+                  <div className="min-h-0 flex-1 overflow-hidden">{renderModule(studioDrawer)}</div>
+                </aside>
+              )}
+
+              <div className="flex min-w-0 flex-1 flex-col">
+                <EditorPane
+                  problemKey={privateContest ? `private:${privateContest}` : boundKey}
+                  openPaths={openPaths}
+                  files={files}
+                  activePath={activePath}
+                  pinnedPath={pinnedPath}
+                  onSelectTab={setActivePath}
+                  onCloseTab={closeTab}
+                  onCloseMany={closeTabs}
+                  onTogglePin={togglePin}
+                  tabsPanelOpen={studioDrawer === "tabs"}
+                  onToggleTabsPanel={() => setStudioDrawer((prev) => (prev === "tabs" ? null : "tabs"))}
+                  wordWrap={cp.wordWrap !== false}
+                  onToggleWordWrap={() => patchCp({ wordWrap: cp.wordWrap === false })}
+                  fontSize={cp.editorFontSize ?? 13}
+                  code={code}
+                  lang={lang}
+                  onChange={handleEditorChange}
+                  readOnly={lockedPaths.has(activePath)}
+                  onSave={saveNow}
+                  theme={cp.editorTheme}
+                  diagnostics={diags}
+                  languageService={languageService}
+                  analysisMode={analysisMode}
+                  monitorLag={monitorLag}
+                  getCppContext={() => ({ complete, path: activePath, std: cp.cppStd, auto: cp.autoCheck })}
+                  getAi={() => loadAiSettings()}
+                  onAiStatus={setAiStatus}
+                  onCursor={setCursor}
+                  isDirty={dirty}
+                  running={running}
+                  onRun={() => {
+                    setStudioRunnerTab("terminal");
+                    if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
+                    if (isMobileStudio) studio.dispatch({ type: "mobileTab", tab: "runner" });
+                    runInTerminal();
+                  }}
+                  onStop={() => stopRun("terminal")}
+                  onNewFile={() => setStudioDrawer("files")}
+                  showRun={L.showRun && runnable}
+                  onShowSamples={() => {
+                    setStudioRunnerTab("samples");
+                    if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
+                    if (isMobileStudio) studio.dispatch({ type: "mobileTab", tab: "runner" });
+                  }}
+                  samplesPanelOpen={studioRunnerTab === "samples" && !runnerCollapsed}
+                  fullscreen={edFullscreen}
+                  pageFullscreen={false}
+                  onToggleFullscreen={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
+                  onTogglePageFullscreen={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
+                />
+              </div>
+            </div>
+          </article>
+        )}
+
+        {/* 拖拽手柄：中上代码 ↔ 中下测试与终端 */}
+        {!isMobileStudio && !runnerCollapsed && (
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="拖动调整代码区与测试终端高度"
+            title="拖动调整高度，双击恢复默认"
+            tabIndex={0}
+            data-studio-splitter="row"
+            data-dragging={studioRowDragging ? "true" : undefined}
+            onPointerDown={startStudioRowDrag}
+            onDoubleClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
+            onKeyDown={(e) => {
+              const h = studioColRef.current?.getBoundingClientRect().height || 760;
+              if (e.key === "ArrowUp") { e.preventDefault(); studio.dispatch({ type: "resizeRow", deltaPct: e.shiftKey ? -6 : -2, colHeight: h }); }
+              else if (e.key === "ArrowDown") { e.preventDefault(); studio.dispatch({ type: "resizeRow", deltaPct: e.shiftKey ? 6 : 2, colHeight: h }); }
+              else if (e.key === "Home") { e.preventDefault(); studio.dispatch({ type: "reset", paneId: "editor" }); }
+            }}
+            className="studio-splitter-h"
+          />
+        )}
+
+        {/* 中下 Bento 卡片：样例对拍 / 交互终端 / 问题诊断 / 设置 */}
+        {showRunnerCard && (
+          <article
+            data-studio-pane="runner"
+            data-fullscreen={runFullscreen ? "true" : undefined}
+            className={`studio-pane ${runFullscreen ? "studio-pane-fullscreen" : ""}`}
+            style={{
+              flex: runnerCollapsed ? "0 0 38px" : "1 1 0%",
+              marginTop: runnerCollapsed ? "6px" : undefined,
+            }}
+          >
+            <header
+              className="studio-pane-header"
+              onDoubleClick={(e) => {
+                if (e.target.closest("button,a,input,select")) return;
+                studio.dispatch({ type: "fullscreen", paneId: "runner" });
+              }}
+            >
+              <div className="studio-pane-tabs" role="tablist">
+                {[
+                  {
+                    id: "samples",
+                    label: "测试用例",
+                    icon: FlaskConical,
+                    badge: cases.length ? `${passCount}/${sampleSet.cases.length}` : sampleSet.cases.length || null,
+                  },
+                  { id: "terminal", label: "交互终端", icon: TerminalIcon, badge: running ? "运行中" : null },
+                  { id: "problems", label: "诊断", icon: CircleX, badge: diags.length || null },
+                  { id: "settings", label: "设置", icon: Settings2, badge: null },
+                ].map((t) => {
+                  const Icon = t.icon;
+                  const active = studioRunnerTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      data-active={active ? "true" : undefined}
+                      onClick={() => {
+                        setStudioRunnerTab(t.id);
+                        if (runnerCollapsed) studio.dispatch({ type: "collapse", key: "runner", force: false });
+                      }}
+                      className="studio-tab-btn"
+                    >
+                      <Icon className="size-3.5 shrink-0" />
+                      <span>{t.label}</span>
+                      {t.badge != null && (
+                        <span className="bg-muted text-muted-foreground rounded-full px-1.5 text-[10px] font-semibold tabular-nums">
+                          {t.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-0.5">
+                {studioRunnerTab === "terminal" && !runnerCollapsed && (
+                  <>
+                    <ActionButton icon={Play} title={running ? "重新运行当前文件" : "运行当前文件"} onClick={runInTerminal} disabled={!activePath || !runnable} />
+                    {running && <ActionButton icon={Square} title="终止运行" onClick={() => stopRun("terminal")} />}
+                    <ActionButton icon={Trash2} title="清除终端" onClick={() => setConsoleText("")} />
+                  </>
+                )}
+                {!isMobileStudio && (
+                  <button
+                    type="button"
+                    data-studio-reset="runner"
+                    onClick={() => studio.dispatch({ type: "reset", paneId: "runner" })}
+                    title="恢复测试区默认高度"
+                    aria-label="恢复runner默认尺寸"
+                    className="studio-act-btn"
+                  >
+                    <RotateCcw className="size-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  data-studio-fullscreen="runner"
+                  data-active={runFullscreen ? "true" : undefined}
+                  onClick={() => studio.dispatch({ type: "fullscreen", paneId: "runner" })}
+                  title={runFullscreen ? "恢复测试区大小（Esc）" : "全屏测试区"}
+                  aria-label={runFullscreen ? "恢复runner大小" : "全屏runner"}
+                  className="studio-act-btn"
+                >
+                  {runFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+                </button>
+                {!isMobileStudio && (
+                  <button
+                    type="button"
+                    data-studio-collapse="runner"
+                    onClick={() => studio.dispatch({ type: "collapse", key: "runner" })}
+                    title={runnerCollapsed ? "展开测试区" : "折叠测试区"}
+                    aria-label={runnerCollapsed ? "展开runner" : "折叠runner"}
+                    className="studio-act-btn"
+                  >
+                    {runnerCollapsed ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+                  </button>
+                )}
+              </div>
+            </header>
+
+            {!runnerCollapsed && (
+              <div className="min-h-0 flex-1 overflow-hidden">
+                {studioRunnerTab === "samples" && renderModule("samples")}
+                {studioRunnerTab === "terminal" && (
+                  <TerminalPane
+                    text={consoleText}
+                    waitingInput={termRunState === "waiting-input"}
+                    stdin={stdinText}
+                    onStdinChange={setStdinText}
+                    onSendLine={sendLine}
+                    onSendEof={sendEof}
+                    consoleRef={consoleRef}
+                  />
+                )}
+                {studioRunnerTab === "problems" && (
+                  <ProblemsList diags={diags} filePath={activePath} lang={lang} status={checkState} />
+                )}
+                {studioRunnerTab === "settings" && renderModule("settings")}
+              </div>
+            )}
+          </article>
+        )}
+
+        {quickOpen && (
+          <QuickOpen files={files} recent={recent} onPick={openFile} onCreate={createFile} onClose={() => setQuickOpen(false)} />
+        )}
+        <ShortcutsHelp
+          open={helpOpen}
+          onClose={() => setHelpOpen(false)}
+          platform={detectPlatform()}
+          enabled={cp?.keymap !== false}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={embedded ? "h-full min-h-0 w-full" : "ide-fullbleed"}>

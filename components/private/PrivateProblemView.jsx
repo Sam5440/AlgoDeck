@@ -20,6 +20,7 @@ import ProblemStatementViewer from '@/components/ProblemStatementViewer';
 import ProblemViewShell, { ProblemLetterRail, ProblemSwitcher, ProblemTopBar } from '@/components/ProblemViewShell';
 import SamplesSection from '@/components/SamplesSection';
 import ProblemIde from '@/components/ide/ProblemIde';
+import StudioProblemShell from '@/components/studio/StudioProblemShell';
 import VaultUnlock from '@/components/private/VaultUnlock';
 import VaultShareActions from '@/components/private/VaultShareActions';
 import VaultUnlocking from '@/components/private/VaultUnlocking';
@@ -101,31 +102,49 @@ export default function PrivateProblemView({ contestId, entry, index }) {
   const current = { ...problemsList[position], contestId };
   const contestHref = `/contests/private/${encodeURIComponent(contestId)}`;
   const contestTitle = payload.titleZh || payload.title;
+  const privateIdeMount = (
+    <ProblemIde
+      contest={{ id: contestId, title: payload.title, titleZh: payload.titleZh ?? null }}
+      problem={{
+        id: prob.id,
+        platform: 'private',
+        contestId,
+        index: prob.index,
+        title: prob.title,
+        titleZh: prob.titleZh ?? null,
+      }}
+      problemData={{
+        ...prob,
+        platform: 'private',
+        contestId,
+        contestTitle: payload.title,
+        contestTitleZh: payload.titleZh ?? null,
+      }}
+    />
+  );
 
   return (
-    <ProblemViewShell
-      motionGroup={`private:${contestId}`}
-      motionPosition={position}
-      rail={problemsList.length > 1 && <ProblemLetterRail contest={contestForClient} current={current} />}
+    <StudioProblemShell
+      platform="private"
+      problem={prob}
+      current={current}
+      contestHref={contestHref}
+      contestTitle={contestTitle}
+      problemsList={problemsList}
+      segments={segments}
+      originProps={null}
+      chatProblem={null}
+      metaStartTime={payload.startTime ?? entry?.createdAt ?? null}
+      offlineOnly
+      topExtra={<VaultShareActions contestId={contestId} />}
+      trackers={privateIdeMount}
     >
-      <ProblemIde
-        contest={{ id: contestId, title: payload.title, titleZh: payload.titleZh ?? null }}
-        problem={{
-          id: prob.id,
-          platform: 'private',
-          contestId,
-          index: prob.index,
-          title: prob.title,
-          titleZh: prob.titleZh ?? null,
-        }}
-        problemData={{
-          ...prob,
-          platform: 'private',
-          contestId,
-          contestTitle: payload.title,
-          contestTitleZh: payload.titleZh ?? null,
-        }}
-      />
+      <ProblemViewShell
+        motionGroup={`private:${contestId}`}
+        motionPosition={position}
+        rail={problemsList.length > 1 && <ProblemLetterRail contest={contestForClient} current={current} />}
+      >
+        {privateIdeMount}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button asChild variant="ghost" size="sm">
           <Link href={contestHref} className="text-muted-foreground">
@@ -226,6 +245,7 @@ export default function PrivateProblemView({ contestId, entry, index }) {
       <p className="text-muted-foreground px-1 text-[11px] leading-5">
         题面在本地解密自仓库密文；请勿向未获授权的人转发。密码与明文都不会上传到服务器。
       </p>
-    </ProblemViewShell>
+      </ProblemViewShell>
+    </StudioProblemShell>
   );
 }

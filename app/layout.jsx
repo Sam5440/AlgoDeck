@@ -59,7 +59,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#16151a',
+  themeColor: '#f0f2f5',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -82,12 +82,13 @@ var t=s.theme||${DEFAULT_THEME_JSON};
 var TPL=${TEMPLATE_CSS},BASE=${TEMPLATE_BASE};
 var root=document.documentElement;
 function style(id,css){var el=document.getElementById(id);if(!css){if(el)el.remove();return;}if(!el){el=document.createElement('style');el.id=id;document.head.appendChild(el);}el.textContent=css;}
-var css='',base='dark';
-if(t==='light')base='light';else if(t==='eink')base='eink';
+var css='',base='light';
+if(t==='dark')base='dark';else if(t==='eink')base='eink';
 else if(TPL[t]){css=TPL[t];base=BASE[t];}
-else if(t!=='dark'){var list=JSON.parse(localStorage.getItem('stmt-custom-themes-v1')||'[]');for(var i=0;i<list.length;i++){if(list[i].id===t){css=list[i].css||'';base=list[i].base||'dark';break;}}}
+else if(t!=='light'){var list=JSON.parse(localStorage.getItem('stmt-custom-themes-v1')||'[]');for(var i=0;i<list.length;i++){if(list[i].id===t){css=list[i].css||'';base=list[i].base||'light';break;}}}
 root.classList.toggle('dark',base==='dark');
 root.classList.toggle('eink',base==='eink');
+root.dataset.uiLayout=(s.uiLayout==='classic'?'classic':'studio');
 if(css){root.setAttribute('data-theme',t);style('ac-theme-css',css);}else{root.removeAttribute('data-theme');style('ac-theme-css','');}
 if(s.customCss)style('ac-user-css',String(s.customCss));
 }catch(e){}})();`;
@@ -97,7 +98,7 @@ const MONACO_CANCEL_GUARD = `(function(){if(window.__AC_MONACO_CANCEL_GUARD__)re
 export default function RootLayout({ children }) {
   const idx = getIndexMetadata();
   return (
-    <html lang="zh-CN" className="dark" suppressHydrationWarning>
+    <html lang="zh-CN" data-ui-layout="studio" suppressHydrationWarning>
       <head>
         {/* 本页 HTML 的构建号：错误边界据此判断「页面是否旧版缓存」并自愈
             （app/error.jsx），取值与 X-AC-Build 响应头同源（lib/build-id.mjs）。 */}

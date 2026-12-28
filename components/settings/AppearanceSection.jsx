@@ -28,10 +28,12 @@ import {
   TEMPLATE_THEMES,
 } from '@/lib/themes';
 import { EDITOR_THEMES } from '@/lib/compiler/themes';
+import { normalizeUiLayout } from '@/lib/studio-layout.mjs';
 import { Field, inputCls, Pad, Row, SegButtons, SubBlock, textareaCls } from './controls';
 
 const KIND_LABEL = { builtin: '内置', template: '模板', custom: '自定义' };
 const THEME_FAMILIES = [
+  ['studio', 'Studio Nova'],
   ['onedark', 'One Dark'],
   ['neon', 'Neon 系列'],
   ['claude', 'Claude UI'],
@@ -39,10 +41,37 @@ const THEME_FAMILIES = [
   ['deepseek', 'Deepseek UI'],
 ];
 
+/** 界面布局模式：工作台（默认）或经典布局。 */
+export function UiLayoutRow() {
+  const { settings, setSettings } = useSettings();
+  const mode = normalizeUiLayout(settings.uiLayout);
+  return (
+    <Row
+      label="全站界面布局"
+      hint="工作台模式采用 LeetCode 风格多面板画布，各模块可拖拽调大小、独立全屏与折叠；也可以随时在顶部右上角一键切回经典布局。"
+    >
+      <SegButtons
+        options={[
+          { id: 'studio', label: '工作台（默认）' },
+          { id: 'classic', label: '经典布局' },
+        ]}
+        value={mode}
+        onChange={(v) => setSettings({ uiLayout: v })}
+      />
+    </Row>
+  );
+}
+
 export function ThemeGallery() {
   const { settings, setSettings, customThemes, reloadCustomThemes } = useSettings();
   const themes = allThemes(customThemes);
   const groups = [
+    {
+      id: 'studio',
+      title: 'Studio Nova',
+      desc: '全新默认 UI 视觉体系：6px 间距、等距内缩连续圆角、极简画布 + 高对比卡片，提供亮色（默认）与暗色两套。',
+      themes: themes.filter((t) => t.family === 'studio'),
+    },
     {
       id: 'onedark',
       title: 'One Dark',
@@ -175,7 +204,7 @@ export function ThemeGallery() {
       <Row
         stack
         label="右上角切换候选列表"
-        hint="只有加入候选列表的主题才会在顶部右上角按钮中循环切换；默认包含 One Dark 暗色（默认主题）、One Dark 亮色与墨水屏。点击下方任意主题卡片右上角的星标可加入或移出。"
+        hint="只有加入候选列表的主题才会在顶部右上角按钮中循环切换；默认包含 Studio Nova 亮色（默认主题）、Studio Nova 暗色与墨水屏。点击下方任意主题卡片右上角的星标可加入或移出。"
       >
         <div className="flex flex-wrap items-center gap-1.5" aria-label="顶栏切换候选列表">
           {candidates.map((id) => {

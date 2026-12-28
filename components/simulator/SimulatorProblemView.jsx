@@ -16,6 +16,7 @@ import OriginPanel from '@/components/origin/OriginPanel';
 import ViewHistoryTracker from '@/components/ViewHistoryTracker';
 import SimTimer from '@/components/simulator/SimTimer';
 import { useSimulatorProblem } from '@/components/simulator/SimulatorProblemSession';
+import StudioProblemShell from '@/components/studio/StudioProblemShell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,8 +31,47 @@ export default function SimulatorProblemView({ contestId }) {
   if (!entry) return <div className="space-y-4 py-10"><p>比赛中没有这道题。</p><Button asChild variant="outline"><Link href={contestHref}>返回模拟赛</Link></Button></div>;
   const label = current.index;
   const url = problem?.url || entry.originalUrl || originalProblemUrl(entry.platform, entry.id);
-  return <ProblemViewShell motionPosition={position} motionGroup={`sim:${contestId}`} rail={contest.problems.length > 1 && <ProblemLetterRail contest={contestContext} current={current} />}>
-    {problem && <><AiFab problem={{ ...problem, platform: entry.platform }} /><ViewHistoryTracker platform={entry.platform} problemId={problem.id} title={problem.title} titleZh={problem.titleZh ?? null} contestId={problem.contestId} url={problem.url} /></>}
+  const chatProblem = problem ? { ...problem, platform: entry.platform } : null;
+  const trackers = problem ? (
+    <ViewHistoryTracker
+      platform={entry.platform}
+      problemId={problem.id}
+      title={problem.title}
+      titleZh={problem.titleZh ?? null}
+      contestId={problem.contestId}
+      url={problem.url}
+    />
+  ) : null;
+
+  return (
+    <StudioProblemShell
+      platform={entry.platform}
+      problem={problem ? { ...problem, url } : null}
+      current={current}
+      contestHref={contestHref}
+      contestTitle={`模拟赛 · ${contest.name}`}
+      problemsList={contestContext.problemsList}
+      segments={segments}
+      originProps={{
+        platform: entry.platform,
+        problemId: entry.id,
+        contestId: problem?.contestId ?? null,
+        index: problem?.index ?? null,
+        url,
+        storageKey: `${entry.platform}:${entry.id}`,
+      }}
+      chatProblem={chatProblem}
+      metaStartTime={entry.startTime}
+      topExtra={<SimTimer contest={contest} update={update} problemKey={entry.key} />}
+      headerBadges={<Badge variant="secondary">{entry.points} 分</Badge>}
+      displayTitle={entry.alias || problem?.titleZh || problem?.title || entry.titleZh || entry.title || entry.id}
+      displaySubtitle={`${entry.id} · ${problem?.titleZh || problem?.title || entry.titleZh || entry.title || '原题名称未知'}`}
+      problemError={problemError}
+      loadingProblem={!problem && !problemError}
+      trackers={trackers}
+    >
+      <ProblemViewShell motionPosition={position} motionGroup={`sim:${contestId}`} rail={contest.problems.length > 1 && <ProblemLetterRail contest={contestContext} current={current} />}>
+        {problem && <><AiFab problem={chatProblem} />{trackers}</>}
     <Button asChild variant="ghost" size="sm"><Link href={contestHref} className="text-muted-foreground"><ArrowLeft className="size-4" />返回模拟赛 · {contest.name}</Link></Button>
     <div className="min-w-0 space-y-6">
       <SimTimer contest={contest} update={update} problemKey={entry.key} />
@@ -83,5 +123,7 @@ export default function SimulatorProblemView({ contestId }) {
         storageKey={`${entry.platform}:${entry.id}`}
       />
     </div>
-  </ProblemViewShell>;
+      </ProblemViewShell>
+    </StudioProblemShell>
+  );
 }

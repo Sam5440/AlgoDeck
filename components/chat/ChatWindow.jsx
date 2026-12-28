@@ -95,7 +95,85 @@ export default function ChatWindow({
   hasArtifact = false,
   hasHtmlArtifact = false,
   floatOnTop = false,
+  docked = false,
+  extraActions = null,
 }) {
+  if (docked) {
+    return (
+      <div
+        role="region"
+        aria-label="AI 对话"
+        className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-card text-card-foreground"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && popup) {
+            event.preventDefault();
+            event.stopPropagation();
+            dismiss();
+          }
+        }}
+      >
+        <div className="relative flex h-full min-h-0 flex-col" inert={!!popup}>
+          <div className="studio-pane-header flex shrink-0 items-center gap-0.5 select-none">
+            {leftSidebar && (
+              <IconButton
+                data-sidebar-toggle="left"
+                aria-pressed={leftOpen}
+                label={leftOpen ? '折叠历史侧边栏' : '展开历史侧边栏'}
+                icon={leftOpen ? PanelLeftClose : PanelLeft}
+                className={`size-7 ${leftOpen ? 'bg-accent text-foreground' : ''}`}
+                onClick={() => onToggleLeft?.()}
+              />
+            )}
+            <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden">{header}</div>
+            {rightSidebar && (
+              <IconButton
+                data-sidebar-toggle="right"
+                aria-pressed={rightOpen}
+                label={rightOpen ? '折叠代码与预览侧边栏' : '展开代码与预览侧边栏'}
+                icon={rightOpen ? PanelRightClose : PanelRight}
+                className={`relative size-7 ${rightOpen ? 'bg-accent text-foreground' : ''}`}
+                onClick={() => onToggleRight?.()}
+              >
+                {!rightOpen && hasArtifact && (
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute top-1 right-1 size-1.5 rounded-full ${
+                      hasHtmlArtifact ? 'bg-primary' : 'bg-muted-foreground/70'
+                    }`}
+                  />
+                )}
+              </IconButton>
+            )}
+            {extraActions}
+          </div>
+          <div className="relative flex min-h-0 flex-1 overflow-hidden">
+            {leftOpen && leftSidebar && (
+              <aside
+                data-chat-sidebar="left"
+                aria-label="历史对话"
+                className="bg-popover/95 absolute inset-y-0 left-0 z-10 flex min-h-0 w-[min(240px,85%)] flex-col overflow-hidden border-r shadow-lg backdrop-blur"
+              >
+                {leftSidebar}
+              </aside>
+            )}
+            <div className="@container flex min-h-0 min-w-0 flex-1 flex-col">
+              {children}
+            </div>
+            {rightOpen && rightSidebar && (
+              <aside
+                data-chat-sidebar="right"
+                aria-label="代码与 HTML 预览"
+                className="bg-popover/95 absolute inset-y-0 right-0 z-10 flex min-h-0 w-[min(360px,92%)] flex-col overflow-hidden border-l shadow-lg backdrop-blur"
+              >
+                {rightSidebar}
+              </aside>
+            )}
+          </div>
+        </div>
+        {popup && <Popup label={label} onClose={dismiss} key={label}>{popup}</Popup>}
+      </div>
+    );
+  }
   const dialog = useRef(null);
   const drag = useRef(null);
   const sidebarAdjust = useRef({ left: null, right: null });

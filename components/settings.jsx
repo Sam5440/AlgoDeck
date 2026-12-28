@@ -27,6 +27,7 @@ import { DEFAULT_HOME_WEATHER, normalizeCfHandle, normalizeHomeWeather } from '@
 import { DEFAULT_WIDGETS, normalizeHomeConfig } from '@/lib/home-grid.mjs';
 import { DEFAULT_ZH_STYLE, normalizeTranslationStyle } from '@/lib/translation-style.mjs';
 import { DEFAULT_ORIGIN_EMBED, normalizeOriginEmbed } from '@/lib/origin-bridge.mjs';
+import { DEFAULT_UI_LAYOUT, normalizeUiLayout } from '@/lib/studio-layout.mjs';
 
 // IDE 主题联动写入：动态 import 编译器偏好纯模块（浏览器端写入 localStorage，
 // 并通知已打开的 CompilerDock 刷新）。binding = 'auto' 时随网页主题切换联动。
@@ -109,10 +110,12 @@ export const DEFAULT_SETTINGS = {
   homeWidgets: DEFAULT_WIDGETS,
   homeCfHandle: '',
   homeWeather: DEFAULT_HOME_WEATHER,
-  // 界面外观：默认暗色 One Dark；也可切内置 dark/light/eink 或其他模板/自定义主题 id（lib/themes.js）
+  // 界面外观：默认亮色 Studio Nova；也可切内置 dark/light/eink 或其他模板/自定义主题 id（lib/themes.js）
   theme: DEFAULT_THEME_ID,
-  // 顶栏右上角快速切换候选列表：默认含暗色 One Dark、亮色 One Dark 与墨水屏
+  // 顶栏右上角快速切换候选列表：默认含 Studio Nova 亮色、暗色与墨水屏
   themeCandidates: DEFAULT_THEME_CANDIDATES,
+  // 站点前端布局模式：'studio'（LeetCode 风格可拖拽多面板工作台，默认）| 'classic'（经典单栏 + 右侧滑出 IDE）
+  uiLayout: DEFAULT_UI_LAYOUT,
   // IDE（Monaco）编辑器主题与网页外观的绑定：'auto' = 跟随网页主题映射，
   // 'manual' = 在编译器设置 / /ide 编辑器设置中自选，切换网页主题不再联动
   ideThemeBinding: 'auto',
@@ -201,6 +204,7 @@ function loadSettings() {
         homeWeather: normalizeHomeWeather(v.homeWeather),
         calendarSites: Array.isArray(v.calendarSites) ? v.calendarSites : DEFAULT_CALENDAR_SITES,
         themeCandidates: normalizeThemeCandidates(v.themeCandidates),
+        uiLayout: normalizeUiLayout(v.uiLayout),
         originEmbed: normalizeOriginEmbed(v.originEmbed),
       };
       const saved = (Array.isArray(merged.zhPriority) ? merged.zhPriority : []).filter(
@@ -308,6 +312,12 @@ export function SettingsProvider({ children }) {
     if (settingsLoaded) ensureStyleEl('ac-user-css', settings.customCss || '');
   }, [settingsLoaded, settings.customCss]);
 
+  // 布局模式 → <html data-ui-layout="studio|classic">
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    document.documentElement.dataset.uiLayout = normalizeUiLayout(settings.uiLayout);
+  }, [settingsLoaded, settings.uiLayout]);
+
   const setSettings = (next) => {
     setSettingsState((prev) => {
       const merged = typeof next === 'function' ? next(prev) : { ...prev, ...next };
@@ -377,6 +387,61 @@ function GearIcon({ className }) {
   );
 }
 
+export function LayoutToggleGroup({ compact = false }) {
+  const { settings, setSettings } = useSettings();
+  const mode = normalizeUiLayout(settings.uiLayout);
+  const pick = (next) => {
+    if (next === mode) return;
+    setSettings({ uiLayout: next });
+  };
+  return (
+    <div
+      role="group"
+      aria-label="布局模式切换"
+      className="bg-muted/80 border-border inline-flex shrink-0 items-center gap-0.5 rounded-[8px] border p-[2px]"
+    >
+      <button
+        type="button"
+        data-layout-switch="studio"
+        aria-pressed={mode === 'studio'}
+        onClick={() => pick('studio')}
+        title="工作台布局（LeetCode 风格可拖拽多面板，支持全屏与恢复）"
+        className={`inline-flex h-[26px] items-center gap-1 rounded-[6px] px-2 text-xs font-medium transition-colors ${
+          mode === 'studio'
+            ? 'bg-card dark:bg-accent text-foreground shadow-xs'
+            : 'text-muted-foreground hover:text-foreground'
+        }`}
+      >
+        <svg className="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="9" y1="3" x2="9" y2="21" />
+          <line x1="16" y1="3" x2="16" y2="21" />
+          <line x1="9" y1="13" x2="16" y2="13" />
+        </svg>
+        {!compact && <span>工作台</span>}
+      </button>
+      <button
+        type="button"
+        data-layout-switch="classic"
+        aria-pressed={mode === 'classic'}
+        onClick={() => pick('classic')}
+        title="经典布局（居中阅读 + 右侧滑出 IDE）"
+        className={`inline-flex h-[26px] items-center gap-1 rounded-[6px] px-2 text-xs font-medium transition-colors ${
+          mode === 'classic'
+            ? 'bg-card dark:bg-accent text-foreground shadow-xs'
+            : 'text-muted-foreground hover:text-foreground'
+        }`}
+      >
+        <svg className="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="12" y1="3" x2="12" y2="21" />
+        </svg>
+        {!compact && <span>经典</span>}
+      </button>
+    </div>
+  );
+}
+
 export function SettingsGearButton() {
   return (
     <Link
@@ -394,6 +459,8 @@ export function SettingsGearButton() {
 /* ---------------- theme quick toggle (top-right, in SiteHeader) ---------------- */
 
 const THEME_ICONS = {
+  'studio-light': SunIcon,
+  'studio-dark': MoonIcon,
   'onedark-dark': MoonIcon,
   'onedark-light': SunIcon,
   dark: MoonIcon,

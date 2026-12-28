@@ -24,25 +24,32 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
+  /* 6px 间距基准体系 + 等距内缩连续圆角（Studio Nova） */
+  --space-1: 6px;
+  --space-2: 12px;
+  --space-3: 18px;
+  --space-4: 24px;
+  --radius-pane: 12px;
+  --radius-inner: 6px;
+  --radius: 0.75rem;
+  --background: #f0f2f5;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f5f7;
+  --secondary-foreground: #27272a;
+  --muted: #f4f5f7;
+  --muted-foreground: #667085;
+  --accent: #ebedf0;
+  --accent-foreground: #18181b;
+  --destructive: #dc2626;
+  --border: #e2e5ea;
+  --input: #cfd4dc;
+  --ring: #2563eb;
 }
 
 .dark {
@@ -1213,5 +1220,290 @@ body:has(.ide-fullbleed) .site-shell > footer {
 @media (min-width: 768px) {
   .contest-row {
     grid-template-columns: 6.5rem 5.5rem 4.5rem minmax(0, 1fr) 6rem 8.5rem 3.5rem;
+  }
+}
+
+/* ==========================================================================
+   LeetCode 风格 Studio 多面板工作台（默认 UI · 6px 间距 + 等距内缩 12px/6px 圆角）
+   ========================================================================== */
+body:has(.studio-fullbleed) .site-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+body:has(.studio-fullbleed) .site-shell main {
+  max-width: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow: hidden;
+}
+body:has(.studio-fullbleed) .site-shell > footer,
+body:has(.studio-fullbleed) .lang-fab,
+body:has(.studio-fullbleed) .compiler-edge-tab {
+  display: none !important;
+}
+body:has(.studio-fullbleed) .compiler-track {
+  display: none !important;
+}
+
+body.studio-resizing {
+  user-select: none !important;
+  cursor: col-resize !important;
+}
+body.studio-resizing.studio-resizing-row {
+  cursor: row-resize !important;
+}
+body.studio-resizing iframe {
+  pointer-events: none !important;
+}
+
+.studio-fullbleed {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  overflow: hidden;
+}
+
+.studio-workspace {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  padding: var(--space-1);
+  gap: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.studio-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.studio-col.studio-col-collapsed {
+  flex: 0 0 36px !important;
+  width: 36px !important;
+}
+
+.studio-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pane);
+  overflow: hidden;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 5%, transparent);
+  position: relative;
+}
+.studio-pane-header {
+  min-height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: 4px var(--space-1);
+  background: color-mix(in srgb, var(--muted) 65%, var(--card));
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+}
+.studio-pane-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.studio-pane-tabs::-webkit-scrollbar {
+  display: none;
+}
+.studio-tab-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--radius-inner);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.studio-tab-btn:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.studio-tab-btn[data-active="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.dark .studio-tab-btn[data-active="true"] {
+  background: var(--accent);
+}
+
+.studio-act-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-inner);
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.studio-act-btn:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.studio-act-btn[data-active="true"] {
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  color: var(--primary);
+}
+
+.studio-pane-fullscreen {
+  position: fixed !important;
+  top: 54px !important;
+  left: 6px !important;
+  right: 6px !important;
+  bottom: 6px !important;
+  width: auto !important;
+  height: auto !important;
+  z-index: 75 !important;
+  box-shadow: 0 20px 54px color-mix(in srgb, #000000 28%, transparent) !important;
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border)) !important;
+}
+
+.studio-collapsed-strip {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pane);
+  color: var(--muted-foreground);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.studio-collapsed-strip:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.studio-collapsed-strip .studio-v-label {
+  writing-mode: vertical-rl;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* 6px 拖拽槽 + 12px 命中热区 */
+.studio-splitter-v {
+  flex: 0 0 var(--space-1);
+  width: var(--space-1);
+  position: relative;
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 12;
+  touch-action: none;
+}
+.studio-splitter-v::before {
+  content: "";
+  position: absolute;
+  inset: 0 -3px;
+}
+.studio-splitter-v::after {
+  content: "";
+  width: 2px;
+  height: 28px;
+  border-radius: 2px;
+  background: var(--border);
+  transition: all 140ms ease;
+}
+.studio-splitter-v:hover::after,
+.studio-splitter-v[data-dragging="true"]::after,
+.studio-splitter-v:focus-visible::after {
+  width: 3px;
+  height: calc(100% - 12px);
+  background: var(--primary);
+}
+
+.studio-splitter-h {
+  flex: 0 0 var(--space-1);
+  height: var(--space-1);
+  position: relative;
+  cursor: row-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 12;
+  touch-action: none;
+}
+.studio-splitter-h::before {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+.studio-splitter-h::after {
+  content: "";
+  height: 2px;
+  width: 32px;
+  border-radius: 2px;
+  background: var(--border);
+  transition: all 140ms ease;
+}
+.studio-splitter-h:hover::after,
+.studio-splitter-h[data-dragging="true"]::after,
+.studio-splitter-h:focus-visible::after {
+  height: 3px;
+  width: calc(100% - 12px);
+  background: var(--primary);
+}
+
+/* 平板与正方形折叠屏（768–1199px）：右侧 AI 面板变为滑出抽屉 */
+@media (max-width: 1199.98px) and (min-width: 768px) {
+  .studio-ai-col {
+    position: fixed !important;
+    top: 54px;
+    right: 6px;
+    bottom: 6px;
+    width: min(400px, 56vw) !important;
+    flex: none !important;
+    z-index: 65;
+    transform: translateX(calc(100% + 24px));
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 180ms ease, visibility 180ms ease;
+  }
+  .studio-ai-col[data-drawer-open="true"] {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+/* 移动端（<768px）：全高单模块视图 + 底部 4 模块切换栏 */
+@media (max-width: 767.98px) {
+  .studio-pane-fullscreen {
+    top: 52px !important;
   }
 }

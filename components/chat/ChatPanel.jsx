@@ -71,10 +71,19 @@ const SOURCES = [
   { id: 'inline', label: '站内 AI' },
 ];
 
-export default function ChatPanel({ problem, open, onClose }) {
+export default function ChatPanel({ problem, open, onClose, docked = false, extraActions = null }) {
   const drafts = useRef(new Map());
   if (!open || problem?.platform === 'private') return null;
-  return <Workspace key={problem?.id || 'global'} pageProblem={problem} drafts={drafts.current} onClose={onClose} />;
+  return (
+    <Workspace
+      key={problem?.id || 'global'}
+      pageProblem={problem}
+      drafts={drafts.current}
+      onClose={onClose}
+      docked={docked}
+      extraActions={extraActions}
+    />
+  );
 }
 
 function DeepSeekGate({ status, ext }) {
@@ -198,7 +207,7 @@ function DeepSeekAuthBar({ auth, onSync, onOpenDeepSeek }) {
   );
 }
 
-function Workspace({ pageProblem, drafts, onClose }) {
+function Workspace({ pageProblem, drafts, onClose, docked = false, extraActions = null }) {
   const { settings, setSettings } = useSettings();
   const pageScope = String(pageProblem?.id || 'global');
   const [other, setOther] = useState(null);
@@ -680,6 +689,8 @@ function Workspace({ pageProblem, drafts, onClose }) {
     hasArtifact={artifacts.items.length > 0}
     hasHtmlArtifact={artifacts.hasHtml}
     floatOnTop={chat.floatOnTop === true}
+    docked={docked}
+    extraActions={extraActions}
   >
     <div className="text-muted-foreground flex shrink-0 items-center gap-2 px-3 pt-2 text-xs @sm:px-5">
       <span className="truncate">{scope === 'global' ? '未绑定题目' : `${scope} · ${problem?.titleZh || problem?.title || '历史记录'}`}</span>
