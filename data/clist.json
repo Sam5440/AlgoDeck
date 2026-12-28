@@ -1,19 +1,10 @@
 {
-  "fetchedAt": "2026-12-28T02:56:21.679Z",
+  "fetchedAt": "2026-12-28T11:52:46.670Z",
   "range": {
-    "start": "2026-10-27T02:56:21.679Z",
-    "end": "2027-03-30T02:56:21.679Z"
+    "start": "2026-10-27T11:52:46.670Z",
+    "end": "2027-03-30T11:52:46.670Z"
   },
   "contests": [
-    {
-      "id": 70495811,
-      "event": "Sudocrypt v16.0",
-      "resource": "ctftime.org",
-      "start": "2026-10-27T03:30:00",
-      "end": "2026-10-28T15:30:00",
-      "duration": 129600,
-      "href": "https://ctftime.org/event/3443/"
-    },
     {
       "id": 71665909,
       "event": "Индивидуальные тренировки 2026. День 30",
@@ -4434,6 +4425,15 @@
       "href": "https://basecamp.eolymp.com/contests/mnlequ2qrh1on8l5ik846n2fa0"
     },
     {
+      "id": 73788071,
+      "event": "BSSPC 2026",
+      "resource": "dmoj.ca",
+      "start": "2026-12-28T05:00:00",
+      "end": "2027-01-13T05:00:00",
+      "duration": 10800,
+      "href": "https://dmoj.ca/contest/bsspc26"
+    },
+    {
       "id": 73331301,
       "event": "Гомельская городская интернет-олимпиада для 5-8 кл, 28.12.2026",
       "resource": "dl.gsu.by",
@@ -4588,7 +4588,7 @@
     },
     {
       "id": 73318915,
-      "event": "ケロシ生誕祭 2027 [ioi, squad]",
+      "event": "ケロシ生誕祭 2027（KBPC2027） [ioi, squad]",
       "resource": "luogu.com.cn",
       "start": "2027-01-01T00:00:00",
       "end": "2027-01-04T12:00:00",
@@ -4927,6 +4927,15 @@
       "end": "2027-01-10T14:00:00",
       "duration": 14400,
       "href": "https://uoj.ac/contest/118"
+    },
+    {
+      "id": 73787894,
+      "event": "牛客周赛 Round 178 [IOI]",
+      "resource": "ac.nowcoder.com",
+      "start": "2027-01-10T11:00:00",
+      "end": "2027-01-10T13:00:00",
+      "duration": 7200,
+      "href": "https://ac.nowcoder.com/acm/contest/146425"
     },
     {
       "id": 73206674,
