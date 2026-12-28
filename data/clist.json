@@ -1,28 +1,10 @@
 {
-  "fetchedAt": "2026-12-28T11:52:46.670Z",
+  "fetchedAt": "2026-12-28T22:43:14.795Z",
   "range": {
-    "start": "2026-10-27T11:52:46.670Z",
-    "end": "2027-03-30T11:52:46.670Z"
+    "start": "2026-10-27T22:43:14.795Z",
+    "end": "2027-03-30T22:43:14.795Z"
   },
   "contests": [
-    {
-      "id": 71665909,
-      "event": "Индивидуальные тренировки 2026. День 30",
-      "resource": "contest.yandex.ru/CYF",
-      "start": "2026-10-27T12:00:00",
-      "end": "2026-10-27T17:00:00",
-      "duration": 18000,
-      "href": "https://official.contest.yandex.ru/CYF/contest/102484/standings"
-    },
-    {
-      "id": 71390454,
-      "event": "repovive standard round 9",
-      "resource": "repovive.com",
-      "start": "2026-10-27T14:35:00",
-      "end": "2026-10-27T16:35:00",
-      "duration": 7200,
-      "href": "https://repovive.com/contests/29"
-    },
     {
       "id": 71698977,
       "event": "2026 United Kingdom and Ireland Programming Contest (UKIEPC 2026). niyaznigmatul",
@@ -4398,15 +4380,6 @@
       "href": "https://official.contest.yandex.ru/CYF/contest/106983/standings"
     },
     {
-      "id": 64729350,
-      "event": "ASIS CTF Finals 2026",
-      "resource": "ctftime.org",
-      "start": "2026-12-27T14:00:00",
-      "end": "2026-12-28T14:00:00",
-      "duration": 86400,
-      "href": "https://ctftime.org/event/3062/"
-    },
-    {
       "id": 72597304,
       "event": "pothloe CTF 2026",
       "resource": "ctftime.org",
@@ -4461,6 +4434,15 @@
       "href": "https://ctftime.org/event/3547/"
     },
     {
+      "id": 73798499,
+      "event": "DOJ Contest 13",
+      "resource": "doj.kr",
+      "start": "2026-12-28T13:24:52",
+      "end": "2027-01-04T13:24:52",
+      "duration": 604800,
+      "href": "https://doj.kr/en/contests/dc13"
+    },
+    {
       "id": 73697747,
       "event": "Monday Munch - DSA Challenge 035 (Rated)",
       "resource": "codechef.com",
@@ -4486,6 +4468,15 @@
       "end": "2026-12-31T12:00:00",
       "duration": 172800,
       "href": "https://ctftime.org/event/3511/"
+    },
+    {
+      "id": 73803369,
+      "event": "Сборы перед третьим этапом BelOI 2027, декабрь 2026 - январь 2027. День 9",
+      "resource": "contest.yandex.ru/CYF",
+      "start": "2026-12-29T12:00:00",
+      "end": "2026-12-29T17:00:00",
+      "duration": 18000,
+      "href": "https://official.contest.yandex.ru/CYF/contest/107199/enter/?retPage="
     },
     {
       "id": 73360453,
@@ -4765,6 +4756,15 @@
       "end": "2027-01-04T17:00:00",
       "duration": 9000,
       "href": "https://robocontest.uz/contests/4287"
+    },
+    {
+      "id": 73807175,
+      "event": "RoAlgo - New Year 2027",
+      "resource": "kilonova.ro",
+      "start": "2027-01-04T19:00:00",
+      "end": "2027-01-04T23:00:00",
+      "duration": 14400,
+      "href": "https://kilonova.ro/contests/3771"
     },
     {
       "id": 73615889,
