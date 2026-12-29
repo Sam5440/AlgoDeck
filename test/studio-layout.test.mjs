@@ -66,7 +66,24 @@ describe('Studio 工作台布局纯逻辑', () => {
     assert.deepEqual(clean.collapsedSlots, { left: true, midTop: false, midBottom: true, right: false });
     assert.equal(clean.activeTabs.problem, 'origin');
     assert.equal(clean.activeTabs.runner, 'cases');
-    assert.equal(clean.activeTabs.ai, 'deepseek');
+    assert.equal(clean.activeTabs.ai, 'ai');
+
+    // 旧版拆分的 deepseek / inline 自动合并迁移为单个 ai 标签并保留位置
+    const legacySplit = normalizeStudioLayout({
+      schema: 2,
+      tabOrder: {
+        problem: ['desc', 'meta', 'origin', 'list'],
+        editor: [],
+        runner: ['deepseek', 'cases', 'result', 'terminal', 'problems', 'settings'],
+        ai: ['inline'],
+      },
+      activeTabs: { runner: 'deepseek', ai: 'inline' },
+    });
+    assert.equal(paneOfTab(legacySplit, 'ai'), 'runner');
+    assert.equal(legacySplit.tabOrder.runner[0], 'ai');
+    assert.deepEqual(legacySplit.tabOrder.ai, []);
+    assert.equal(legacySplit.activeTabs.runner, 'ai');
+    assert.equal(legacySplit.activeTabs.ai, null);
 
     const badSlots = normalizeStudioLayout({
       slots: { left: 'ai', midTop: 'ai', midBottom: 'hack', right: 'ai' },
@@ -91,13 +108,13 @@ describe('Studio 工作台布局纯逻辑', () => {
 
   test('独立标签页跨面板移动、重排、唯一归属与活跃回退', () => {
     const base = normalizeStudioLayout(STUDIO_DEFAULTS);
-    // 将 DeepSeek 从 ai 拖到 runner 的 cases 前面
-    const moved = moveStudioTab(base, 'deepseek', 'runner', 'cases');
-    assert.equal(paneOfTab(moved, 'deepseek'), 'runner');
-    assert.equal(moved.tabOrder.runner[0], 'deepseek');
+    // 将统一 AI 标签从 ai 拖到 runner 的 cases 前面
+    const moved = moveStudioTab(base, 'ai', 'runner', 'cases');
+    assert.equal(paneOfTab(moved, 'ai'), 'runner');
+    assert.equal(moved.tabOrder.runner[0], 'ai');
     assert.equal(moved.tabOrder.runner[1], 'cases');
-    assert.equal(moved.activeTabs.runner, 'deepseek');
-    assert.equal(moved.activeTabs.ai, 'inline');
+    assert.equal(moved.activeTabs.runner, 'ai');
+    assert.equal(moved.activeTabs.ai, null);
 
     // 验证所有标签恰好只归属一个面板
     const flat = Object.values(moved.tabOrder).flat();
@@ -106,7 +123,7 @@ describe('Studio 工作台布局纯逻辑', () => {
 
     // 同一面板内重排
     const reordered = moveStudioTab(moved, 'settings', 'runner', 'cases');
-    assert.equal(reordered.tabOrder.runner[0], 'deepseek');
+    assert.equal(reordered.tabOrder.runner[0], 'ai');
     assert.equal(reordered.tabOrder.runner[1], 'settings');
     assert.equal(reordered.tabOrder.runner[2], 'cases');
 
@@ -188,7 +205,7 @@ describe('Studio 工作台布局纯逻辑', () => {
       getItem: (k) => map.get(k) ?? null,
       setItem: (k, v) => map.set(k, String(v)),
     };
-    const custom = moveStudioTab(swapStudioModules(STUDIO_DEFAULTS, 'runner', 'ai'), 'deepseek', 'problem');
+    const custom = moveStudioTab(swapStudioModules(STUDIO_DEFAULTS, 'runner', 'ai'), 'ai', 'problem');
     saveStudioLayout({ ...custom, cols: { left: 40, right: 22 }, fullscreenPane: 'editor' }, store);
     assert.ok(map.has(STUDIO_LAYOUT_KEY));
     const parsed = JSON.parse(map.get(STUDIO_LAYOUT_KEY));
@@ -198,6 +215,6 @@ describe('Studio 工作台布局纯逻辑', () => {
     assert.equal(loaded.cols.left, 40);
     assert.equal(loaded.cols.right, 22);
     assert.equal(slotOfModule(loaded, 'runner'), 'right');
-    assert.equal(paneOfTab(loaded, 'deepseek'), 'problem');
+    assert.equal(paneOfTab(loaded, 'ai'), 'problem');
   });
 });

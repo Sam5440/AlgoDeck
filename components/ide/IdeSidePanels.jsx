@@ -557,6 +557,28 @@ export function IdeSettingsPanel({
           <Row label="AI 代码补全" hint={ai?.enabled ? "沿用全局 AI 补全设置（服务商 / 模型 / 触发方式）" : "需先在全局设置中接入补全服务"}>
             <Switch checked={!!ai?.enabled} onChange={(v) => onAi({ enabled: v })} label="AI 代码补全" />
           </Row>
+          <Row label="长期无活动自动关闭标签" hint="关闭超过指定天数未查看/未编辑的标签（保留当前/置顶/未保存文件，不删磁盘文件）">
+            <Switch
+              checked={cp.autoCloseInactiveTabs !== false}
+              onChange={(v) => onCp({ autoCloseInactiveTabs: v })}
+              label="自动关闭长期无活动标签"
+            />
+          </Row>
+          {cp.autoCloseInactiveTabs !== false && (
+            <Row label="无活动关闭天数（天）" hint="默认 3 天，可设 1–365 天">
+              <input
+                type="number"
+                min={1}
+                max={365}
+                aria-label="无活动自动关闭天数"
+                value={cp.inactiveTabDays ?? 3}
+                onChange={(e) =>
+                  onCp({ inactiveTabDays: Math.min(365, Math.max(1, Number(e.target.value) || 3)) })
+                }
+                className="vsc-input !h-6 !w-16 !text-[12px]"
+              />
+            </Row>
+          )}
         </Group>
 
         <Group title="编译运行">

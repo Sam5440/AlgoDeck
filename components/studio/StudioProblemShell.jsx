@@ -389,18 +389,14 @@ function StudioTopbar({
     if (chosen) router.push(problemHref(platform, chosen));
   };
 
-  const aiTabIds = ['inline', 'deepseek'].filter((id) => (availableList || []).includes(id));
-  const aiPaneActive = resolvePaneActiveTab(layout, 'ai', availableList);
-  const activeAiTab =
-    (aiPaneActive === 'inline' || aiPaneActive === 'deepseek' ? aiPaneActive : null) ||
-    aiTabIds.find((id) => {
-      const hostPane = paneOfTab(layout, id);
-      const hostTabs = tabsInPane(layout, hostPane, availableList);
-      return hostTabs.includes(id) && resolvePaneActiveTab(layout, hostPane, availableList) === id;
-    });
-  const activeAiPane = activeAiTab ? paneOfTab(layout, activeAiTab) : null;
+  const hasAiTab = (availableList || []).includes('ai');
+  const activeAiPane = hasAiTab ? paneOfTab(layout, 'ai') : null;
   const activeAiSlot = activeAiPane ? slotOfModule(layout, activeAiPane) : null;
-  const aiActive = Boolean(activeAiTab) && (
+  const aiTabSelected =
+    Boolean(activeAiPane) &&
+    tabsInPane(layout, activeAiPane, availableList).includes('ai') &&
+    resolvePaneActiveTab(layout, activeAiPane, availableList) === 'ai';
+  const aiActive = Boolean(aiTabSelected) && (
     breakpoint === 'mobile'
       ? mobileTab === activeAiPane
       : breakpoint === 'tablet' && activeAiSlot === 'right'
@@ -410,8 +406,8 @@ function StudioTopbar({
 
   const toggleAi = () => {
     if (!hasAi) return;
-    if (!activeAiTab) {
-      activateTabAndReveal(aiTabIds[0] || 'deepseek');
+    if (!aiTabSelected) {
+      activateTabAndReveal('ai');
       return;
     }
     if (breakpoint === 'mobile') {
@@ -867,7 +863,7 @@ function StudioInner({
   } = useStudio();
 
   const ext = useExtensionReady();
-  const [poppedChat, setPoppedChat] = useState(null);
+  const [poppedChat, setPoppedChat] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [submitPromptOpen, setSubmitPromptOpen] = useState(false);
   const pendingSubmitCheckRef = useRef(null);
@@ -876,12 +872,12 @@ function StudioInner({
   const isMobile = breakpoint === 'mobile';
   const isTablet = breakpoint === 'tablet';
 
-  // 注册主壳提供的功能标签（私有化隐藏 origin 与 AI 标签）
+  // 注册主壳提供的功能标签（私有化隐藏 origin 与 AI 标签；AI 作为统一单标签，内部切换 DeepSeek / 站内 AI）
   const shellTabIds = useMemo(() => {
     const list = ['desc', 'meta'];
     if (originProps) list.push('origin');
     if (problemsList.length > 1) list.push('list');
-    if (hasAi) list.push('deepseek', 'inline');
+    if (hasAi) list.push('ai');
     return list;
   }, [originProps, problemsList.length, hasAi]);
 
@@ -998,12 +994,12 @@ function StudioInner({
     for (const pane of ['problem', 'editor', 'runner', 'ai']) {
       if (Array.isArray(order[pane]) && order[pane].includes(tabId)) return pane;
     }
-    return STUDIO_TAB_META[tabId] ? (['deepseek', 'inline'].includes(tabId) ? 'ai' : 'problem') : 'problem';
+    return STUDIO_TAB_META[tabId] ? (tabId === 'ai' ? 'ai' : 'problem') : 'problem';
   };
 
   const isTabActiveInHost = (tabId) => {
     const hostPane = tabHostOf(tabId);
-    if (!hasAi && (tabId === 'deepseek' || tabId === 'inline')) return false;
+    if (!hasAi && tabId === 'ai') return false;
     if (tabId === 'origin' && !originProps) return false;
     if (tabId === 'list' && problemsList.length <= 1) return false;
     const hostSlot = slotOfModule(layout, hostPane);
@@ -1018,18 +1014,12 @@ function StudioInner({
         gridTemplateRows: grid.gridTemplateRows,
       };
 
-  const poppedSource =
-    (aiActiveTab === 'inline' || aiActiveTab === 'deepseek' ? aiActiveTab : null) ||
-    ['inline', 'deepseek'].find((id) => isTabActiveInHost(id)) ||
-    aiTabIds.find((id) => id === 'inline' || id === 'deepseek') ||
-    'inline';
-
   const aiPopoutButton = (
     <button
       type="button"
       onClick={() => {
         poppedRestoreRef.current = { slot: aiSlot, drawerOpen: aiDrawerOpen };
-        setPoppedChat(poppedSource);
+        setPoppedChat(true);
         if (isTablet && aiSlot === 'right') setAiDrawerOpen(false);
         else toggleSlotCollapse(aiSlot, true);
       }}
@@ -1178,7 +1168,7 @@ function StudioInner({
         {/* ======================== 中列 IDE / 编译器挂载槽（display:contents 让 editor 与 runner 直接参与 5×3 Grid） ======================== */}
         <div
           id="studio-ide-slot"
-          className={isMobile ? 'flex min-h-0 flex-1 flex-col' : 'studio-slot-contents'}
+          className={isMobile ? 'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden' : 'studio-slot-contents'}
           style={isMobile && mobileTab !== 'editor' && mobileTab !== 'runner' ? { display: 'none' } : undefined}
         />
 
@@ -1424,51 +1414,24 @@ function StudioInner({
         )}
 
         {hasAi && !poppedChat && (
-          <>
-            <StudioTabPortal
-              tabId="deepseek"
-              hostPane={tabHostOf('deepseek')}
-              active={isTabActiveInHost('deepseek')}
-              className="overflow-hidden"
-            >
-              <ChatPanel
-                open
-                docked
-                active={isTabActiveInHost('deepseek')}
-                forcedSource="deepseek"
-                hideSourceSwitch
-                onSwitchSource={(src) => activateTabAndReveal(src)}
-                problem={chatProblem}
-                onClose={() => {
-                  const slot = slotOfModule(layout, tabHostOf('deepseek'));
-                  if (isTablet && slot === 'right') setAiDrawerOpen(false);
-                  else toggleSlotCollapse(slot, true);
-                }}
-              />
-            </StudioTabPortal>
-
-            <StudioTabPortal
-              tabId="inline"
-              hostPane={tabHostOf('inline')}
-              active={isTabActiveInHost('inline')}
-              className="overflow-hidden"
-            >
-              <ChatPanel
-                open
-                docked
-                active={isTabActiveInHost('inline')}
-                forcedSource="inline"
-                hideSourceSwitch
-                onSwitchSource={(src) => activateTabAndReveal(src)}
-                problem={chatProblem}
-                onClose={() => {
-                  const slot = slotOfModule(layout, tabHostOf('inline'));
-                  if (isTablet && slot === 'right') setAiDrawerOpen(false);
-                  else toggleSlotCollapse(slot, true);
-                }}
-              />
-            </StudioTabPortal>
-          </>
+          <StudioTabPortal
+            tabId="ai"
+            hostPane={tabHostOf('ai')}
+            active={isTabActiveInHost('ai')}
+            className="overflow-hidden"
+          >
+            <ChatPanel
+              open
+              docked
+              active={isTabActiveInHost('ai')}
+              problem={chatProblem}
+              onClose={() => {
+                const slot = slotOfModule(layout, tabHostOf('ai'));
+                if (isTablet && slot === 'right') setAiDrawerOpen(false);
+                else toggleSlotCollapse(slot, true);
+              }}
+            />
+          </StudioTabPortal>
         )}
 
         {/* 独立弹出 AI 浮窗（与停靠模式共享同一 chatClient Web Worker） */}
@@ -1476,11 +1439,10 @@ function StudioInner({
           <ChatPanel
             open
             problem={chatProblem}
-            initialSource={poppedChat}
             onClose={() => {
               const restore = poppedRestoreRef.current;
               poppedRestoreRef.current = null;
-              setPoppedChat(null);
+              setPoppedChat(false);
               if (!restore) return;
               if (restore.drawerOpen) setAiDrawerOpen(true);
               if (layout.collapsedSlots?.[restore.slot]) toggleSlotCollapse(restore.slot, false);

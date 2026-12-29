@@ -385,6 +385,28 @@ export default function CompilerSettingsSection() {
             <option value="off">不接管（浏览器保存网页）</option>
           </select>
         </Row>
+        <SwitchRow
+          label="自动关闭长期无活动的文件标签"
+          hint="已打开的文件标签超过指定天数没有查看或编辑时自动关闭（不删除工作区文件，且始终保留当前激活、置顶与未保存标签）。"
+          checked={cp.autoCloseInactiveTabs !== false}
+          onChange={(enabled) => patch({ autoCloseInactiveTabs: enabled })}
+        />
+        {cp.autoCloseInactiveTabs !== false && (
+          <Row label="无活动自动关闭天数" hint="超过该天数无活动即自动关闭标签（默认 3 天，可设 1–365 天）。">
+            <input
+              className={`${inputCls} w-20`}
+              type="number"
+              min="1"
+              max="365"
+              aria-label="无活动自动关闭天数"
+              value={cp.inactiveTabDays ?? 3}
+              onChange={(e) =>
+                patch({ inactiveTabDays: Math.min(365, Math.max(1, Number(e.target.value) || 3)) })
+              }
+            />
+            <span className="text-xs text-muted-foreground">天</span>
+          </Row>
+        )}
       </Group>
 
       <Group

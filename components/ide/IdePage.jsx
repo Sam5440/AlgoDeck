@@ -32,7 +32,6 @@ import {
   CircleX,
   FlaskConical,
   FolderTree,
-  GripVertical,
   Keyboard,
   ListTree,
   LoaderCircle,
@@ -80,12 +79,12 @@ import { useStudioSharedGeometry } from "@/components/studio/StudioContext";
 import { StudioTestCasesView, StudioTestResultsView } from "@/components/studio/StudioCasesPane";
 import {
   shouldSuppressTabClick,
-  startPaneSwapDrag,
   StudioDraggableTabButton,
   StudioTabPortal,
   useStudioDragPreview,
 } from "@/components/studio/StudioDrag";
 import StudioPane from "@/components/studio/StudioPane";
+import StudioTabHeader from "@/components/studio/StudioTabHeader";
 import {
   paneOfTab,
   resolvePaneActiveTab,
@@ -116,7 +115,17 @@ import { problemMarkdown } from "@/lib/problem-workspace.mjs";
 import { createIdeProblemLoader, ideProblemKey, ideWorkspacePlan, initialIdeCode, privateIdeContestId, privateIdeProblem } from "@/lib/ide-problem.mjs";
 import { usePrivateVault } from "@/lib/private-store";
 import { legacyFolderTarget, planFolderMerge } from "@/lib/ide-folder-merge.mjs";
-import { closeTab as closeTabState, loadIdeTabs, openTab, pinTab, restoreIdeTabs, saveIdeTabs, tabsToClose } from "@/lib/ide-tabs";
+import {
+  closeTab as closeTabState,
+  loadIdeTabs,
+  openTab,
+  pinTab,
+  pruneInactiveTabs,
+  restoreIdeTabs,
+  saveIdeTabs,
+  tabsToClose,
+  touchTabActivity,
+} from "@/lib/ide-tabs";
 import {
   BINDINGS_FILE,
   changedBindings,
@@ -335,6 +344,10 @@ export default function IdePage({
   const contentRef = useRef({});
   const activeRef = useRef(null);
   const pinnedRef = useRef(null);
+  const tabActivityRef = useRef({}); // 各已打开文件标签的最后活动时间戳（用于长期无活动自动关闭）
+  const openPathsRef = useRef([]);
+  const filesRef = useRef([]);
+  const savedSnapshotRef = useRef({});
   const seededRef = useRef(new Set()); // 已自动铺开过标签栏的题目键（持久化在 lib/ide-tabs.js）
   const sampleAutoRef = useRef(null); // 当前题目/IDE 打开周期是否已自动展示过样例
 
@@ -366,6 +379,47 @@ export default function IdePage({
   contentRef.current = useMemo(() => Object.fromEntries(files.map((file) => [file.path, file.content])), [files]);
   activeRef.current = activePath;
   pinnedRef.current = pinnedPath;
+  openPathsRef.current = openPaths;
+  filesRef.current = files;
+  savedSnapshotRef.current = savedSnapshot;
+
+  const touchTabPaths = useCallback((paths, openList = openPathsRef.current) => {
+    tabActivityRef.current = touchTabActivity(tabActivityRef.current, paths, Date.now(), openList);
+  }, []);
+
+  const pruneStaleTabs = useCallback((cpCfg, { silent = false } = {}) => {
+    if (!cpCfg?.autoCloseInactiveTabs) return;
+    const currentOpen = openPathsRef.current;
+    if (!currentOpen.length) return;
+    const fallbackTimestamps = {};
+    const dirtySet = new Set();
+    const snap = savedSnapshotRef.current;
+    for (const f of filesRef.current) {
+      if (f?.updatedAt) fallbackTimestamps[f.path] = f.updatedAt;
+      if ((snap[f.path] ?? null) !== f.content) dirtySet.add(f.path);
+    }
+    const days = cpCfg.inactiveTabDays ?? 3;
+    const res = pruneInactiveTabs({
+      openPaths: currentOpen,
+      activePath: activeRef.current,
+      pinnedPath: pinnedRef.current,
+      lastActiveAt: tabActivityRef.current,
+      fallbackTimestamps,
+      protectPaths: dirtySet,
+      inactiveDays: days,
+    });
+    tabActivityRef.current = res.lastActiveAt;
+    if (!res.closedPaths.length) return;
+    openPathsRef.current = res.openPaths;
+    pinnedRef.current = res.pinnedPath;
+    activeRef.current = res.activePath;
+    setOpenPaths(res.openPaths);
+    setActivePath(res.activePath);
+    setPinnedPath(res.pinnedPath);
+    if (!silent) {
+      toast.info(`已自动关闭 ${res.closedPaths.length} 个超过 ${days} 天无活动的标签`);
+    }
+  }, []);
 
   const appendConsole = useCallback((text) => {
     setConsoleText((prev) => (prev + text).slice(-CONSOLE_CAP));
@@ -373,7 +427,8 @@ export default function IdePage({
 
   /* ---------- 初始化：偏好 + 工作区 + 样例 ---------- */
   useEffect(() => {
-    setCp(loadCpSettings());
+    const initialCp = loadCpSettings();
+    setCp(initialCp);
     setAi(loadAiSettings());
     setRecent(loadIdeUi().recent);
     (async () => {
@@ -400,22 +455,59 @@ export default function IdePage({
           setSavedSnapshot(Object.fromEntries(list.map((f) => [f.path, f.content])));
           const restored = savedTabs ? restoreIdeTabs(savedTabs, list) : null;
           if (restored?.openPaths.length) {
-            setOpenPaths(restored.openPaths);
-            setActivePath(restored.activePath);
-            setPinnedPath(restored.pinnedPath);
+            const fallbackTimestamps = Object.fromEntries(
+              list.filter((f) => f?.updatedAt).map((f) => [f.path, f.updatedAt]),
+            );
+            const cleaned = initialCp.autoCloseInactiveTabs
+              ? pruneInactiveTabs({
+                  openPaths: restored.openPaths,
+                  activePath: restored.activePath,
+                  pinnedPath: restored.pinnedPath,
+                  lastActiveAt: savedTabs?.lastActiveAt,
+                  fallbackTimestamps,
+                  inactiveDays: initialCp.inactiveTabDays ?? 3,
+                })
+              : {
+                  ...restored,
+                  lastActiveAt: touchTabActivity(
+                    savedTabs?.lastActiveAt,
+                    restored.activePath ? [restored.activePath] : [],
+                    Date.now(),
+                    restored.openPaths,
+                  ),
+                  closedPaths: [],
+                };
+            tabActivityRef.current = touchTabActivity(
+              cleaned.lastActiveAt,
+              cleaned.activePath ? [cleaned.activePath] : [],
+              Date.now(),
+              cleaned.openPaths,
+            );
+            setOpenPaths(cleaned.openPaths);
+            setActivePath(cleaned.activePath);
+            setPinnedPath(cleaned.pinnedPath);
+            if (cleaned.closedPaths.length > 0) {
+              toast.info(
+                `已自动关闭 ${cleaned.closedPaths.length} 个超过 ${initialCp.inactiveTabDays ?? 3} 天无活动的标签`,
+              );
+            }
           } else if (savedTabs && savedTabs.openPaths.length === 0) {
             // 用户主动关掉了所有标签：刷新后保持空标签栏（可点「新建文件」重新开始）
+            tabActivityRef.current = {};
             setOpenPaths([]);
             setActivePath(null);
           } else {
             // 首次使用，或记录里的文件已全部被删除：默认打开前几个文件
-            setOpenPaths(list.slice(0, 4).map((f) => f.path));
+            const initOpen = list.slice(0, 4).map((f) => f.path);
+            tabActivityRef.current = touchTabActivity({}, initOpen, Date.now(), initOpen);
+            setOpenPaths(initOpen);
             setActivePath(list[0].path);
           }
         } else {
           const rec = await putFile("main.cpp", "");
           setFiles([rec]);
           setSavedSnapshot({ [rec.path]: "" });
+          tabActivityRef.current = touchTabActivity({}, [rec.path], Date.now(), [rec.path]);
           setOpenPaths([rec.path]);
           setActivePath(rec.path);
         }
@@ -432,8 +524,35 @@ export default function IdePage({
      文件」覆盖。 */
   useEffect(() => {
     if (!mounted) return;
-    saveIdeTabs({ openPaths, activePath, pinnedPath, seeded: [...seededRef.current] });
+    tabActivityRef.current = touchTabActivity(
+      tabActivityRef.current,
+      activePath ? [activePath] : [],
+      Date.now(),
+      openPaths,
+    );
+    saveIdeTabs({
+      openPaths,
+      activePath,
+      pinnedPath,
+      seeded: [...seededRef.current],
+      lastActiveAt: tabActivityRef.current,
+    });
   }, [mounted, openPaths, activePath, pinnedPath]);
+
+  // 自动关闭长期无活动文件标签：设置变更、每 30 分钟以及页面切回前台时检查
+  useEffect(() => {
+    if (!mounted || !cp?.autoCloseInactiveTabs) return undefined;
+    pruneStaleTabs(cp);
+    const timer = setInterval(() => pruneStaleTabs(cp), 30 * 60 * 1000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") pruneStaleTabs(cp);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [mounted, cp?.autoCloseInactiveTabs, cp?.inactiveTabDays, pruneStaleTabs]);
 
   // 全局设置变化（主题联动 / 设置页修改编译器或 AI 补全 / 清除 IDE 文件）→ 同步
   useEffect(() => {
@@ -456,6 +575,7 @@ export default function IdePage({
       setSamplesMap({});
       setResultsMap({});
       setRecent([]);
+      tabActivityRef.current = {};
       seededRef.current = new Set();
       bindingsWriteRef.current.clear();
     };
@@ -719,7 +839,9 @@ export default function IdePage({
         // （每次进入题目页都这样做；只有首次/新建时才顺带打开 .md 存档）
         setOpenPaths((prev) => {
           const add = [plan.codePath, ...(created && plan.mdPath ? [plan.mdPath] : []), ...prev];
-          return [...new Set(add)];
+          const nextOpen = [...new Set(add)];
+          touchTabPaths([plan.codePath, ...(created && plan.mdPath ? [plan.mdPath] : [])], nextOpen);
+          return nextOpen;
         });
         setPinnedPath(plan.codePath);
         setActivePath((current) => current === initialPath ? plan.codePath : current);
@@ -814,6 +936,7 @@ export default function IdePage({
       if (pending?.path === path) clearTimeout(pending.timer);
       else if (pending) flushPendingSave(pending.path)?.catch(() => {});
       contentRef.current[path] = value;
+      touchTabPaths([path]);
       setFiles((prev) => prev.map((f) => (f.path === path ? { ...f, content: value } : f)));
       pendingSaveRef.current = { path, content: value, timer: setTimeout(() => flushPendingSave(path)?.catch(() => {}), 300) };
     },
@@ -838,10 +961,11 @@ export default function IdePage({
     setOpenPaths((prev) => {
       const next = openTab(prev, pinnedRef.current, path);
       pinnedRef.current = next.pinnedPath;
+      touchTabPaths([path], next.openPaths);
       return next.openPaths;
     });
     setActivePath(path);
-  }, []);
+  }, [touchTabPaths]);
 
   const closeTab = useCallback((path) => {
     setOpenPaths((prev) => {
@@ -1036,6 +1160,12 @@ export default function IdePage({
         updateSamples((previous) => transferIdeMap(previous, plan.fileMap, mode));
         setResultsMap((previous) => transferIdeMap(previous, plan.fileMap, mode));
         if (mode === "cut") {
+          for (const [srcPath, dstPath] of plan.fileMap.entries()) {
+            if (Object.hasOwn(tabActivityRef.current, srcPath)) {
+              tabActivityRef.current[dstPath] = tabActivityRef.current[srcPath];
+              delete tabActivityRef.current[srcPath];
+            }
+          }
           setOpenPaths((previous) => previous.map((path) => plan.fileMap.get(path) ?? path));
           setActivePath((previous) => plan.fileMap.get(previous) ?? previous);
           setPinnedPath((previous) => plan.fileMap.get(previous) ?? previous);
@@ -1074,6 +1204,10 @@ export default function IdePage({
           });
           updateSamples((m) => renameKey(m, oldPath, rec.path));
           setResultsMap((prev) => renameKey(prev, oldPath, rec.path));
+          if (Object.hasOwn(tabActivityRef.current, oldPath)) {
+            tabActivityRef.current[rec.path] = tabActivityRef.current[oldPath];
+            delete tabActivityRef.current[oldPath];
+          }
           setOpenPaths((prev) => prev.map((p) => (p === oldPath ? rec.path : p)));
           setActivePath((cur) => (cur === oldPath ? rec.path : cur));
           setPinnedPath((current) => current === oldPath ? rec.path : current);
@@ -1103,6 +1237,12 @@ export default function IdePage({
           setSavedSnapshot((prev) => Object.fromEntries(Object.entries(prev).map(([k, v]) => [map.get(k) ?? k, v])));
           updateSamples((m) => renamePrefix(m, from, to));
           setResultsMap((prev) => renamePrefix(prev, from, to));
+          for (const [srcPath, dstPath] of map.entries()) {
+            if (Object.hasOwn(tabActivityRef.current, srcPath)) {
+              tabActivityRef.current[dstPath] = tabActivityRef.current[srcPath];
+              delete tabActivityRef.current[srcPath];
+            }
+          }
           setOpenPaths((prev) => prev.map((p) => map.get(p) ?? p));
           setActivePath((cur) => map.get(cur) ?? cur);
           setPinnedPath((cur) => map.get(cur) ?? cur);
@@ -1956,7 +2096,7 @@ export default function IdePage({
     const showEditorCard = !isMobileStudio || studio.mobileTab === "editor";
     const showRunnerCard = !isMobileStudio || studio.mobileTab === "runner";
     const studioAvail = studio.availableTabs ?? [];
-    const hasAiStudio = studioAvail.includes("deepseek") || studioAvail.includes("inline");
+    const hasAiStudio = studioAvail.includes("ai") || studioAvail.includes("deepseek") || studioAvail.includes("inline");
     const gridMeta = studioGridTemplate(studio.layout, studio.breakpoint, { hasAi: hasAiStudio });
 
     const editorDraggedTabIds = tabsInPane(studio.layout, "editor", studioAvail);
@@ -2181,147 +2321,131 @@ export default function IdePage({
                 data-tab-drop-target={isEdTabTarget ? "true" : undefined}
                 className={`studio-pane flex-1 ${edFullscreen ? "studio-pane-fullscreen" : ""}`}
               >
-                {/* Row 1: 拖拽手柄 + 文件树按钮 + 已打开文件标签 + 拖入的功能标签 + 恢复/全屏/折叠 */}
-                <header
-                  data-studio-pane-header="editor"
-                  className="studio-pane-header"
-                  onPointerDown={(e) => {
-                    if (e.target.closest("button,a,input,select,[data-studio-draggable-tab]")) return;
-                    startPaneSwapDrag(e, "editor", onSwapModules);
-                  }}
-                  onDoubleClick={(e) => {
-                    if (e.target.closest("button,a,input,select")) return;
-                    studio.dispatch({ type: "fullscreen", paneId: "editor" });
-                  }}
-                >
-                  <button
-                    type="button"
-                    data-studio-drag-handle="editor"
-                    onPointerDown={(e) => {
-                      e.stopPropagation();
-                      startPaneSwapDrag(e, "editor", onSwapModules);
-                    }}
-                    title="拖动「代码」到其他模块上以交换位置"
-                    aria-label="拖动交换代码模块位置"
-                    className="studio-grip-btn self-start"
-                  >
-                    <GripVertical className="size-3.5" />
-                  </button>
-                  <div className="studio-pane-tabs" role="tablist">
+                {/* Row 1: 拖拽手柄 + 文件树按钮 + 已打开文件标签 + 拖入的功能标签 + 折叠/恢复/全屏/收起 */}
+                <StudioTabHeader
+                  paneId="editor"
+                  enableSwapDrag
+                  onSwapModules={onSwapModules}
+                  onToggleFullscreen={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
+                  measureKey={`${openPaths.join("|")}#${editorDraggedTabIds.join("|")}`}
+                  activeKey={editorActiveTab === "code" ? activePath || "" : editorActiveTab}
+                  leading={
                     <button
                       type="button"
                       data-active={studioDrawer === "files" ? "true" : undefined}
                       onClick={() => setStudioDrawer((prev) => (prev === "files" ? null : "files"))}
                       title="展开/收起比赛工作区文件树"
                       aria-label="工作区文件树"
-                      className="studio-act-btn mr-0.5 shrink-0"
+                      className="studio-act-btn shrink-0"
                     >
                       <FolderTree className="size-3.5" />
                     </button>
-                    {openPaths.map((p) => {
-                      const f = workspaceFiles.get(p);
-                      const name = f?.name || p.split("/").pop();
-                      const isActive = editorActiveTab === "code" && p === activePath;
-                      const isMod = f ? dirty(f) : false;
-                      const hue = pathHue(p);
-                      return (
-                        <div
-                          key={p}
-                          role="tab"
-                          aria-selected={isActive}
-                          data-active={isActive ? "true" : undefined}
-                          data-studio-file-tab={p}
-                          onClick={() => {
-                            setActivePath(p);
-                            studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
-                          }}
-                          onAuxClick={(e) => {
-                            if (e.button === 1) {
-                              e.preventDefault();
-                              closeTab(p);
-                            }
-                          }}
-                          title={p}
-                          className="studio-tab-btn group cursor-pointer pr-1.5"
+                  }
+                  actions={
+                    <>
+                      {!isMobileStudio && (
+                        <button
+                          type="button"
+                          data-studio-reset="editor"
+                          onClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
+                          title="恢复代码区默认高度"
+                          aria-label="恢复editor默认尺寸"
+                          className="studio-act-btn"
                         >
-                          <span
-                            className="size-1.5 shrink-0 rounded-full"
-                            style={{ background: `hsl(${hue} 78% 54%)` }}
-                          />
-                          <span className="max-w-[9rem] truncate">{name}</span>
-                          {isMod && <span className="text-primary text-[10px]" title="未保存">●</span>}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              closeTab(p);
-                            }}
-                            aria-label={`关闭 ${name}`}
-                            className="hover:bg-muted-foreground/20 ml-0.5 grid size-4 place-items-center rounded opacity-55 transition-opacity group-hover:opacity-100"
-                          >
-                            <X className="size-2.5" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                    {openPaths.length === 0 && (
-                      <span className="text-muted-foreground px-2 text-xs">未打开文件</span>
-                    )}
-                    {editorDraggedTabIds.map((tabId) => (
-                      <StudioDraggableTabButton
-                        key={tabId}
-                        tabId={tabId}
-                        paneId="editor"
-                        active={editorActiveTab === tabId}
-                        badgeInfo={studio.tabBadges?.[tabId] || null}
-                        drag={studioDrag}
-                        onActivate={(id) => {
-                          if (shouldSuppressTabClick()) return;
-                          studio.dispatch({ type: "activateTab", paneId: "editor", tabId: id });
+                          <RotateCcw className="size-3.5" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        data-studio-fullscreen="editor"
+                        data-active={edFullscreen ? "true" : undefined}
+                        onClick={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
+                        title={edFullscreen ? "恢复代码区大小（Esc）" : "全屏代码区"}
+                        aria-label={edFullscreen ? "恢复editor大小" : "全屏editor"}
+                        className="studio-act-btn"
+                      >
+                        {edFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+                      </button>
+                      {!isMobileStudio && (
+                        <button
+                          type="button"
+                          data-studio-collapse="editor"
+                          onClick={() => studio.dispatch({ type: "collapseSlot", slotId: editorSlot })}
+                          title={edCollapsed ? "展开代码区" : "折叠代码区"}
+                          aria-label={edCollapsed ? "展开editor" : "折叠editor"}
+                          className="studio-act-btn"
+                        >
+                          <EdCollapseIcon className="size-3.5" />
+                        </button>
+                      )}
+                    </>
+                  }
+                >
+                  {openPaths.map((p) => {
+                    const f = workspaceFiles.get(p);
+                    const name = f?.name || p.split("/").pop();
+                    const isActive = editorActiveTab === "code" && p === activePath;
+                    const isMod = f ? dirty(f) : false;
+                    const hue = pathHue(p);
+                    return (
+                      <div
+                        key={p}
+                        role="tab"
+                        aria-selected={isActive}
+                        data-active={isActive ? "true" : undefined}
+                        data-studio-file-tab={p}
+                        onClick={() => {
+                          setActivePath(p);
+                          studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
                         }}
-                        onMoveTab={onMoveTab}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-0.5 self-start">
-                    {!isMobileStudio && (
-                      <button
-                        type="button"
-                        data-studio-reset="editor"
-                        onClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
-                        title="恢复代码区默认高度"
-                        aria-label="恢复editor默认尺寸"
-                        className="studio-act-btn"
+                        onAuxClick={(e) => {
+                          if (e.button === 1) {
+                            e.preventDefault();
+                            closeTab(p);
+                          }
+                        }}
+                        title={p}
+                        className="studio-tab-btn group cursor-pointer pr-1.5"
                       >
-                        <RotateCcw className="size-3.5" />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      data-studio-fullscreen="editor"
-                      data-active={edFullscreen ? "true" : undefined}
-                      onClick={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
-                      title={edFullscreen ? "恢复代码区大小（Esc）" : "全屏代码区"}
-                      aria-label={edFullscreen ? "恢复editor大小" : "全屏editor"}
-                      className="studio-act-btn"
-                    >
-                      {edFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-                    </button>
-                    {!isMobileStudio && (
-                      <button
-                        type="button"
-                        data-studio-collapse="editor"
-                        onClick={() => studio.dispatch({ type: "collapseSlot", slotId: editorSlot })}
-                        title={edCollapsed ? "展开代码区" : "折叠代码区"}
-                        aria-label={edCollapsed ? "展开editor" : "折叠editor"}
-                        className="studio-act-btn"
-                      >
-                        <EdCollapseIcon className="size-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </header>
+                        <span
+                          className="size-1.5 shrink-0 rounded-full"
+                          style={{ background: `hsl(${hue} 78% 54%)` }}
+                        />
+                        <span className="max-w-[9rem] truncate">{name}</span>
+                        {isMod && <span className="text-primary text-[10px]" title="未保存">●</span>}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            closeTab(p);
+                          }}
+                          aria-label={`关闭 ${name}`}
+                          className="hover:bg-muted-foreground/20 ml-0.5 grid size-4 place-items-center rounded opacity-55 transition-opacity group-hover:opacity-100"
+                        >
+                          <X className="size-2.5" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                  {openPaths.length === 0 && (
+                    <span className="text-muted-foreground inline-flex h-[26px] items-center px-2 text-xs">未打开文件</span>
+                  )}
+                  {editorDraggedTabIds.map((tabId) => (
+                    <StudioDraggableTabButton
+                      key={tabId}
+                      tabId={tabId}
+                      paneId="editor"
+                      active={editorActiveTab === tabId}
+                      badgeInfo={studio.tabBadges?.[tabId] || null}
+                      drag={studioDrag}
+                      onActivate={(id) => {
+                        if (shouldSuppressTabClick()) return;
+                        studio.dispatch({ type: "activateTab", paneId: "editor", tabId: id });
+                      }}
+                      onMoveTab={onMoveTab}
+                    />
+                  ))}
+                </StudioTabHeader>
 
                 {/* Row 2: 紧凑编辑器工具条（仅代码视图下显示；Markdown/纯文本隐藏编译器检查徽章与补全开关） */}
                 {!edCollapsed && editorActiveTab === "code" && (

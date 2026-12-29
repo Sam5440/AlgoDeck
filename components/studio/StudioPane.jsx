@@ -14,17 +14,16 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  GripVertical,
   Maximize2,
   Minimize2,
   RotateCcw,
 } from 'lucide-react';
 import { STUDIO_MODULE_LABELS } from '@/lib/studio-layout.mjs';
 import {
-  startPaneSwapDrag,
   StudioDraggableTabButton,
   useStudioDragPreview,
 } from './StudioDrag';
+import StudioTabHeader from './StudioTabHeader';
 
 export default function StudioPane({
   paneId,
@@ -64,6 +63,9 @@ export default function StudioPane({
           : ChevronDown;
 
   const paneLabel = STUDIO_MODULE_LABELS[paneId] || paneId;
+  const measureKey = `${tabIds.join('|')}#${Object.keys(tabBadges || {})
+    .map((k) => `${k}:${tabBadges[k]?.badge ?? ''}`)
+    .join(',')}`;
 
   return (
     <article
@@ -75,91 +77,71 @@ export default function StudioPane({
       className={`studio-pane ${fullscreen ? 'studio-pane-fullscreen' : ''} ${className}`}
       style={style}
     >
-      <header
-        data-studio-pane-header={paneId}
-        className="studio-pane-header"
-        onPointerDown={(e) => {
-          if (!enableSwapDrag || !onSwapModules) return;
-          if (e.target.closest('button,a,input,select,[data-studio-draggable-tab]')) return;
-          startPaneSwapDrag(e, paneId, onSwapModules);
-        }}
-        onDoubleClick={(e) => {
-          if (!onToggleFullscreen || e.target.closest('button,a,input,select')) return;
-          onToggleFullscreen(paneId);
-        }}
+      <StudioTabHeader
+        paneId={paneId}
+        enableSwapDrag={enableSwapDrag}
+        onSwapModules={onSwapModules}
+        onToggleFullscreen={onToggleFullscreen}
+        leading={headerLeft}
+        hasTabs={tabIds.length > 0}
+        measureKey={measureKey}
+        activeKey={activeTab || ''}
+        actions={
+          <>
+            {extraActions}
+            {onReset && (
+              <button
+                type="button"
+                data-studio-reset={paneId}
+                onClick={() => onReset(paneId)}
+                title="恢复该模块默认尺寸"
+                aria-label={`恢复${paneId}默认尺寸`}
+                className="studio-act-btn"
+              >
+                <RotateCcw className="size-3.5" />
+              </button>
+            )}
+            {onToggleFullscreen && (
+              <button
+                type="button"
+                data-studio-fullscreen={paneId}
+                data-active={fullscreen ? 'true' : undefined}
+                onClick={(e) => onToggleFullscreen(paneId, e.currentTarget)}
+                title={fullscreen ? '恢复模块大小（Esc）' : '全屏展开该模块（双击标题栏也可切换）'}
+                aria-label={fullscreen ? `恢复${paneId}大小` : `全屏${paneId}`}
+                className="studio-act-btn"
+              >
+                {fullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+              </button>
+            )}
+            {collapseDirection && onToggleCollapse && (
+              <button
+                type="button"
+                data-studio-collapse={paneId}
+                onClick={onToggleCollapse}
+                title={collapsed ? '展开面板' : '折叠面板'}
+                aria-label={collapsed ? `展开${paneId}` : `折叠${paneId}`}
+                className="studio-act-btn"
+              >
+                <CollapseIcon className="size-3.5" />
+              </button>
+            )}
+          </>
+        }
       >
-        {enableSwapDrag && onSwapModules && (
-          <button
-            type="button"
-            data-studio-drag-handle={paneId}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              startPaneSwapDrag(e, paneId, onSwapModules);
-            }}
-            title={`拖动「${paneLabel}」到其他模块上以交换位置`}
-            aria-label={`拖动交换${paneLabel}模块位置`}
-            className="studio-grip-btn self-start"
-          >
-            <GripVertical className="size-3.5" />
-          </button>
-        )}
-        <div className="studio-pane-tabs" role={tabIds.length ? 'tablist' : undefined}>
-          {headerLeft}
-          {tabIds.map((tabId) => (
-            <StudioDraggableTabButton
-              key={tabId}
-              tabId={tabId}
-              paneId={paneId}
-              active={tabId === activeTab}
-              badgeInfo={tabBadges?.[tabId] || null}
-              drag={drag}
-              onActivate={onTabChange}
-              onMoveTab={onMoveTab}
-            />
-          ))}
-        </div>
-
-        <div className="flex shrink-0 items-center gap-0.5 self-start">
-          {extraActions}
-          {onReset && (
-            <button
-              type="button"
-              data-studio-reset={paneId}
-              onClick={() => onReset(paneId)}
-              title="恢复该模块默认尺寸"
-              aria-label={`恢复${paneId}默认尺寸`}
-              className="studio-act-btn"
-            >
-              <RotateCcw className="size-3.5" />
-            </button>
-          )}
-          {onToggleFullscreen && (
-            <button
-              type="button"
-              data-studio-fullscreen={paneId}
-              data-active={fullscreen ? 'true' : undefined}
-              onClick={(e) => onToggleFullscreen(paneId, e.currentTarget)}
-              title={fullscreen ? '恢复模块大小（Esc）' : '全屏展开该模块（双击标题栏也可切换）'}
-              aria-label={fullscreen ? `恢复${paneId}大小` : `全屏${paneId}`}
-              className="studio-act-btn"
-            >
-              {fullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-            </button>
-          )}
-          {collapseDirection && onToggleCollapse && (
-            <button
-              type="button"
-              data-studio-collapse={paneId}
-              onClick={onToggleCollapse}
-              title={collapsed ? '展开面板' : '折叠面板'}
-              aria-label={collapsed ? `展开${paneId}` : `折叠${paneId}`}
-              className="studio-act-btn"
-            >
-              <CollapseIcon className="size-3.5" />
-            </button>
-          )}
-        </div>
-      </header>
+        {tabIds.map((tabId) => (
+          <StudioDraggableTabButton
+            key={tabId}
+            tabId={tabId}
+            paneId={paneId}
+            active={tabId === activeTab}
+            badgeInfo={tabBadges?.[tabId] || null}
+            drag={drag}
+            onActivate={onTabChange}
+            onMoveTab={onMoveTab}
+          />
+        ))}
+      </StudioTabHeader>
 
       {!collapsed && subbar}
       {!collapsed && (

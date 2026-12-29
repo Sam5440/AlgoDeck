@@ -11,7 +11,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Bot,
   CheckSquare,
   CircleX,
   FileText,
@@ -37,8 +36,7 @@ export const STUDIO_TAB_META = {
   terminal: { label: '交互终端', icon: FlaskConical },
   problems: { label: '诊断', icon: CircleX },
   settings: { label: '设置', icon: Settings2 },
-  deepseek: { label: 'DeepSeek', icon: Bot, iconClass: 'text-sky-600 dark:text-sky-400' },
-  inline: { label: '站内 AI', icon: Sparkles, iconClass: 'text-violet-600 dark:text-violet-400' },
+  ai: { label: 'AI 助手', icon: Sparkles, iconClass: 'text-violet-600 dark:text-violet-400' },
 };
 
 const DRAG_THRESHOLD_PX = 6;

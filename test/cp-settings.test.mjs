@@ -112,3 +112,26 @@ test('cp-settings: 状态栏字符统计/编码/语言版本默认隐藏并校�
   assert.equal(dirty.statusShowEncoding, false);
   assert.equal(dirty.statusShowLangVersion, false);
 });
+
+test('cp-settings: 长期无活动文件标签自动关闭默认开启且默认 3 天，天数钳制在 1-365', () => {
+  const store = memStore();
+  const base = loadCpSettings(store);
+  assert.equal(base.autoCloseInactiveTabs, true);
+  assert.equal(base.inactiveTabDays, 3);
+
+  saveCpSettings({ autoCloseInactiveTabs: false, inactiveTabDays: 7 }, store);
+  const updated = loadCpSettings(store);
+  assert.equal(updated.autoCloseInactiveTabs, false);
+  assert.equal(updated.inactiveTabDays, 7);
+
+  store.setItem(
+    CP_SETTINGS_KEY,
+    JSON.stringify({ autoCloseInactiveTabs: 'nope', inactiveTabDays: 9999 }),
+  );
+  const clampedHigh = loadCpSettings(store);
+  assert.equal(clampedHigh.autoCloseInactiveTabs, true);
+  assert.equal(clampedHigh.inactiveTabDays, 365);
+
+  store.setItem(CP_SETTINGS_KEY, JSON.stringify({ inactiveTabDays: -5 }));
+  assert.equal(loadCpSettings(store).inactiveTabDays, 1);
+});

@@ -70,6 +70,7 @@ async function compressIfNeeded(filePath) {
 }
 
 async function shot(page, name, opts = {}) {
+  if (process.env.GUIDE_ONLY && !process.env.GUIDE_ONLY.split(',').includes(name)) return;
   if (process.env.GUIDE_AI_ONLY && !['08-problem-ai-chat.png', '20-settings-ai.png'].includes(name)) return;
   const filePath = path.join(OUT_DIR, name);
   await page.waitForTimeout(opts.wait ?? 600);
@@ -279,9 +280,10 @@ int main() {
   await page.evaluate((code) => window.__ysMonaco?.editor?.setValue(code), originalCode).catch(() => {});
   await page.waitForTimeout(400);
 
-  // AI 双标签与聊天界面
+  // AI 统一标签与内部 DeepSeek / 站内 AI 子界面
   const aiPane = page.locator('[data-studio-pane="ai"]');
-  await aiPane.locator('[data-studio-tab="deepseek"]').click().catch(() => {});
+  await aiPane.locator('[data-studio-tab="ai"]').click().catch(() => {});
+  await aiPane.locator('[aria-label="对话来源"]').getByRole('button', { name: 'DeepSeek' }).click().catch(() => {});
   await page.waitForTimeout(600);
   await shot(page, '32-studio-ai-tabs.png', { wait: 250 });
   const agentBtn = aiPane.getByRole('button', { name: 'Agent', exact: true });
@@ -307,6 +309,7 @@ int main() {
     await shot(page, '20-settings-ai.png');
     return;
   }
+  if (process.env.GUIDE_STUDIO_ONLY) return;
   await captureDeepSeek(page);
 
   // 9. 比赛日历
@@ -497,7 +500,8 @@ async function captureDeepSeek(page) {
     await p.evaluate(() => document.fonts.ready);
     await p.locator('[data-studio-root="true"]').waitFor({ timeout: 20_000 });
     const aiPane = p.locator('[data-studio-pane="ai"]');
-    await aiPane.locator('[data-studio-tab="deepseek"]').click().catch(() => {});
+    await aiPane.locator('[data-studio-tab="ai"]').click().catch(() => {});
+    await aiPane.locator('[aria-label="对话来源"]').getByRole('button', { name: 'DeepSeek' }).click().catch(() => {});
     await aiPane.getByRole('status').filter({ hasText: '请先安装浏览器扩展' }).waitFor({ timeout: 15_000 });
     await shot(p, '28-deepseek-install.png');
   } finally {

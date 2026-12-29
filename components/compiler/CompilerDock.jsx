@@ -38,7 +38,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  GripVertical,
   Keyboard,
   Maximize2,
   Minimize2,
@@ -86,12 +85,12 @@ import { useStudioSharedGeometry } from "@/components/studio/StudioContext";
 import { StudioTestCasesView, StudioTestResultsView } from "@/components/studio/StudioCasesPane";
 import {
   shouldSuppressTabClick,
-  startPaneSwapDrag,
   StudioDraggableTabButton,
   StudioTabPortal,
   useStudioDragPreview,
 } from "@/components/studio/StudioDrag";
 import StudioPane from "@/components/studio/StudioPane";
+import StudioTabHeader from "@/components/studio/StudioTabHeader";
 import {
   normalizeUiLayout,
   paneOfTab,
@@ -1305,7 +1304,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     const showEditorCard = !isMobile || studio.mobileTab === "editor";
     const showRunnerCard = !isMobile || studio.mobileTab === "runner";
     const studioAvail = studio.availableTabs ?? [];
-    const hasAiStudio = studioAvail.includes("deepseek") || studioAvail.includes("inline");
+    const hasAiStudio = studioAvail.includes("ai") || studioAvail.includes("deepseek") || studioAvail.includes("inline");
     const gridMeta = studioGridTemplate(studio.layout, studio.breakpoint, { hasAi: hasAiStudio });
     const editorDraggedTabIds = tabsInPane(studio.layout, "editor", studioAvail);
     const editorActiveTab = resolvePaneActiveTab(studio.layout, "editor", studioAvail);
@@ -1427,140 +1426,122 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               data-tab-drop-target={isEdTabTarget ? "true" : undefined}
               className={`studio-pane flex-1 ${edFullscreen ? "studio-pane-fullscreen" : ""}`}
             >
-              <header
-                data-studio-pane-header="editor"
-                className="studio-pane-header"
-                onPointerDown={(e) => {
-                  if (e.target.closest("button,a,input,select,[data-studio-draggable-tab]")) return;
-                  startPaneSwapDrag(e, "editor", onSwapModules);
-                }}
-                onDoubleClick={(e) => {
-                  if (e.target.closest("button,a,input,select")) return;
-                  studio.dispatch({ type: "fullscreen", paneId: "editor" });
-                }}
+              <StudioTabHeader
+                paneId="editor"
+                enableSwapDrag
+                onSwapModules={onSwapModules}
+                onToggleFullscreen={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
+                measureKey={`sim:${lang}#${editorDraggedTabIds.join("|")}`}
+                activeKey={editorActiveTab}
+                actions={
+                  <>
+                    <button type="button" onClick={doFormat} title="格式化代码" aria-label="格式化代码" className="studio-act-btn">
+                      <WrapText className="size-3.5" />
+                    </button>
+                    <button type="button" onClick={resetToTemplate} title="重置为模板" aria-label="重置为模板" className="studio-act-btn">
+                      <RotateCcw className="size-3.5" />
+                    </button>
+                    {busy && (
+                      <Button variant="destructive" size="sm" className="size-6 p-0" aria-label="停止" onClick={stopRun}>
+                        <Square className="size-3" />
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      className="h-[26px] gap-1 px-2 text-xs"
+                      onClick={() => {
+                        studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
+                        studio.dispatch({ type: "activateTabAndReveal", tabId: mode === "check" ? "problems" : mode === "interactive" ? "terminal" : "result" });
+                        doRun(mode);
+                      }}
+                      disabled={langAvailable == null}
+                    >
+                      <Play className="size-3 fill-current" />
+                      <span>{busy ? "重跑" : mode === "check" ? "检查" : "运行"}</span>
+                    </Button>
+                    {!isMobile && (
+                      <button
+                        type="button"
+                        data-studio-reset="editor"
+                        onClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
+                        title="恢复代码区默认高度"
+                        aria-label="恢复editor默认尺寸"
+                        className="studio-act-btn"
+                      >
+                        <RotateCcw className="size-3.5" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      data-studio-fullscreen="editor"
+                      data-active={edFullscreen ? "true" : undefined}
+                      onClick={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
+                      title={edFullscreen ? "恢复代码区大小（Esc）" : "全屏代码区"}
+                      aria-label={edFullscreen ? "恢复editor大小" : "全屏editor"}
+                      className="studio-act-btn"
+                    >
+                      {edFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+                    </button>
+                    {!isMobile && (
+                      <button
+                        type="button"
+                        data-studio-collapse="editor"
+                        onClick={() => studio.dispatch({ type: "collapseSlot", slotId: editorSlot })}
+                        title={edCollapsed ? "展开代码区" : "折叠代码区"}
+                        aria-label={edCollapsed ? "展开editor" : "折叠editor"}
+                        className="studio-act-btn"
+                      >
+                        <EdCollapseIcon className="size-3.5" />
+                      </button>
+                    )}
+                  </>
+                }
               >
                 <button
                   type="button"
-                  data-studio-drag-handle="editor"
-                  onPointerDown={(e) => {
-                    e.stopPropagation();
-                    startPaneSwapDrag(e, "editor", onSwapModules);
-                  }}
-                  title="拖动「代码」到其他模块上以交换位置"
-                  aria-label="拖动交换代码模块位置"
-                  className="studio-grip-btn self-start"
+                  role="tab"
+                  aria-selected={editorActiveTab === "code"}
+                  data-active={editorActiveTab === "code" ? "true" : undefined}
+                  onClick={() => studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" })}
+                  className="studio-tab-btn"
                 >
-                  <GripVertical className="size-3.5" />
+                  <Terminal className="text-primary size-3.5 shrink-0" />
+                  <span className="truncate">{problem ? `${problem.letter || problem.code} · 代码` : "代码"}</span>
                 </button>
-                <div className="studio-pane-tabs" role="tablist">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={editorActiveTab === "code"}
-                    data-active={editorActiveTab === "code" ? "true" : undefined}
-                    onClick={() => studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" })}
-                    className="studio-tab-btn"
-                  >
-                    <Terminal className="text-primary size-3.5 shrink-0" />
-                    <span className="truncate">{problem ? `${problem.letter || problem.code} · 代码` : "代码"}</span>
-                  </button>
-                  <div className="ml-0.5 flex rounded-[6px] border p-0.5">
-                    {LANGS.map((l) => (
-                      <button
-                        key={l.id}
-                        type="button"
-                        onClick={() => {
-                          setLang(l.id);
-                          studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
-                        }}
-                        disabled={busy}
-                        className={`rounded-[4px] px-2 py-0.5 text-[11px] font-medium transition-colors disabled:opacity-50 ${
-                          lang === l.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {l.label}
-                      </button>
-                    ))}
-                  </div>
-                  {editorDraggedTabIds.map((tabId) => (
-                    <StudioDraggableTabButton
-                      key={tabId}
-                      tabId={tabId}
-                      paneId="editor"
-                      active={editorActiveTab === tabId}
-                      badgeInfo={studio.tabBadges?.[tabId] || null}
-                      drag={studioDrag}
-                      onActivate={(id) => {
-                        if (shouldSuppressTabClick()) return;
-                        studio.dispatch({ type: "activateTab", paneId: "editor", tabId: id });
+                <div className="inline-flex h-[26px] items-center rounded-[6px] border p-0.5 align-top">
+                  {LANGS.map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => {
+                        setLang(l.id);
+                        studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
                       }}
-                      onMoveTab={onMoveTab}
-                    />
+                      disabled={busy}
+                      className={`rounded-[4px] px-2 py-0.5 text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                        lang === l.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {l.label}
+                    </button>
                   ))}
                 </div>
-
-                <div className="flex shrink-0 items-center gap-1 self-start">
-                  <button type="button" onClick={doFormat} title="格式化代码" aria-label="格式化代码" className="studio-act-btn">
-                    <WrapText className="size-3.5" />
-                  </button>
-                  <button type="button" onClick={resetToTemplate} title="重置为模板" aria-label="重置为模板" className="studio-act-btn">
-                    <RotateCcw className="size-3.5" />
-                  </button>
-                  {busy && (
-                    <Button variant="destructive" size="sm" className="size-6 p-0" aria-label="停止" onClick={stopRun}>
-                      <Square className="size-3" />
-                    </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    className="h-[26px] gap-1 px-2 text-xs"
-                    onClick={() => {
-                      studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
-                      studio.dispatch({ type: "activateTabAndReveal", tabId: mode === "check" ? "problems" : mode === "interactive" ? "terminal" : "result" });
-                      doRun(mode);
+                {editorDraggedTabIds.map((tabId) => (
+                  <StudioDraggableTabButton
+                    key={tabId}
+                    tabId={tabId}
+                    paneId="editor"
+                    active={editorActiveTab === tabId}
+                    badgeInfo={studio.tabBadges?.[tabId] || null}
+                    drag={studioDrag}
+                    onActivate={(id) => {
+                      if (shouldSuppressTabClick()) return;
+                      studio.dispatch({ type: "activateTab", paneId: "editor", tabId: id });
                     }}
-                    disabled={langAvailable == null}
-                  >
-                    <Play className="size-3 fill-current" />
-                    <span>{busy ? "重跑" : mode === "check" ? "检查" : "运行"}</span>
-                  </Button>
-                  {!isMobile && (
-                    <button
-                      type="button"
-                      data-studio-reset="editor"
-                      onClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
-                      title="恢复代码区默认高度"
-                      aria-label="恢复editor默认尺寸"
-                      className="studio-act-btn"
-                    >
-                      <RotateCcw className="size-3.5" />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    data-studio-fullscreen="editor"
-                    data-active={edFullscreen ? "true" : undefined}
-                    onClick={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
-                    title={edFullscreen ? "恢复代码区大小（Esc）" : "全屏代码区"}
-                    aria-label={edFullscreen ? "恢复editor大小" : "全屏editor"}
-                    className="studio-act-btn"
-                  >
-                    {edFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-                  </button>
-                  {!isMobile && (
-                    <button
-                      type="button"
-                      data-studio-collapse="editor"
-                      onClick={() => studio.dispatch({ type: "collapseSlot", slotId: editorSlot })}
-                      title={edCollapsed ? "展开代码区" : "折叠代码区"}
-                      aria-label={edCollapsed ? "展开editor" : "折叠editor"}
-                      className="studio-act-btn"
-                    >
-                      <EdCollapseIcon className="size-3.5" />
-                    </button>
-                  )}
-                </div>
-              </header>
+                    onMoveTab={onMoveTab}
+                  />
+                ))}
+              </StudioTabHeader>
 
               <div
                 className="relative min-h-0 flex-1"

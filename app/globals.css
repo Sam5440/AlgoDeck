@@ -1335,28 +1335,88 @@ body.studio-dragging-tab {
 .studio-pane-header {
   min-height: 38px;
   flex-shrink: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-1);
   padding: 5px var(--space-1);
   background: color-mix(in srgb, var(--muted) 65%, var(--card));
   border-bottom: 1px solid var(--border);
   user-select: none;
 }
-.studio-pane-tabs {
-  display: flex;
-  flex-wrap: wrap;
+/* 展开态：右侧动作区浮动在第一行最右，第二行起标签自动占满整行 100% 宽度 */
+.studio-pane-header-flow {
+  display: flow-root;
+}
+.studio-pane-actions-float {
+  float: right;
+  display: inline-flex;
   align-items: center;
-  gap: 2px 3px;
+  gap: 2px;
+  height: 26px;
+  margin-left: var(--space-1);
+  margin-bottom: 3px;
+}
+.studio-pane-tabs-flow {
+  display: block;
   min-width: 0;
-  flex: 1 1 auto;
+  font-size: 0;
+  margin-bottom: -3px;
+}
+.studio-pane-tabs-flow > * {
+  vertical-align: top;
+  font-size: 12px;
+  line-height: 1.25;
+  margin-right: 3px;
+  margin-bottom: 3px;
+}
+/* 折叠态：单行横向可滚动，右侧操作区常驻不被遮挡 */
+.studio-pane-header-collapsed {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.studio-pane-tabs-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 0%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.studio-pane-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+.studio-pane-tabs-scroll > * {
+  flex-shrink: 0;
+}
+.studio-pane-actions-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-left: 3px;
+}
+.studio-tab-fold-btn-collapsed {
+  width: auto !important;
+  padding: 0 6px;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 3px;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+.studio-tab-fold-btn-collapsed:hover {
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  color: var(--primary);
 }
 .studio-grip-btn {
   width: 18px;
   height: 26px;
   border-radius: var(--radius-inner);
-  display: grid;
+  display: inline-grid;
   place-items: center;
   flex-shrink: 0;
   color: color-mix(in srgb, var(--muted-foreground) 68%, transparent);
@@ -1379,6 +1439,7 @@ body.studio-dragging-tab {
   align-items: center;
   gap: 4px;
   font-size: 12px;
+  line-height: 1.25;
   font-weight: 500;
   color: var(--muted-foreground);
   white-space: nowrap;
@@ -1421,7 +1482,7 @@ body.studio-dragging-tab {
   width: 26px;
   height: 26px;
   border-radius: var(--radius-inner);
-  display: grid;
+  display: inline-grid;
   place-items: center;
   color: var(--muted-foreground);
   transition: background-color 120ms ease, color 120ms ease;

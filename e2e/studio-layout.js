@@ -4,13 +4,15 @@ import { chromium } from 'playwright';
 /**
  * LeetCode 风格 Studio 默认布局全量回归：
  *  1. 默认 studio-light 与 Studio 布局、单行居中动作顶栏；
- *  2. 1200×800 窄桌面左侧标签页自动双行折行（无横向裁剪），AI 独立 DeepSeek / 站内 AI 标签均完整可见；
+ *  2. 1200×800 窄桌面左侧标签页自动折行且无横向裁剪，AI 作为单个「AI 助手」标签存在、内部切换 DeepSeek / 站内 AI；
  *  3. 打开 .md 笔记隐藏编译器检查徽章，文件树抽屉以浮层展开不挤压 Markdown 分屏；
  *  4. 在 .md 标签点击顶栏「运行」与「提交」均自动切回 .cpp 代码标签；
  *  5. 无扩展环境下点击「提交」弹窗+Toast 提示安装扩展且原站 iframe 默认不加载（autoLoad=false）；
- *  6. 真实 C++ 编译运行样例通过（AC）+ Deliberate 错误/警告触发 Error Lens 整行红/黄高亮与行尾内联报错；
- *  7. 4 模块拖拽交换位置（runner ↔ ai，零 Monaco 卸载）+ 独立标签页跨模块拖拽（deepseek → runner）+ Escape 取消；
- *  8. 3 条分割线拖拽与双击复位、4 模块全屏/Esc 恢复、折叠/展开、亮暗/墨水屏主题、经典↔工作台切换、折叠屏与手机无溢出。
+ *  6. 真实 C++ 编译运行样例通过（AC）+ Error Lens 整行红/黄高亮与行尾内联报错；
+ *  7. 标签行超过 3 行时自动默认折叠为单行、手动点击展开后第 2 行起占满 100% 宽度（不为无按钮右侧留空）、再点击可重新折叠；
+ *  8. 超过 3 天无活动的文件标签自动关闭（保护激活/置顶标签）及设置页配置项；
+ *  9. 4 模块拖拽交换位置（runner ↔ ai，零 Monaco 卸载）+ 独立标签页跨模块拖拽（ai → runner）；
+ * 10. 3 条分割线拖拽与双击复位、4 模块全屏/Esc 恢复、折叠/展开、亮暗/墨水屏主题、经典↔工作台切换、折叠屏与手机无溢出。
  */
 
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:3000');
@@ -72,24 +74,27 @@ try {
     );
   }
 
-  // AI 模块独立标签页：DeepSeek & 站内 AI 均可见且不裁剪
-  await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="deepseek"]').waitFor();
-  await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="inline"]').waitFor();
-  assert.equal(await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="inline"]').isVisible(), true);
+  // AI 模块作为统一单标签存在，内部包含 DeepSeek & 站内 AI 两个子界面切换
+  await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="ai"]').waitFor();
+  assert.equal(await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab]').count(), 1, 'AI 面板外层应合并为单个 AI 助手标签');
+  const aiSourceGroup = page.locator('[data-studio-tab-panel="ai"] [aria-label="对话来源"]');
+  await aiSourceGroup.waitFor();
+  assert.equal(await aiSourceGroup.getByRole('button', { name: 'DeepSeek' }).isVisible(), true);
+  assert.equal(await aiSourceGroup.getByRole('button', { name: '站内 AI' }).isVisible(), true);
 
   if (captureDir) {
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${captureDir}/01-default-1440.png` });
   }
 
-  // 2. 1200×800 窄桌面：左侧标签折行不溢出，AI 独立 DeepSeek / 站内 AI 均可见不裁剪
+  // 2. 1200×800 窄桌面：左侧标签折行不溢出，AI 单标签无折行且内部来源切换完整可见
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.waitForTimeout(250);
   const narrowMetrics = await page.evaluate(() => {
     const probTabs = document.querySelector('[data-studio-pane="problem"] .studio-pane-tabs');
-    const aiInline = document.querySelector('[data-studio-pane="ai"] [data-studio-draggable-tab="inline"]');
+    const aiTab = document.querySelector('[data-studio-pane="ai"] [data-studio-draggable-tab="ai"]');
     const aiHeader = document.querySelector('[data-studio-pane="ai"] [data-studio-pane-header="ai"]');
-    const inlineRect = aiInline?.getBoundingClientRect();
+    const aiTabRect = aiTab?.getBoundingClientRect();
     const headerRect = aiHeader?.getBoundingClientRect();
     const tabEls = [...document.querySelectorAll('[data-studio-pane="problem"] [data-studio-draggable-tab]')];
     const tops = new Set(tabEls.map((el) => Math.round(el.getBoundingClientRect().top)));
@@ -97,11 +102,11 @@ try {
       probClientW: probTabs?.clientWidth ?? 0,
       probScrollW: probTabs?.scrollWidth ?? 0,
       probLines: tops.size,
-      inlineClipped: inlineRect && headerRect ? inlineRect.right > headerRect.right + 1 : true,
+      aiTabClipped: aiTabRect && headerRect ? aiTabRect.right > headerRect.right + 1 : true,
     };
   });
   assert.ok(narrowMetrics.probScrollW <= narrowMetrics.probClientW + 2, `1200px 左侧标签不得横向溢出：${JSON.stringify(narrowMetrics)}`);
-  assert.equal(narrowMetrics.inlineClipped, false, `1200px 下「站内 AI」标签不得被裁剪：${JSON.stringify(narrowMetrics)}`);
+  assert.equal(narrowMetrics.aiTabClipped, false, `1200px 下「AI 助手」标签不得被裁剪：${JSON.stringify(narrowMetrics)}`);
   if (captureDir) {
     await page.screenshot({ path: `${captureDir}/02-desktop-1200.png` });
   }
@@ -234,14 +239,16 @@ int main() {
   });
   await page.waitForTimeout(1000);
 
-  // 7. 站内 AI & DeepSeek 标签检查
-  await page.locator('[data-studio-tab="inline"]').click();
+  // 7. AI 单标签内部切换：站内 AI ↔ DeepSeek
+  await aiSourceGroup.getByRole('button', { name: '站内 AI' }).click();
   await page.waitForTimeout(250);
+  assert.equal(await aiSourceGroup.getByRole('button', { name: '站内 AI' }).getAttribute('aria-pressed'), 'true');
   if (captureDir) {
     await page.screenshot({ path: `${captureDir}/07-ai-inline.png` });
   }
-  await page.locator('[data-studio-tab="deepseek"]').click();
+  await aiSourceGroup.getByRole('button', { name: 'DeepSeek' }).click();
   await page.waitForTimeout(250);
+  assert.equal(await aiSourceGroup.getByRole('button', { name: 'DeepSeek' }).getAttribute('aria-pressed'), 'true');
 
   // 8. 4 模块拖拽交换（runner ↔ ai）+ 校验 Monaco 零卸载
   await page.evaluate(() => { window.__origMonacoRef = window.__ysMonaco.editor; });
@@ -260,20 +267,20 @@ int main() {
     await page.screenshot({ path: `${captureDir}/08-swapped-runner-ai.png` });
   }
 
-  // 9. 独立标签页跨面板拖拽：将 DeepSeek 标签拖入 runner 头部，再 Escape 取消验证
+  // 9. 独立标签页跨面板拖拽：将 AI 助手标签整体拖入 runner 头部
   await dragBetween(
     page,
-    page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="deepseek"]'),
+    page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="ai"]'),
     page.locator('[data-studio-pane="runner"] [data-studio-pane-header="runner"]'),
   );
   await page.waitForTimeout(250);
   assert.equal(
-    await page.locator('[data-studio-pane="runner"] [data-studio-draggable-tab="deepseek"]').isVisible(),
+    await page.locator('[data-studio-pane="runner"] [data-studio-draggable-tab="ai"]').isVisible(),
     true,
-    'DeepSeek 标签应成功拖入 runner 面板',
+    'AI 助手标签应成功拖入 runner 面板',
   );
   if (captureDir) {
-    await page.screenshot({ path: `${captureDir}/09-tab-dragged-deepseek.png` });
+    await page.screenshot({ path: `${captureDir}/09-tab-dragged-ai.png` });
   }
 
   // 通过布局预设菜单一键重置全部位置、标签与尺寸
@@ -282,7 +289,7 @@ int main() {
   await page.waitForTimeout(250);
   assert.equal(await page.locator('[data-studio-pane="runner"]').getAttribute('data-studio-slot'), 'midBottom');
   assert.equal(await page.locator('[data-studio-pane="ai"]').getAttribute('data-studio-slot'), 'right');
-  assert.equal(await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="deepseek"]').isVisible(), true);
+  assert.equal(await page.locator('[data-studio-pane="ai"] [data-studio-draggable-tab="ai"]').isVisible(), true);
 
   // 10. 三条分割线拖拽 + 双击复位
   const leftBefore = await page.locator('[data-studio-pane="problem"]').boundingBox();
@@ -330,6 +337,125 @@ int main() {
   await page.locator('[data-studio-uncollapse="ai"]').waitFor();
   await page.locator('[data-studio-uncollapse="ai"]').click();
   await page.locator('[data-studio-pane="ai"]').waitFor();
+
+  // 11b. 标签行 >3 行自动默认折叠 + 手动展开第二行占满整行（不为右侧无按钮处留白）+ 超过 3 天无活动标签自动关闭
+  await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open('ac-ide');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const now = Date.now();
+    const staleAt = now - 5 * 24 * 60 * 60 * 1000;
+    const tx = db.transaction('files', 'readwrite');
+    const store = tx.objectStore('files');
+    const added = [];
+    for (let i = 1; i <= 26; i++) {
+      const p = `batch-demo/T${i}.cpp`;
+      added.push(p);
+      store.put({
+        path: p,
+        name: `T${i}.cpp`,
+        lang: 'cpp',
+        content: `// file ${i}\n`,
+        createdAt: now - 3600_000,
+        updatedAt: now - 3600_000,
+      });
+    }
+    const stalePath = 'batch-demo/StaleOld.cpp';
+    store.put({
+      path: stalePath,
+      name: 'StaleOld.cpp',
+      lang: 'cpp',
+      content: '// stale\n',
+      createdAt: staleAt,
+      updatedAt: staleAt,
+    });
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+
+    const savedRaw = localStorage.getItem('ysc-tbs-kqmwjz-r9');
+    const saved = savedRaw ? JSON.parse(savedRaw) : { openPaths: [], activePath: null, pinnedPath: null, seeded: [] };
+    const nextOpen = [...new Set([...(saved.openPaths || []), ...added, stalePath])];
+    const lastActiveAt = { ...(saved.lastActiveAt || {}) };
+    for (const p of added) lastActiveAt[p] = now - 12 * 3600_000;
+    lastActiveAt[stalePath] = staleAt;
+    localStorage.setItem(
+      'ysc-tbs-kqmwjz-r9',
+      JSON.stringify({ ...saved, openPaths: nextOpen, lastActiveAt }),
+    );
+  });
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('#studio-ide-slot [data-studio-pane="editor"]').waitFor({ timeout: 60_000 });
+  await page.waitForTimeout(450);
+
+  // 验证超过 3 天无活动的 StaleOld.cpp 已被自动关闭，而近期标签保留
+  assert.equal(
+    await page.locator('[data-studio-file-tab="batch-demo/StaleOld.cpp"]').count(),
+    0,
+    '超过 3 天无活动的 StaleOld.cpp 应被自动关闭',
+  );
+  assert.equal(
+    await page.locator('[data-studio-file-tab="batch-demo/T1.cpp"]').count(),
+    1,
+    '3 天内活动过的 T1.cpp 应保留打开',
+  );
+
+  // 验证超过 3 行时默认自动折叠为单行，且显示折叠/展开按钮
+  const editorHeader = page.locator('[data-studio-pane-header="editor"]');
+  await page.locator('[data-studio-tab-fold="editor"][data-collapsed="true"]').waitFor({ timeout: 5_000 });
+  const collapsedHeaderBox = await editorHeader.boundingBox();
+  assert.ok(collapsedHeaderBox.height <= 46, `默认折叠态标题栏应为单行紧凑高度，实际：${collapsedHeaderBox.height}`);
+  if (captureDir) {
+    await page.screenshot({ path: `${captureDir}/09b-tabs-auto-collapsed.png` });
+  }
+
+  // 点击展开按钮后手动展开，验证第 2 行起标签占满右侧无按钮区域（不留空）
+  await page.locator('[data-studio-tab-fold="editor"]').click();
+  await page.locator('[data-studio-pane-header="editor"][data-tabs-collapsed="false"]').waitFor();
+  await page.waitForTimeout(200);
+  const flowCheck = await page.evaluate(() => {
+    const header = document.querySelector('[data-studio-pane-header="editor"]');
+    const actions = header?.querySelector('.studio-pane-actions-float');
+    const tabs = [...(header?.querySelectorAll('[data-studio-file-tab]') || [])];
+    if (!header || !actions || !tabs.length) return null;
+    const hRect = header.getBoundingClientRect();
+    const aRect = actions.getBoundingClientRect();
+    const firstRowTop = Math.min(...tabs.map((el) => el.getBoundingClientRect().top));
+    const row2Tabs = tabs.filter((el) => el.getBoundingClientRect().top > firstRowTop + 12);
+    const maxRow2Right = row2Tabs.length ? Math.max(...row2Tabs.map((el) => el.getBoundingClientRect().right)) : 0;
+    return {
+      headerRight: hRect.right,
+      actionsLeft: aRect.left,
+      maxRow2Right,
+      rowCount: Number(header.getAttribute('data-tab-rows') || 0),
+    };
+  });
+  assert.ok(flowCheck && flowCheck.rowCount > 3, `展开后应测出超过 3 行：${JSON.stringify(flowCheck)}`);
+  assert.ok(
+    flowCheck.maxRow2Right > flowCheck.actionsLeft + 8,
+    `第 2 行及以后标签应利用右侧无按钮区域（maxRow2Right=${flowCheck.maxRow2Right} 应大于 actionsLeft=${flowCheck.actionsLeft}）`,
+  );
+  if (captureDir) {
+    await page.screenshot({ path: `${captureDir}/09c-tabs-expanded-fullwidth.png` });
+  }
+
+  // 再次点击折叠按钮收起，并清理临时测试标签保持后续步骤整洁
+  await page.locator('[data-studio-tab-fold="editor"]').click();
+  await page.locator('[data-studio-pane-header="editor"][data-tabs-collapsed="true"]').waitFor();
+
+  // 检查设置页「编程」中存在无活动自动关闭标签设置且默认开启、3 天
+  await page.goto('/settings#coding', { waitUntil: 'networkidle' });
+  await page.getByText('自动关闭长期无活动的文件标签').waitFor({ timeout: 10_000 });
+  const daysInputVal = await page.getByLabel('无活动自动关闭天数').inputValue();
+  assert.equal(daysInputVal, '3', '无活动自动关闭天数默认应为 3 天');
+  await page.goto(firstProblemHref, { waitUntil: 'networkidle' });
+  await page.locator('[data-studio-root="true"]').waitFor({ timeout: 20_000 });
+  await page.locator('#studio-ide-slot [data-studio-pane="editor"]').waitFor({ timeout: 60_000 });
 
   // 12. 暗色主题 / 墨水屏 / 亮色主题
   await page.getByRole('button', { name: /^界面外观/ }).click();
