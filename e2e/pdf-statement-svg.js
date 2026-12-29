@@ -20,6 +20,7 @@ try {
       await context.addInitScript(({ t, origin }) => {
         if (window.location.origin !== origin) return;
         localStorage.setItem('ac-seen-version-v1', '999.0.0');
+        localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 10, dismissed: true }));
         localStorage.setItem('stmt-settings-v1', JSON.stringify({ theme: t, langMode: 'both' }));
       }, { t: theme, origin: new URL(base).origin });
       const page = await context.newPage();

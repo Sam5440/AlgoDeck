@@ -55,6 +55,19 @@ try {
   await page.locator('#studio-ide-slot [data-studio-pane="editor"]').waitFor({ timeout: 60_000 });
   await page.locator('#studio-ide-slot .monaco-editor').waitFor({ timeout: 60_000 });
 
+  // 0. 每次打开工作台弹出经典布局切换提示；点击「以后不再提醒」后永久关闭
+  const classicTip = page.locator('[data-studio-classic-tip="true"]');
+  await classicTip.waitFor({ timeout: 10_000 });
+  assert.equal(await classicTip.getByRole('heading', { name: '欢迎使用 Studio 工作台' }).isVisible(), true);
+  assert.equal(await classicTip.locator('[data-studio-classic-tip-switch="true"]').isVisible(), true);
+  await classicTip.locator('[data-studio-classic-tip-dismiss="true"]').click();
+  await classicTip.waitFor({ state: 'detached' });
+  const tipStateAfterDismiss = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('ac-studio-classic-tip-v1') || 'null'),
+  );
+  assert.equal(tipStateAfterDismiss?.dismissed, true, '点击「以后不再提醒」应持久化永久关闭标记');
+  assert.equal(tipStateAfterDismiss?.count, 1, '本次打开应已计入提示次数');
+
   // 1. 默认亮色主题 + 默认 Studio 布局 + 顶栏居中动作
   const initialTheme = await page.evaluate(() => ({
     theme: document.documentElement.dataset.theme,
@@ -502,8 +515,62 @@ int main() {
     await page.screenshot({ path: `${captureDir}/13-mobile-390.png` });
   }
 
+  // 15. 提示窗次数上限：第 10 次仍弹出，关闭后再次打开不再弹出
+  const capPage = await browser.newPage({
+    baseURL: base.origin,
+    serviceWorkers: 'block',
+    viewport: { width: 1440, height: 900 },
+  });
+  await capPage.addInitScript(() => {
+    localStorage.setItem('ac-seen-version-v1', '99.99.99');
+    if (!sessionStorage.getItem('ac-tip-seeded')) {
+      sessionStorage.setItem('ac-tip-seeded', '1');
+      localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 9, dismissed: false }));
+    }
+  });
+  try {
+    await capPage.goto(firstProblemHref, { waitUntil: 'networkidle' });
+    await capPage.locator('[data-studio-root="true"]').waitFor({ timeout: 20_000 });
+    const capTip = capPage.locator('[data-studio-classic-tip="true"]');
+    await capTip.waitFor({ timeout: 10_000 });
+    assert.equal(
+      await capPage.evaluate(() => JSON.parse(localStorage.getItem('ac-studio-classic-tip-v1') || 'null')?.count),
+      10,
+      '第 10 次打开应弹出并写入计数 10',
+    );
+    await capTip.locator('[data-studio-classic-tip-close="true"]').click();
+    await capTip.waitFor({ state: 'detached' });
+    await capPage.reload({ waitUntil: 'networkidle' });
+    await capPage.locator('[data-studio-root="true"]').waitFor({ timeout: 20_000 });
+    await capPage.waitForTimeout(400);
+    assert.equal(await capPage.locator('[data-studio-classic-tip="true"]').count(), 0, '满 10 次后再次打开工作台不应再弹出提示');
+  } finally {
+    await capPage.close();
+  }
+
+  // 16. 提示窗内「切到经典布局」按钮可一键切回旧版普通模式
+  const switchPage = await browser.newPage({
+    baseURL: base.origin,
+    serviceWorkers: 'block',
+    viewport: { width: 1440, height: 900 },
+  });
+  try {
+    await switchPage.addInitScript(() => {
+      localStorage.setItem('ac-seen-version-v1', '99.99.99');
+    });
+    await switchPage.goto(firstProblemHref, { waitUntil: 'networkidle' });
+    await switchPage.locator('[data-studio-root="true"]').waitFor({ timeout: 20_000 });
+    const switchTip = switchPage.locator('[data-studio-classic-tip="true"]');
+    await switchTip.waitFor({ timeout: 10_000 });
+    await switchTip.locator('[data-studio-classic-tip-switch="true"]').click();
+    await switchPage.locator('[data-studio-root="true"]').waitFor({ state: 'detached' });
+    assert.equal(await switchPage.evaluate(() => document.documentElement.dataset.uiLayout), 'classic', '点击提示窗按钮后应切回经典布局');
+  } finally {
+    await switchPage.close();
+  }
+
   assert.deepEqual(errors, [], `不应存在未捕获前端异常：${errors.join('; ')}`);
-  console.log('Studio 全量交互回归（双行折行、切回代码标签、提交扩展提示、Error Lens、模块互换、标签拖拽、主题与多端）全部通过！');
+  console.log('Studio 全量交互回归（经典布局提示、双行折行、切回代码标签、提交扩展提示、Error Lens、模块互换、标签拖拽、主题与多端）全部通过！');
 } finally {
   await browser.close();
 }

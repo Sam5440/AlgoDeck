@@ -99,6 +99,7 @@ async function main() {
   await context.addInitScript(() => {
     try {
       localStorage.setItem('ac-seen-version-v1', '99.99.99');
+      localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 10, dismissed: true }));
     } catch {}
     // 截图用：模拟扩展已连接，展示默认的 DeepSeek 对话界面（真实缺失/更新提示由 28 图单独拍）
     window.addEventListener('message', (event) => {
@@ -494,6 +495,7 @@ async function captureDeepSeek(page) {
     await p.addInitScript(() => {
       try {
         localStorage.setItem('ac-seen-version-v1', '99.99.99');
+        localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 10, dismissed: true }));
       } catch {}
     });
     await p.goto(new URL('/problems/atcoder/arc234_b', BASE).href, { waitUntil: 'domcontentloaded' });

@@ -27,6 +27,8 @@ import {
   toggleStudioSlotCollapse,
 } from '@/lib/studio-layout.mjs';
 import { toast } from '@/lib/toast';
+import { claimStudioClassicTip, dismissStudioClassicTip } from '@/lib/studio-classic-tip.mjs';
+import StudioClassicTipModal from './StudioClassicTipModal';
 import { STUDIO_META_EVENT, STUDIO_TAB_META } from './StudioDrag';
 
 const StudioContext = createContext(null);
@@ -106,6 +108,8 @@ export function StudioProvider({ children, hasAi = true }) {
   const [ideTabs, setIdeTabs] = useState(['cases', 'result', 'terminal', 'problems', 'settings']);
   const [shellBadges, setShellBadges] = useState({});
   const [ideBadges, setIdeBadges] = useState({});
+  const [classicTipOpen, setClassicTipOpen] = useState(false);
+  const classicTipClaimedRef = useRef(false);
   const workspaceRef = useRef(null);
   const lastFsTriggerRef = useRef(null);
   const layoutRef = useRef(layout);
@@ -118,6 +122,19 @@ export function StudioProvider({ children, hasAi = true }) {
     const onResize = () => setViewportWidth(window.innerWidth);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // 每次打开工作台占用一次提示机会（最多 10 次/设备）；StrictMode 重放 effect 时只计一次
+  useEffect(() => {
+    if (classicTipClaimedRef.current) return;
+    classicTipClaimedRef.current = true;
+    if (claimStudioClassicTip()) setClassicTipOpen(true);
+  }, []);
+
+  const closeClassicTip = useCallback(() => setClassicTipOpen(false), []);
+  const dismissClassicTipPermanently = useCallback(() => {
+    dismissStudioClassicTip();
+    setClassicTipOpen(false);
   }, []);
 
   const breakpoint = studioBreakpoint(viewportWidth);
@@ -405,5 +422,15 @@ export function StudioProvider({ children, hasAi = true }) {
     ],
   );
 
-  return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;
+  return (
+    <StudioContext.Provider value={value}>
+      {children}
+      {classicTipOpen && (
+        <StudioClassicTipModal
+          onClose={closeClassicTip}
+          onDismissPermanently={dismissClassicTipPermanently}
+        />
+      )}
+    </StudioContext.Provider>
+  );
 }
