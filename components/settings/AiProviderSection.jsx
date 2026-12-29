@@ -399,17 +399,23 @@ export function SettingsIO() {
     }
     const confirmMsg =
       importMode === 'replace'
-        ? `「替换模式」将先清空本机全部 ${SETTING_KEYS.length} 类设置再写入文件中的 ${v.itemCount} 类，且不可撤销。确定继续？`
+        ? `「替换模式」将写入文件中的 ${v.itemCount} 类设置，全部写入成功后删除文件未包含的本机设置。此操作不可撤销，确定继续？`
         : `将把文件中的 ${v.itemCount} 类设置覆盖写入本机（未包含的类保持不变）。确定继续？`;
     if (!window.confirm(confirmMsg)) {
       setImporting(false);
       return;
     }
     try {
-      const n = importAllSettings(payload, { mode: importMode });
+      const written = importAllSettings(payload, { mode: importMode });
       setImporting(false);
-      setIoMsg({ ok: true, msg: `已写入 ${n} 类设置，即将刷新页面…` });
-      toast.success(`导入成功：已写入 ${n} 类设置`);
+      if (written < v.itemCount) {
+        const msg = `已写入 ${written}/${v.itemCount} 类设置，其余设置已保留。请检查备份格式和本机存储空间。${written ? '刷新页面使已写入的设置生效。' : ''}`;
+        setIoMsg({ ok: false, msg });
+        toast.error(msg);
+        return;
+      }
+      setIoMsg({ ok: true, msg: `已写入 ${written} 类设置，即将刷新页面…` });
+      toast.success(`导入成功：已写入 ${written} 类设置`);
       setTimeout(() => window.location.reload(), 800);
     } catch (e) {
       setImporting(false);
@@ -439,7 +445,7 @@ export function SettingsIO() {
             checked={importMode === 'replace'}
             onChange={(e) => setImportMode(e.target.checked ? 'replace' : 'merge')}
           />
-          替换模式（先清空本机同类设置再写入）
+          替换模式（写入成功后删除备份中没有的设置）
         </label>
         <input
           ref={fileRef}

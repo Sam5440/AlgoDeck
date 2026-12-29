@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createViewHistory,
@@ -20,10 +20,10 @@ function makeBackend() {
   return {
     map,
     async get(platform, problemId) {
-      return map.get(viewKey(platform, problemId)) ?? null;
+      return map.get(JSON.stringify([platform, problemId])) ?? null;
     },
     async put(record) {
-      map.set(viewKey(record.platform, record.problemId), record);
+      map.set(JSON.stringify([record.platform, record.problemId]), record);
     },
     async getAll() {
       return [...map.values()];
@@ -189,8 +189,41 @@ test('清空失败不会吞掉异常、丢失原记录或阻塞后续操作', as
   assert.deepEqual(await history.listHistory({ minDwellMs: 0 }), []);
 });
 
+describe('历史记录的复合键', () => {
+  for (const atomic of [false, true]) {
+    test(`${atomic ? '原子更新' : '读写'}后端中数字题号与字符串题号保留同一条记录的累计状态`, async () => {
+      const backend = makeBackend();
+      if (atomic) {
+        backend.update = async (platform, problemId, change) => {
+          const previous = await backend.get(platform, problemId);
+          const next = change(previous);
+          if (next !== previous) await backend.put(next);
+          return next;
+        };
+      }
+      const history = createViewHistory(backend, makeClock());
+      const first = await history.touchView({ platform: 'nowcoder', problemId: 1001, title: 'A + B' });
+      await history.heartbeat('nowcoder', 1001, 30_000);
+      await history.recordJudge('nowcoder', 1001, 'AC');
+      await history.heartbeat('nowcoder', '1001', 31_000);
+      await history.touchView({ platform: 'nowcoder', problemId: 1001, titleZh: '求和' });
+
+      const rows = await history.listHistory({ minDwellMs: 0 });
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0].problemId, '1001');
+      assert.equal(rows[0].firstSeen, first.firstSeen);
+      assert.equal(rows[0].title, 'A + B');
+      assert.equal(rows[0].titleZh, '求和');
+      assert.equal(rows[0].totalDwellMs, 61_000);
+      assert.equal(rows[0].lastJudge.verdict, 'ac');
+      assert.equal((await history.listHistory()).length, 1);
+    });
+  }
+});
+
 test('upsertView/filterHistory: 纯函数边界', () => {
   assert.equal(MIN_DWELL_MS, 60_000);
+  assert.equal(viewKey('codeforces', '1900A'), 'codeforces:1900A');
   // upsertView 无 prev：firstSeen = now
   const rec = upsertView(null, { platform: 'p', problemId: '1', title: 'T' }, 123);
   assert.equal(rec.firstSeen, 123);
