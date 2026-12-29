@@ -1,28 +1,10 @@
 {
-  "fetchedAt": "2026-12-29T04:43:25.629Z",
+  "fetchedAt": "2026-12-29T13:42:52.127Z",
   "range": {
-    "start": "2026-10-28T04:43:25.629Z",
-    "end": "2027-03-31T04:43:25.629Z"
+    "start": "2026-10-28T13:42:52.127Z",
+    "end": "2027-03-31T13:42:52.127Z"
   },
   "contests": [
-    {
-      "id": 71698977,
-      "event": "2026 United Kingdom and Ireland Programming Contest (UKIEPC 2026). niyaznigmatul",
-      "resource": "codeforces.com/gyms",
-      "start": "2026-10-28T12:00:00",
-      "end": "2026-10-28T17:00:00",
-      "duration": 18000,
-      "href": "https://codeforces.com/gym/106787"
-    },
-    {
-      "id": 71729281,
-      "event": "CodeArena Round #13 (Div. 2)",
-      "resource": "codearena.uz",
-      "start": "2026-10-28T12:10:00",
-      "end": "2026-10-28T12:45:00",
-      "duration": 2100,
-      "href": "https://codearena.uz/contests/26/"
-    },
     {
       "id": 71002154,
       "event": "Starters 262 (Rated for All)",
@@ -4434,15 +4416,6 @@
       "href": "https://ctftime.org/event/3547/"
     },
     {
-      "id": 73798499,
-      "event": "DOJ Contest 13",
-      "resource": "doj.kr",
-      "start": "2026-12-28T13:24:52",
-      "end": "2027-01-04T13:24:52",
-      "duration": 604800,
-      "href": "https://doj.kr/en/contests/dc13"
-    },
-    {
       "id": 73697747,
       "event": "Monday Munch - DSA Challenge 035 (Rated)",
       "resource": "codechef.com",
@@ -4704,6 +4677,15 @@
       "href": "https://leetcode.com/contest/weekly-contest-535"
     },
     {
+      "id": 73798499,
+      "event": "DOJ Contest 13",
+      "resource": "doj.kr",
+      "start": "2027-01-03T03:00:00",
+      "end": "2027-01-10T03:00:00",
+      "duration": 10800,
+      "href": "https://doj.kr/en/contests/dc13"
+    },
+    {
       "id": 73751818,
       "event": "Подготовка к области/республике 2027",
       "resource": "dl.gsu.by",
@@ -4756,6 +4738,15 @@
       "end": "2027-01-03T13:00:00",
       "duration": 7200,
       "href": "https://ac.nowcoder.com/acm/contest/146194"
+    },
+    {
+      "id": 73830454,
+      "event": "SamCoding Round 16 (Div. 4)",
+      "resource": "samcoding.uz",
+      "start": "2027-01-03T14:30:00",
+      "end": "2027-01-03T16:30:00",
+      "duration": 7200,
+      "href": "https://samcoding.uz/contest/71"
     },
     {
       "id": 73446026,
