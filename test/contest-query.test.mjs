@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -31,6 +31,48 @@ test('赛事查询归一化并生成可分享的紧凑 URL 参数', () => {
   });
   assert.deepEqual(normalizeContestQuery({ platform: 'unknown', type: 'unknown', q: 'x'.repeat(250) }), {
     platform: 'all', type: 'all', q: 'x'.repeat(200), page: 1,
+  });
+});
+
+describe('关键词长度边界与筛选一致性', () => {
+  test('截断处出现空白时，重复归一化与 URL 往返保持一致', () => {
+    for (const whitespace of [' ', '\t', '\n', '\u3000']) {
+      const input = { q: `${'a'.repeat(199)}${whitespace}bc` };
+      const query = normalizeContestQuery(input);
+      assert.equal(query.q, 'a'.repeat(199));
+      assert.deepEqual(normalizeContestQuery(query), query);
+      assert.deepEqual(normalizeContestQuery(new URLSearchParams(contestQueryString(input))), query);
+      assert.equal(contestQueryString(query), contestQueryString(input));
+    }
+  });
+
+  test('长度边界的同一关键词直接查询、预排序查询和分享链接返回相同结果', () => {
+    const title = 'a'.repeat(199);
+    const entries = [{ id: 'abc1', platform: 'atcoder', title }];
+    const input = { q: `${title} bc` };
+    const result = queryContests(entries, input);
+    assert.equal(result.total, 1);
+    assert.deepEqual(queryContests(entries, input, { sorted: true }), result);
+    assert.deepEqual(queryContests(entries, normalizeContestQuery(input)), result);
+    assert.deepEqual(queryContests(entries, new URLSearchParams(contestQueryString(input))), result);
+  });
+
+  test('关键词在第 200 个字符保留完整 emoji，URL 往返不改变筛选结果', () => {
+    const title = `${'a'.repeat(199)}🙂`;
+    const entries = [
+      { id: 'abc1', platform: 'atcoder', title },
+      { id: 'abc2', platform: 'atcoder', title: `${'a'.repeat(199)}🙃` },
+    ];
+    const input = { q: `${title}bc` };
+    const query = normalizeContestQuery(input);
+    const shared = new URLSearchParams(contestQueryString(input));
+    assert.equal(query.q, title);
+    assert.equal(Array.from(query.q).length, 200);
+    assert.deepEqual(normalizeContestQuery(query), query);
+    assert.deepEqual(normalizeContestQuery(shared), query);
+    const result = queryContests(entries, input);
+    assert.deepEqual(result.items.map(({ id }) => id), ['abc1']);
+    assert.deepEqual(queryContests(entries, shared), result);
   });
 });
 

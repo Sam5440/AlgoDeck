@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,6 +8,7 @@ import { buildIndex } from '../scripts/build-index.mjs';
 import {
   MAX_RECENT_FETCHED_PROBLEMS,
   recentProblemLimit,
+  resolveProblemSummaries,
   selectRecentlyFetched,
   summarizeProblem,
 } from '../lib/recent-problems.mjs';
@@ -116,4 +117,53 @@ test('索引往返：旧版实时回退，新版含空数组不扫描，时间�
   const beforeEmpty = scans;
   assert.deepEqual(getRecentlyFetchedProblems(), []);
   assert.equal(scans, beforeEmpty);
+});
+
+describe('复用题摘要', () => {
+  test('源题不受平台筛选影响，同一快照复用结果且不覆盖本题身份与独立字段', () => {
+    const source = Object.freeze({
+      platform: 'codeforces', id: '1368A', contestId: 1368, index: 'A',
+      title: 'Source', titleZh: '源题译名', translated: true, fetched: true, judgeType: 'special', difficulty: 800,
+    });
+    const reused = Object.freeze({
+      platform: 'cf-gyms', id: '104453c', contestId: 104453, index: 'C', title: 'Gym',
+      titleZh: '本题译名', translated: false, fetched: false, judgeType: 'traditional', difficulty: null,
+      reuseOf: '1368a', fetchedAt: '2026-12-01',
+    });
+    const missing = Object.freeze({ ...reused, id: '104453d', reuseOf: 'missing' });
+    const unrelated = Object.freeze({ ...reused, platform: 'atcoder' });
+    const problems = Object.freeze([reused, missing, unrelated, source]);
+    const result = resolveProblemSummaries(problems);
+
+    assert.equal(resolveProblemSummaries(problems), result);
+    assert.deepEqual(result[0], { ...reused, translated: true, fetched: true });
+    assert.equal(result[1], missing);
+    assert.equal(result[2], unrelated);
+    assert.equal(result[3], source);
+    assert.equal(reused.translated, false);
+    assert.equal(reused.fetched, false);
+    assert.equal(result[0].difficulty, null);
+  });
+
+  test('兼容完整题面输入，本题可读内容保留且源题换快照后状态重新计算', () => {
+    const reused = {
+      id: '104453c', platform: 'cf-gyms', title: 'Gym', titleZh: null, reuseOf: '1368A',
+      statementMd: '本题原文', statementZhMd: '本题译文',
+    };
+    const source = { id: '1368A', platform: 'codeforces', titleZh: '源题译名', translated: false, fetched: false };
+    const problems = [reused, source];
+    const first = resolveProblemSummaries(problems);
+    assert.equal(first[0].translated, true);
+    assert.equal(first[0].fetched, true);
+    assert.equal(first[0].titleZh, '源题译名');
+
+    const changed = resolveProblemSummaries([
+      { ...reused, statementMd: null, statementZhMd: null },
+      { ...source, titleZh: '新译名' },
+    ]);
+    assert.equal(changed[0].titleZh, '新译名');
+    assert.equal(changed[0].translated, false);
+    assert.equal(changed[0].fetched, false);
+    assert.equal(first[0].titleZh, '源题译名');
+  });
 });

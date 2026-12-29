@@ -156,6 +156,10 @@ try {
     const box = await search.boundingBox();
     assert.ok(box && box.x >= 0 && box.x + box.width <= width + 1, `${width}px 搜索框超出视口`);
   }
+  const fullKeyword = '🏆'.repeat(200);
+  await searchInput.fill(fullKeyword + 'b');
+  assert.equal(await searchInput.inputValue(), fullKeyword);
+  await page.waitForURL((url) => url.searchParams.get('q') === fullKeyword, { timeout: 5000 });
   assert.deepEqual(errors, [], `浏览器报错：${errors.join('; ')}`);
   console.log('比赛列表分页、筛选 URL、浏览器返回、详情回跳与手机布局通过');
 } finally {

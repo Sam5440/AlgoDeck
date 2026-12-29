@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { describe } from 'node:test';
 
 import { matchesProblemBand, normalizeProblemQuery, problemQueryString, PROBLEM_PAGE_SIZE, queryProblems } from '../lib/problem-query.mjs';
+import { limitQueryInput } from '../lib/query-keyword.mjs';
+
+test('搜索框保留输入空格，超长粘贴时与直接搜索使用同一关键词', () => {
+  assert.equal(limitQueryInput('  Round '), '  Round ');
+  const full = '📚'.repeat(200);
+  assert.equal(limitQueryInput(full), full);
+  const pasted = `  ${full}extra`;
+  assert.equal(limitQueryInput(pasted), full);
+  assert.equal(limitQueryInput(pasted), normalizeProblemQuery({ q: pasted }).q);
+});
 
 test('默认查询与空白词共用首屏，组合条件编码后可还原', () => {
   assert.equal(problemQueryString(), '');
@@ -92,4 +102,56 @@ test('题库快照切换重建筛选，改写返回数据不会影响原题、�
   assert.equal(queryProblems(problems, { ...filter, platform: 'atcoder' }).total, 0);
   assert.equal(queryProblems([{ ...problems[0], title: 'Graph' }], filter).total, 0);
   assert.equal(queryProblems(problems, filter).total, problems.length);
+});
+
+describe('题库搜索与摘要一致性', () => {
+  test('关键词上限按完整字符截取，含表情的查询链接可往返', () => {
+    const title = `${'字'.repeat(199)}🙂`;
+    const query = { q: `${title}末尾` };
+    assert.equal(normalizeProblemQuery(query).q, title);
+    assert.equal(normalizeProblemQuery(new URLSearchParams(problemQueryString(query))).q, title);
+  });
+
+  test('关键词在空白处截断后，直接查询与 URL 往返保持相同结果和页码', () => {
+    const title = 'x'.repeat(199);
+    const problems = Array.from({ length: PROBLEM_PAGE_SIZE + 1 }, (_, index) => ({
+      id: `${index}A`, platform: 'codeforces', contestId: index, index: 'A', title,
+    }));
+    const input = { q: `${title} extra`, page: 2 };
+    const normalized = normalizeProblemQuery(input);
+    const restored = normalizeProblemQuery(new URLSearchParams(problemQueryString(input)));
+
+    assert.equal(normalized.q, title);
+    assert.deepEqual(normalizeProblemQuery(normalized), normalized);
+    assert.deepEqual(restored, normalized);
+    assert.equal(problemQueryString(normalized), problemQueryString(input));
+    const direct = queryProblems(problems, input);
+    assert.deepEqual(queryProblems(problems, restored), direct);
+    assert.deepEqual([direct.total, direct.page, direct.pages], [51, 2, 2]);
+    assert.deepEqual(direct.items.map(({ id }) => id), ['0A']);
+  });
+
+  test('Gym 复用题按详情继承译名与翻译状态，搜索先继承再筛选和分页', () => {
+    const source = Object.freeze({
+      id: '1368A', platform: 'codeforces', contestId: 1368, index: 'A',
+      title: 'C+=', titleZh: '原题译名', translated: true, fetched: true, judgeType: 'special',
+    });
+    const reused = Array.from({ length: PROBLEM_PAGE_SIZE + 1 }, (_, index) => Object.freeze({
+      id: `${100000 + index}c`, platform: 'cf-gyms', contestId: 100000 + index, index: 'C',
+      title: 'Gym original', titleZh: null, translated: false, fetched: false, reuseOf: '1368a',
+    }));
+    const problems = Object.freeze([...reused, source]);
+    const result = queryProblems(problems, { platform: 'cf-gyms', q: '原题译名', page: 2 });
+
+    assert.deepEqual([result.total, result.pages, result.page], [51, 2, 2]);
+    assert.deepEqual(result.items.map(({ id, titleZh, translated, judgeType }) =>
+      ({ id, titleZh, translated, judgeType })), [{
+      id: '100000c', titleZh: '原题译名', translated: true, judgeType: 'special',
+    }]);
+    assert.equal(queryProblems(problems, { platform: 'cf-gyms', q: 'Gym original' }).total, 51);
+    assert.equal(reused[0].titleZh, null);
+    assert.equal(reused[0].translated, false);
+    result.items[0].titleZh = '改写返回值';
+    assert.equal(queryProblems(problems, { platform: 'cf-gyms', q: '原题译名' }).items[0].titleZh, '原题译名');
+  });
 });
