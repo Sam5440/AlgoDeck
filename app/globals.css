@@ -1708,8 +1708,8 @@ html.eink .monaco-editor .ac-error-lens-after-info {
     pointer-events: none;
     transition: transform 180ms ease, visibility 180ms ease;
   }
-  .studio-drawer-slot[data-drawer-open="true"] {
-    transform: translateX(0);
+  .studio-workspace[data-drawer-open="true"] .studio-drawer-slot {
+    transform: none;
     visibility: visible;
     pointer-events: auto;
   }

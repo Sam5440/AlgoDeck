@@ -43,6 +43,7 @@ try {
   await page.goto(base);
   const problems = page.locator('[data-home-root="home"] [data-widget="problems"]');
   const problemLinks = problems.locator('a[href^="/problems/"]');
+  await problemLinks.nth(6).waitFor();
   assert.equal(await problemLinks.count(), 7);
   assert.equal(await problems.evaluate((element) => element.style.left), 'calc(50% + 6px)');
   await configure();

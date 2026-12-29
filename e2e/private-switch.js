@@ -113,6 +113,21 @@ try {
   const stored = JSON.stringify([origin, await page.evaluate(() => ({ ...sessionStorage }))]);
   assert.ok(!/FixtureVault|fixture-vault-/.test(stored), '存储中不应出现解密后的比赛名、题名、题面、样例或私有题 ID');
   assert.ok(!stored.includes(password), '未勾选记住密码时不应保存密码');
+  const desktopLayout = JSON.stringify({
+    slots: { left: 'problem', midTop: 'ai', midBottom: 'runner', right: 'editor' },
+    tabOrder: { problem: ['meta'], ai: ['ai', 'desc', 'cases'] },
+  });
+  await page.evaluate((layout) => {
+    localStorage.setItem('ac-studio-layout-v1', layout);
+    localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 10, dismissed: true }));
+  }, desktopLayout);
+  await page.setViewportSize({ width: 840, height: 840 });
+  await page.locator('[data-layout-switch="studio"]').first().click();
+  await page.locator('[data-studio-pane="problem"]').getByText('FixtureVaultStatementA', { exact: true }).waitFor({ timeout: 8000 });
+  await page.locator('[data-studio-pane="runner"] [data-studio-tab-panel="cases"]').waitFor({ timeout: 8000 });
+  await page.locator('[data-studio-pane="editor"] .monaco-editor').first().waitFor();
+  assert.equal(await page.locator('[data-studio-pane="ai"]').count(), 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem('ac-studio-layout-v1')), desktopLayout);
   await page.reload();
   await unlock.waitFor();
   assert.equal(downloads, 1, '同场切题应复用已解密数据，未记住密码时刷新应上锁');
