@@ -1,0 +1,32 @@
+{
+  "id": "2301H",
+  "platform": "codeforces",
+  "contestId": 2301,
+  "index": "H",
+  "title": "Eating Contest II",
+  "url": "https://codeforces.com/contest/2301/problem/H",
+  "difficulty": 2700,
+  "tags": [
+    "data structures",
+    "dp"
+  ],
+  "points": 4250,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "*Artsiom has decided to become an LGM (Legendary Gym Master). He wants to bulk up by eating a lot of fruit. Luckily for him, a bunch of fruit is falling from the sky, so he would like to catch as much of it as he can.*\n\nArtsiom has a basket of length $s$ that he can move along the number line. If the left endpoint of the basket is at position $x$, the basket covers the interval $[x, x + s]$.\n\nInitially, at time $0$, Artsiom can place the left endpoint of his basket at any integer position. Every second, he can move the basket one unit to the left, move it one unit to the right, or leave it in place. Formally, let $x_t$ denote the integer position of the left endpoint of the basket at time $t$. The initial position $x_0$ can be any integer, and for each integer $t \\ge 0$, the condition $|x_{t+1} - x_t| \\le 1$ must hold.\n\nThere are $n$ pieces of fruit falling from the sky. The $i$-th piece of fruit reaches the ground at position $a_i$ at time $t_i$. Several pieces of fruit may reach the ground at the same time, even at the same position. Artsiom catches all pieces of fruit that land in his basket. Formally, Artsiom catches the $i$-th piece of fruit if and only if $x_{t_i} \\le a_i \\le x_{t_i} + s$.\n\nArtsiom wants to catch as many pieces of fruit as possible. How many can he catch if he places and moves his basket optimally?\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $T$ ($1 \\le T \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains two integers $n$ and $s$ ($1 \\le n \\le 2 \\cdot 10^5$, $0 \\le s \\le 2 \\cdot 10^9$) — the number of pieces of fruit and the length of the basket, respectively.\n\nThe second line of each test case contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($-10^9 \\le a_i \\le 10^9$) — the positions at which the pieces of fruit reach the ground.\n\nThe third line of each test case contains $n$ integers $t_1, t_2, \\ldots, t_n$ ($0 \\le t_i \\le 10^9$) — the times at which the pieces of fruit reach the ground.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$.\n\n## Output\n\nFor each test case, output a single integer — the maximum number of pieces of fruit Artsiom can catch.\n\n## Note\n\nIn the first test case, Artsiom has a basket of length $s = 1$. He can perform the following moves:\n\n- He begins with his basket at $[0, 1]$ at time $0$. Fruit $1$ falls at position $a_1 = 1$ at this time, and since $1 \\in [0, 1]$, he catches it.\n- He moves his basket to $[1, 2]$ at time $1$. Fruit $2$ falls at position $a_2 = 2$ at this time, and since $2 \\in [1, 2]$, he catches it.\n- He keeps his basket at $[1, 2]$ at time $2$. Fruit $3$ falls at position $a_3 = 6$ at this time, and since $6 \\notin [1, 2]$, he does not catch it.\n\nHe catches $2$ pieces of fruit with this sequence of moves. It can be shown that there is no way for Artsiom to catch all $3$ pieces of fruit.\n\nIn the second test case, the pieces of fruit are the same, but Artsiom has a basket of length $s = 3$. He can perform the following moves to catch all $3$ pieces of fruit:\n\n- He begins with his basket at $[1, 4]$ at time $0$. He catches fruit $1$ at $a_1 = 1$.\n- He moves his basket to $[2, 5]$ at time $1$. He catches fruit $2$ at $a_2 = 2$.\n- He moves his basket to $[3, 6]$ at time $2$. He catches fruit $3$ at $a_3 = 6$.\n\nIn the third test case, Artsiom can perform the following moves:\n\n- Begin at $[0, 3]$ at time $0$.\n- Stay at $[0, 3]$ at time $1$. He catches fruit $3$.\n- Move to $[1, 4]$ at time $2$.\n- Move to $[2, 5]$ at time $3$.\n- Move to $[3, 6]$ at time $4$. He catches fruit $1$.\n- Move to $[4, 7]$ at time $5$.\n- Move to $[5, 8]$ at time $6$.\n- Move to $[6, 9]$ at time $7$. He catches fruit $4$.",
+  "samples": [
+    {
+      "input": "6\n3 1\n1 2 6\n0 1 2\n3 3\n1 2 6\n0 1 2\n5 3\n4 -7 0 8 -8\n4 10 1 7 3\n4 0\n3 10 7 -5\n1 10 8 8\n8 3\n-8 10 5 10 -5 -4 -8 8\n10 5 7 1 1 2 8 8\n2 1\n2 0\n0 1\n",
+      "output": "2\n3\n3\n2\n4\n2\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-29T21:26:16.665Z",
+  "titleZh": null,
+  "statementZhMd": null,
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "f022d8efc471a806aaa0ee1e"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "2301I",
+  "platform": "codeforces",
+  "contestId": 2301,
+  "index": "I",
+  "title": "Circular Team Trades",
+  "url": "https://codeforces.com/contest/2301/problem/I",
+  "difficulty": 2300,
+  "tags": [
+    "binary search"
+  ],
+  "points": 5000,
+  "timeLimitMs": 12000,
+  "memoryLimitMb": 1024,
+  "statementMd": "There are $n$ teams numbered from $1$ to $n$ standing in a circle, each with $m$ players. Each of the $n \\cdot m$ players has a distinct integer strength between $1$ and $n \\cdot m$, inclusive.\n\nThe teams perform $q$ *trades* of sizes $p_1, p_2, \\ldots, p_q$, in that order. A *trade* of size $p$ consists of the following two steps:\n\n1. Each team selects its $p$ weakest players (those with the lowest strengths).\n2. All teams simultaneously pass their selected players to the team on their right. Formally, team $i$ ($1 \\le i \\lt n$) passes its selected players to team $i + 1$, and team $n$ passes its selected players to team $1$.\n\nFor each team, determine the strength of its weakest player after all $q$ *trades*.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains three integers $n$, $m$, and $q$ ($2 \\le n \\le 10^6$, $1 \\le m \\le 5 \\cdot 10^5$, $n \\cdot m \\le 10^6$, $1 \\le q \\le 10^6$) — the number of teams, the number of players per team, and the number of *trades*, respectively.\n\nThe $i$-th of the next $n$ lines contains $m$ integers $a_{i, 1}, a_{i, 2}, \\ldots, a_{i, m}$ ($1 \\le a_{i, 1} \\lt a_{i, 2} \\lt \\ldots \\lt a_{i, m} \\le n \\cdot m$) — the strengths of the players initially on team $i$. It is guaranteed that all $n \\cdot m$ strengths across all teams are pairwise distinct.\n\nThe last line of each test case contains $q$ integers $p_1, p_2, \\ldots, p_q$ ($1 \\le p_i \\le m$) — the sizes of the *trades* in order.\n\nIt is guaranteed that the sum of $n \\cdot m$ over all test cases does not exceed $10^6$. It is guaranteed that the sum of $q$ over all test cases does not exceed $10^6$.\n\n## Output\n\nFor each test case, output $n$ integers, where the $i$-th integer is the strength of the weakest player on team $i$ after all $q$ *trades*.\n\n## Note\n\nIn the first test case, each team sends its only player to the other team, so the answer is $[2, 1]$.\n\nIn the second test case, the *trade* has size $1$, so team $1$ sends the player with strength $1$ to team $2$, while team $2$ sends the player with strength $2$ to team $1$. After the *trade*, the players on teams $1$ and $2$ have strengths $[2, 4]$ and $[1, 3]$, respectively. Thus, the answer is $[2, 1]$.\n\nIn the fifth test case, after the first two *trades*, the players on teams $1$, $2$, and $3$ have strengths $[4, 7, 8]$, $[2, 3, 6]$, and $[1, 5, 9]$, respectively. In the last *trade*, each team passes all its players to the team on its right, so the answer is $[1, 4, 2]$.",
+  "samples": [
+    {
+      "input": "6\n2 1 1\n1\n2\n1\n2 2 1\n1 4\n2 3\n1\n2 5 3\n1 3 5 8 9\n2 4 6 7 10\n2 4 1\n2 2 3\n3 4\n1 2\n1 2 1\n3 3 3\n1 2 3\n4 5 6\n7 8 9\n2 1 3\n4 3 5\n2 5 9\n7 8 11\n1 10 12\n3 4 6\n2 1 2 2 2\n",
+      "output": "2 1\n2 1\n2 1\n1 2\n1 4 2\n3 2 6 1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-29T21:26:16.665Z",
+  "titleZh": "环形队伍交换",
+  "statementZhMd": "有 $n$ 支队伍围成一圈，编号为 $1$ 到 $n$，每支队伍有 $m$ 名队员。这 $n \\cdot m$ 名队员的实力值是 $1$ 到 $n \\cdot m$ 之间的互不相同的整数。\n\n各支队伍依次进行 $q$ 次*交换*，规模分别为 $p_1, p_2, \\ldots, p_q$。一次规模为 $p$ 的*交换*包含以下两个步骤：\n\n1. 每支队伍选出实力最弱的 $p$ 名队员（即实力值最小的队员）。\n2. 所有队伍同时将选出的队员送到其右侧的队伍。形式化地，队伍 $i$（$1 \\le i \\lt n$）将选出的队员送到队伍 $i + 1$，队伍 $n$ 则将选出的队员送到队伍 $1$。\n\n对于每支队伍，求出全部 $q$ 次*交换*结束后，该队伍中实力最弱的队员的实力值。\n\n## 输入格式\n\n每个测试包含多组测试用例。第一行包含测试用例数 $t$（$1 \\le t \\le 10^4$）。接下来是各组测试用例的描述。\n\n每组测试用例的第一行包含三个整数 $n$、$m$ 和 $q$（$2 \\le n \\le 10^6$，$1 \\le m \\le 5 \\cdot 10^5$，$n \\cdot m \\le 10^6$，$1 \\le q \\le 10^6$），分别表示队伍数量、每支队伍的队员数量以及*交换*次数。\n\n接下来的 $n$ 行中，第 $i$ 行包含 $m$ 个整数 $a_{i, 1}, a_{i, 2}, \\ldots, a_{i, m}$（$1 \\le a_{i, 1} \\lt a_{i, 2} \\lt \\ldots \\lt a_{i, m} \\le n \\cdot m$），表示初始时队伍 $i$ 中各名队员的实力值。保证所有队伍中的 $n \\cdot m$ 个实力值两两不同。\n\n每组测试用例的最后一行包含 $q$ 个整数 $p_1, p_2, \\ldots, p_q$（$1 \\le p_i \\le m$），依次表示各次*交换*的规模。\n\n保证所有测试用例的 $n \\cdot m$ 之和不超过 $10^6$。保证所有测试用例的 $q$ 之和不超过 $10^6$。\n\n## 输出格式\n\n对于每组测试用例，输出 $n$ 个整数，其中第 $i$ 个整数表示全部 $q$ 次*交换*结束后，队伍 $i$ 中实力最弱的队员的实力值。\n\n## 说明\n\n在第一组测试用例中，每支队伍都将其唯一的队员送到另一支队伍，因此答案为 $[2, 1]$。\n\n在第二组测试用例中，*交换*的规模为 $1$，因此队伍 $1$ 将实力值为 $1$ 的队员送到队伍 $2$，而队伍 $2$ 将实力值为 $2$ 的队员送到队伍 $1$。*交换*结束后，队伍 $1$ 和 $2$ 中队员的实力值分别为 $[2, 4]$ 和 $[1, 3]$。因此，答案为 $[2, 1]$。\n\n在第五组测试用例中，前两次*交换*结束后，队伍 $1$、$2$ 和 $3$ 中队员的实力值分别为 $[4, 7, 8]$、$[2, 3, 6]$ 和 $[1, 5, 9]$。在最后一次*交换*中，每支队伍都将所有队员送到其右侧的队伍，因此答案为 $[1, 4, 2]$。",
+  "translatedAt": "2026-12-29T21:28:10.066Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "85699c3f21e80f899ce32450"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "2301B",
+  "platform": "codeforces",
+  "contestId": 2301,
+  "index": "B",
+  "title": "Eating Contest",
+  "url": "https://codeforces.com/contest/2301/problem/B",
+  "difficulty": 800,
+  "tags": [
+    "games",
+    "graph matchings"
+  ],
+  "points": 750,
+  "timeLimitMs": 1500,
+  "memoryLimitMb": 256,
+  "statementMd": "Alice and Bob are both professional powerlifters. In front of them is a cake divided into slices arranged in a grid of size $n \\times m$. The slice in the $i$-th row and $j$-th column is denoted by $(i, j)$, with $(1, 1)$ at the top left and $(n, m)$ at the bottom right. The slice at $(x, y)$ is made of uranium and contains a million calories.\n\nInitially, all $n \\cdot m$ slices of the cake are uneaten. Alice and Bob take turns, starting with Alice. Each turn consists of the following two steps:\n\n- The current player chooses an uneaten slice that is not surrounded on all four sides by uneaten slices. Formally, an uneaten slice $(p, q)$ can be chosen if and only if at least one of the four neighboring positions $(p - 1, q)$, $(p + 1, q)$, $(p, q - 1)$, or $(p, q + 1)$ is *empty* — it either lies outside the grid or corresponds to a slice that has already been eaten.\n- The current player eats the chosen slice, making the corresponding position *empty*.\n\nThe player who eats the uranium slice **immediately wins** the game. Determine who wins the game if both players play optimally.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains two positive integers $n$ and $m$ ($1 \\le n \\cdot m \\le 2 \\cdot 10^5$) — the number of rows and columns of the grid, respectively.\n\nThe second line of each test case contains two integers $x$ and $y$ ($1 \\le x \\le n$, $1 \\le y \\le m$) — the location of the uranium slice.\n\nIt is guaranteed that the sum of $n \\cdot m$ over all test cases does not exceed $2 \\cdot 10^5$.\n\n## Output\n\nFor each test case, output \"`Alice`\" if Alice wins the game, and \"`Bob`\" otherwise.\n\nYou can output the answer in any case (upper or lower). For example, the strings \"`aLiCe`\", \"`alice`\", \"`Alice`\", and \"`ALICE`\" will be recognized as Alice responses.\n\n## Note\n\nIn the first test case, Alice can eat any of the eight slices on the border of the grid on her first turn. By choosing the uranium slice at $(2, 3)$, she immediately wins the game.\n\n![image](https://espresso.codeforces.com/e2892fa12d5bf3ba8d4def9f068c77fbb1aeed2b.png) Figure 1: The cake in the first test case, with the uranium slice marked in green.\n\nIn the second test case, neither player can eat the uranium slice at $(2, 2)$ until at least one of the four neighboring slices $(1, 2)$, $(2, 1)$, $(2, 3)$, or $(3, 2)$ has been eaten. For example, if Alice eats the slice at $(1, 2)$ on her first turn, Bob can immediately eat the uranium slice and win the game. It can be shown that Bob has a winning strategy.",
+  "samples": [
+    {
+      "input": "7\n3 3\n2 3\n3 3\n2 2\n4 4\n2 1\n5 9\n2 4\n6 5\n3 3\n3 5\n1 2\n5 7\n3 5\n",
+      "output": "Alice\nBob\nAlice\nBob\nAlice\nAlice\nBob\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-29T21:26:16.663Z",
+  "titleZh": "吃蛋糕比赛",
+  "statementZhMd": "Alice 和 Bob 都是职业力量举运动员。他们面前有一个蛋糕，蛋糕被分成排列成 $n \\times m$ 网格的切片。第 $i$ 行、第 $j$ 列的切片记为 $(i, j)$，其中 $(1, 1)$ 位于左上角，$(n, m)$ 位于右下角。$(x, y)$ 处的切片由铀制成，含有一百万卡路里。\n\n初始时，蛋糕的全部 $n \\cdot m$ 块切片都没有被吃掉。Alice 和 Bob 轮流行动，由 Alice 先手。每回合包含以下两个步骤：\n\n- 当前玩家选择一块尚未被吃掉、且并非四周都被未吃切片包围的切片。形式化地说，只有当四个相邻位置 $(p - 1, q)$、$(p + 1, q)$、$(p, q - 1)$ 或 $(p, q + 1)$ 中至少有一个是*空的*时，才能选择尚未被吃掉的切片 $(p, q)$——该位置要么在网格外，要么对应的切片已经被吃掉。\n- 当前玩家吃掉所选切片，使对应位置变为*空的*。\n\n吃掉铀制切片的玩家**立即获胜**。假设双方都采取最优策略，判断谁会获胜。\n\n## 输入格式\n\n每个输入包含多组测试用例。第一行包含测试用例数量 $t$ ($1 \\le t \\le 10^4$)。接下来是各测试用例的描述。\n\n每个测试用例的第一行包含两个正整数 $n$ 和 $m$ ($1 \\le n \\cdot m \\le 2 \\cdot 10^5$)——网格的行数和列数。\n\n每个测试用例的第二行包含两个整数 $x$ 和 $y$ ($1 \\le x \\le n$, $1 \\le y \\le m$)——铀制切片的位置。\n\n保证所有测试用例的 $n \\cdot m$ 之和不超过 $2 \\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，如果 Alice 获胜，输出 \"`Alice`\"；否则输出 \"`Bob`\"。\n\n答案可以使用任意大小写。例如，字符串 \"`aLiCe`\"、\"`alice`\"、\"`Alice`\" 和 \"`ALICE`\" 都会被识别为 Alice 的回答。\n\n## 说明\n\n在第一个测试用例中，Alice 首回合可以吃掉网格边界上的任意一块切片。她选择位置 $(2, 3)$ 处的铀制切片，就能立即获胜。\n\n![image](https://espresso.codeforces.com/e2892fa12d5bf3ba8d4def9f068c77fbb1aeed2b.png) 图 1：第一个测试用例中的蛋糕，铀制切片以绿色标出。\n\n在第二个测试用例中，直到四块相邻切片 $(1, 2)$、$(2, 1)$、$(2, 3)$ 或 $(3, 2)$ 中至少有一块被吃掉之前，任何玩家都无法吃掉位置 $(2, 2)$ 处的铀制切片。例如，如果 Alice 首回合吃掉位置 $(1, 2)$ 处的切片，Bob 就能立即吃掉铀制切片并获胜。可以证明 Bob 有必胜策略。",
+  "translatedAt": "2026-12-29T21:27:39.111Z",
+  "translateModel": "gpt-6.1-sol"
+}
