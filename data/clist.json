@@ -1,8 +1,8 @@
 {
-  "fetchedAt": "2026-12-28T22:43:14.795Z",
+  "fetchedAt": "2026-12-29T04:43:25.629Z",
   "range": {
-    "start": "2026-10-27T22:43:14.795Z",
-    "end": "2027-03-30T22:43:14.795Z"
+    "start": "2026-10-28T04:43:25.629Z",
+    "end": "2027-03-31T04:43:25.629Z"
   },
   "contests": [
     {
@@ -4668,6 +4668,15 @@
       "href": "https://projecteuler.net/news"
     },
     {
+      "id": 73807175,
+      "event": "RoAlgo - New Year 2027",
+      "resource": "kilonova.ro",
+      "start": "2027-01-02T16:00:00",
+      "end": "2027-01-02T20:00:00",
+      "duration": 14400,
+      "href": "https://kilonova.ro/contests/3771"
+    },
+    {
       "id": 71605036,
       "event": "GaianSpace Perihelion CTF 2027",
       "resource": "ctftime.org",
@@ -4756,15 +4765,6 @@
       "end": "2027-01-04T17:00:00",
       "duration": 9000,
       "href": "https://robocontest.uz/contests/4287"
-    },
-    {
-      "id": 73807175,
-      "event": "RoAlgo - New Year 2027",
-      "resource": "kilonova.ro",
-      "start": "2027-01-04T19:00:00",
-      "end": "2027-01-04T23:00:00",
-      "duration": 14400,
-      "href": "https://kilonova.ro/contests/3771"
     },
     {
       "id": 73615889,
