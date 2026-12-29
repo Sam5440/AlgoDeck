@@ -433,13 +433,13 @@ function StudioTopbar({
           type="button"
           onClick={onOpenDrawer}
           data-studio-drawer-btn="true"
-          title="打开本比赛题单与全站导航"
+          title="打开导航菜单（本场比赛题目与全站导航）"
           className="hover:bg-accent inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] pr-2 pl-1 text-[13px] font-semibold transition-colors"
         >
           <span className="bg-foreground text-background grid size-6 shrink-0 place-items-center rounded-[6px] text-[11px] font-extrabold tracking-tight">
             AC
           </span>
-          <span className="hidden sm:inline">{problemsList.length > 1 ? '题单' : '题库'}</span>
+          <span className="hidden sm:inline">导航菜单</span>
         </button>
 
         {problemsList.length > 1 && (
@@ -718,7 +718,7 @@ function StudioTopbar({
   );
 }
 
-/** 左侧滑出题单 & 全站快捷抽屉（点击左上角 AC 题单按钮打开）。 */
+/** 左侧滑出导航菜单 & 全站快捷抽屉（点击左上角 AC 导航菜单按钮打开）。 */
 function StudioProblemDrawer({ open, onClose, platform, contestTitle, contestHref, problemsList, current }) {
   if (!open) return null;
   return (
@@ -730,7 +730,7 @@ function StudioProblemDrawer({ open, onClose, platform, contestTitle, contestHre
     >
       <aside
         role="dialog"
-        aria-label="比赛题单与导航"
+        aria-label="比赛题单与全站导航菜单"
         className="bg-card border-border fixed inset-y-0 left-0 flex w-[min(360px,90vw)] flex-col border-r shadow-2xl"
       >
         <header className="border-border flex h-12 shrink-0 items-center justify-between border-b px-3">
@@ -740,7 +740,7 @@ function StudioProblemDrawer({ open, onClose, platform, contestTitle, contestHre
               <div className="text-muted-foreground text-[11px]">共 {problemsList.length} 道题目</div>
             )}
           </div>
-          <button type="button" onClick={onClose} aria-label="关闭题单抽屉" className="studio-act-btn">
+          <button type="button" onClick={onClose} aria-label="关闭导航菜单抽屉" className="studio-act-btn">
             <X className="size-4" />
           </button>
         </header>
