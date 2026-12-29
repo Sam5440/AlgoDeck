@@ -1,46 +1,10 @@
 {
-  "fetchedAt": "2026-12-27T13:38:04.241Z",
+  "fetchedAt": "2026-12-29T04:43:25.629Z",
   "range": {
-    "start": "2026-10-26T13:38:04.241Z",
-    "end": "2027-03-29T13:38:04.241Z"
+    "start": "2026-10-28T04:43:25.629Z",
+    "end": "2027-03-31T04:43:25.629Z"
   },
   "contests": [
-    {
-      "id": 71213900,
-      "event": "Codeforces Round 1130 (Div. 2)",
-      "resource": "codeforces.com",
-      "start": "2026-10-26T14:35:00",
-      "end": "2026-10-26T16:50:00",
-      "duration": 8100,
-      "href": "https://codeforces.com/contests/2272"
-    },
-    {
-      "id": 70495811,
-      "event": "Sudocrypt v16.0",
-      "resource": "ctftime.org",
-      "start": "2026-10-27T03:30:00",
-      "end": "2026-10-28T15:30:00",
-      "duration": 129600,
-      "href": "https://ctftime.org/event/3443/"
-    },
-    {
-      "id": 71665909,
-      "event": "Индивидуальные тренировки 2026. День 30",
-      "resource": "contest.yandex.ru/CYF",
-      "start": "2026-10-27T12:00:00",
-      "end": "2026-10-27T17:00:00",
-      "duration": 18000,
-      "href": "https://official.contest.yandex.ru/CYF/contest/102484/standings"
-    },
-    {
-      "id": 71390454,
-      "event": "repovive standard round 9",
-      "resource": "repovive.com",
-      "start": "2026-10-27T14:35:00",
-      "end": "2026-10-27T16:35:00",
-      "duration": 7200,
-      "href": "https://repovive.com/contests/29"
-    },
     {
       "id": 71698977,
       "event": "2026 United Kingdom and Ireland Programming Contest (UKIEPC 2026). niyaznigmatul",
@@ -1495,8 +1459,8 @@
       "event": "International STEM contest \"Love to solve\" 2026. Math",
       "resource": "cups.online",
       "start": "2026-11-18T07:00:00",
-      "end": "2026-12-27T20:59:00",
-      "duration": 3419940,
+      "end": "2026-12-29T20:59:00",
+      "duration": 3592740,
       "href": "https://cups.online/rounds/1956"
     },
     {
@@ -1504,8 +1468,8 @@
       "event": "International STEM contest \"Love to solve\" 2026. Computer science",
       "resource": "cups.online",
       "start": "2026-11-18T07:00:00",
-      "end": "2026-12-27T20:59:00",
-      "duration": 3419940,
+      "end": "2026-12-29T20:59:00",
+      "duration": 3592740,
       "href": "https://cups.online/rounds/1958"
     },
     {
@@ -1513,8 +1477,8 @@
       "event": "International STEM contest \"Love to solve\" 2026. Biology",
       "resource": "cups.online",
       "start": "2026-11-18T07:00:00",
-      "end": "2026-12-27T20:59:00",
-      "duration": 3419940,
+      "end": "2026-12-29T20:59:00",
+      "duration": 3592740,
       "href": "https://cups.online/rounds/1959"
     },
     {
@@ -1522,8 +1486,8 @@
       "event": "International STEM contest \"Love to solve\" 2026. Astronomy",
       "resource": "cups.online",
       "start": "2026-11-18T07:00:00",
-      "end": "2026-12-27T20:59:00",
-      "duration": 3419940,
+      "end": "2026-12-29T20:59:00",
+      "duration": 3592740,
       "href": "https://cups.online/rounds/1960"
     },
     {
@@ -1531,8 +1495,8 @@
       "event": "International STEM contest \"Love to solve\" 2026. Chemistry",
       "resource": "cups.online",
       "start": "2026-11-18T07:00:00",
-      "end": "2026-12-27T20:59:00",
-      "duration": 3419940,
+      "end": "2026-12-29T20:59:00",
+      "duration": 3592740,
       "href": "https://cups.online/rounds/1961"
     },
     {
@@ -1540,8 +1504,8 @@
       "event": "International STEM contest \"Love to solve\" 2026. Physics",
       "resource": "cups.online",
       "start": "2026-11-18T07:00:00",
-      "end": "2026-12-27T20:59:00",
-      "duration": 3419940,
+      "end": "2026-12-29T20:59:00",
+      "duration": 3592740,
       "href": "https://cups.online/rounds/1957"
     },
     {
@@ -4413,16 +4377,7 @@
       "start": "2026-12-27T12:00:00",
       "end": "2026-12-27T17:00:00",
       "duration": 18000,
-      "href": "https://official.contest.yandex.ru/CYF/contest/106983/enter/?retPage="
-    },
-    {
-      "id": 64729350,
-      "event": "ASIS CTF Finals 2026",
-      "resource": "ctftime.org",
-      "start": "2026-12-27T14:00:00",
-      "end": "2026-12-28T14:00:00",
-      "duration": 86400,
-      "href": "https://ctftime.org/event/3062/"
+      "href": "https://official.contest.yandex.ru/CYF/contest/106983/standings"
     },
     {
       "id": 72597304,
@@ -4441,6 +4396,15 @@
       "end": "2027-01-03T19:59:00",
       "duration": 572340,
       "href": "https://basecamp.eolymp.com/contests/mnlequ2qrh1on8l5ik846n2fa0"
+    },
+    {
+      "id": 73788071,
+      "event": "BSSPC 2026",
+      "resource": "dmoj.ca",
+      "start": "2026-12-28T05:00:00",
+      "end": "2027-01-13T05:00:00",
+      "duration": 10800,
+      "href": "https://dmoj.ca/contest/bsspc26"
     },
     {
       "id": 73331301,
@@ -4470,6 +4434,15 @@
       "href": "https://ctftime.org/event/3547/"
     },
     {
+      "id": 73798499,
+      "event": "DOJ Contest 13",
+      "resource": "doj.kr",
+      "start": "2026-12-28T13:24:52",
+      "end": "2027-01-04T13:24:52",
+      "duration": 604800,
+      "href": "https://doj.kr/en/contests/dc13"
+    },
+    {
       "id": 73697747,
       "event": "Monday Munch - DSA Challenge 035 (Rated)",
       "resource": "codechef.com",
@@ -4477,15 +4450,6 @@
       "end": "2026-12-28T16:30:00",
       "duration": 10800,
       "href": "https://www.codechef.com/DSAMONDAY035"
-    },
-    {
-      "id": 73520737,
-      "event": "Good Bye 2026",
-      "resource": "codeany.org",
-      "start": "2026-12-28T14:35:00",
-      "end": "2026-12-28T17:10:00",
-      "duration": 9300,
-      "href": "https://codeany.org/competition/260"
     },
     {
       "id": 73615887,
@@ -4504,6 +4468,15 @@
       "end": "2026-12-31T12:00:00",
       "duration": 172800,
       "href": "https://ctftime.org/event/3511/"
+    },
+    {
+      "id": 73803369,
+      "event": "Сборы перед третьим этапом BelOI 2027, декабрь 2026 - январь 2027. День 9",
+      "resource": "contest.yandex.ru/CYF",
+      "start": "2026-12-29T12:00:00",
+      "end": "2026-12-29T17:00:00",
+      "duration": 18000,
+      "href": "https://official.contest.yandex.ru/CYF/contest/107199/enter/?retPage="
     },
     {
       "id": 73360453,
@@ -4560,6 +4533,15 @@
       "href": "https://robocontest.uz/contests/4286"
     },
     {
+      "id": 73520737,
+      "event": "Good Bye 2026",
+      "resource": "codeany.org",
+      "start": "2026-12-30T14:35:00",
+      "end": "2026-12-30T17:10:00",
+      "duration": 9300,
+      "href": "https://codeany.org/competition/260"
+    },
+    {
       "id": 72878485,
       "event": "Math×Girl³ Goodbye 2026! [guzhi, ioi, squad]",
       "resource": "luogu.com.cn",
@@ -4597,7 +4579,7 @@
     },
     {
       "id": 73318915,
-      "event": "ケロシ生誕祭 2027 [ioi, squad]",
+      "event": "ケロシ生誕祭 2027（KBPC2027） [ioi, squad]",
       "resource": "luogu.com.cn",
       "start": "2027-01-01T00:00:00",
       "end": "2027-01-04T12:00:00",
@@ -4684,6 +4666,15 @@
       "end": "2027-01-02T16:00:00",
       "duration": 0,
       "href": "https://projecteuler.net/news"
+    },
+    {
+      "id": 73807175,
+      "event": "RoAlgo - New Year 2027",
+      "resource": "kilonova.ro",
+      "start": "2027-01-02T16:00:00",
+      "end": "2027-01-02T20:00:00",
+      "duration": 14400,
+      "href": "https://kilonova.ro/contests/3771"
     },
     {
       "id": 71605036,
@@ -4936,6 +4927,15 @@
       "end": "2027-01-10T14:00:00",
       "duration": 14400,
       "href": "https://uoj.ac/contest/118"
+    },
+    {
+      "id": 73787894,
+      "event": "牛客周赛 Round 178 [IOI]",
+      "resource": "ac.nowcoder.com",
+      "start": "2027-01-10T11:00:00",
+      "end": "2027-01-10T13:00:00",
+      "duration": 7200,
+      "href": "https://ac.nowcoder.com/acm/contest/146425"
     },
     {
       "id": 73206674,

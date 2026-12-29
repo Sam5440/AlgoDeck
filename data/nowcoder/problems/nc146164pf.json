@@ -25,5 +25,9 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-12-27T13:38:52.268Z"
+  "fetchedAt": "2026-12-27T13:38:52.268Z",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "976126c3be66c995bc307c89"
+  }
 }
