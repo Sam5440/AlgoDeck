@@ -33,7 +33,7 @@ import ExtensionActions from '@/components/origin/ExtensionActions';
 import { useExtensionReady } from '@/components/useExtensionReady';
 import { chatClient } from '@/lib/chat-worker-client';
 import { downloadChatMarkdown } from '@/lib/chat-export';
-import { updateChatGroup } from '@/lib/chat-store';
+import { baseChatScope, chatSourceOf, migrateLegacyChatScope, scopedChatId, updateChatGroup } from '@/lib/chat-store';
 import { normalizeProviders } from '@/lib/ai-providers';
 import { chatReady, resolveChatCfg } from '@/lib/chat';
 import { DEEPSEEK_MODELS, DEEPSEEK_ORIGIN } from '@/lib/deepseek-web.mjs';
@@ -71,10 +71,36 @@ const SOURCES = [
   { id: 'inline', label: '站内 AI' },
 ];
 
-export default function ChatPanel({ problem, open, onClose }) {
+export default function ChatPanel({
+  problem,
+  open,
+  onClose,
+  docked = false,
+  extraActions = null,
+  forcedSource = null,
+  initialSource = null,
+  active = true,
+  hideSourceSwitch = false,
+  onSwitchSource = null,
+}) {
   const drafts = useRef(new Map());
   if (!open || problem?.platform === 'private') return null;
-  return <Workspace key={problem?.id || 'global'} pageProblem={problem} drafts={drafts.current} onClose={onClose} />;
+  const initial = forcedSource || initialSource;
+  return (
+    <Workspace
+      key={`${problem?.id || 'global'}:${initial || 'auto'}`}
+      pageProblem={problem}
+      drafts={drafts.current}
+      onClose={onClose}
+      docked={docked}
+      extraActions={extraActions}
+      forcedSource={forcedSource}
+      initialSource={initialSource}
+      active={active}
+      hideSourceSwitch={hideSourceSwitch}
+      onSwitchSource={onSwitchSource}
+    />
+  );
 }
 
 function DeepSeekGate({ status, ext }) {
@@ -95,7 +121,7 @@ function DeepSeekGate({ status, ext }) {
       {ext.diff.changes.slice(0, 4).map((item) => <li key={item.version}>{item.summary}</li>)}
     </ul>}
     {!checking && <ExtensionActions className="justify-center" />}
-    <p className="text-muted-foreground max-w-md text-xs leading-relaxed">也可以点顶部「站内 AI」使用自己的 API 服务商。</p>
+    <p className="text-muted-foreground max-w-md text-xs leading-relaxed">也可以切换到「站内 AI」标签使用自己的 API 服务商。</p>
   </div>;
 }
 
@@ -198,12 +224,30 @@ function DeepSeekAuthBar({ auth, onSync, onOpenDeepSeek }) {
   );
 }
 
-function Workspace({ pageProblem, drafts, onClose }) {
+function Workspace({
+  pageProblem,
+  drafts,
+  onClose,
+  docked = false,
+  extraActions = null,
+  forcedSource = null,
+  initialSource = null,
+  active = true,
+  hideSourceSwitch = false,
+  onSwitchSource = null,
+}) {
   const { settings, setSettings } = useSettings();
   const pageScope = String(pageProblem?.id || 'global');
   const [other, setOther] = useState(null);
+  const declaredSource = forcedSource === 'inline' || forcedSource === 'deepseek' ? forcedSource : null;
+  const sourceFromSettings = settings.chat?.source === 'inline' ? 'inline' : 'deepseek';
+  const [sourceChoice, setSourceChoice] = useState(() =>
+    initialSource === 'inline' || initialSource === 'deepseek' ? initialSource : null,
+  );
+  const source = declaredSource || sourceChoice || sourceFromSettings;
+  const ownScope = scopedChatId(pageScope, source);
   const chat = { ...settings.chat, requireMatch: !!other };
-  const scope = other?.scope || pageScope;
+  const scope = other?.scope || ownScope;
   const problem = other ? other.problem : pageProblem;
   const [view, setView] = useState(() => chatClient.viewOf(scope));
   const [popup, setPopup] = useState('');
@@ -221,7 +265,6 @@ function Workspace({ pageProblem, drafts, onClose }) {
     attempts: 0,
   });
   const ext = useExtensionReady();
-  const source = chat.source === 'inline' ? 'inline' : 'deepseek';
   const isDeepSeek = source === 'deepseek';
   const inputRef = useRef(null);
   const request = useRef(null);
@@ -234,15 +277,23 @@ function Workspace({ pageProblem, drafts, onClose }) {
   popupRef.current = popup;
 
   useEffect(() => {
+    if (scope === ownScope && (!forcedSource || source === sourceFromSettings)) {
+      migrateLegacyChatScope(pageScope, source);
+    }
     chatClient.attach(scope);
-    chatClient.setViewing(scope, true);
     setView(chatClient.viewOf(scope));
     const unsubscribe = chatClient.subscribe(scope, setView);
     return () => {
       unsubscribe();
-      chatClient.setViewing(scope, false);
     };
   }, [scope]);
+  useEffect(() => {
+    chatClient.setViewing(scope, active);
+    return () => chatClient.setViewing(scope, false);
+  }, [scope, active]);
+  useEffect(() => {
+    if (other && chatSourceOf(other.scope) !== source) setOther(null);
+  }, [source, other]);
   useEffect(() => {
     if (problem) updateChatGroup(scope, { problem });
   }, [scope, problem]);
@@ -509,7 +560,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
   }
   function send(text, retry = false) {
     if (!activeId || running || !text?.trim() || other?.pending || !canSend) return;
-    const result = chatClient.send({ scope, problem, settings: { ...settings, chat }, text, mode, retry });
+    const result = chatClient.send({ scope, problem, settings: { ...settings, chat: { ...chat, source } }, text, mode, retry });
     if (!result.ok) { setPopup('选择模型'); return; }
     if (!retry) changeInput('');
     setNotice('');
@@ -526,6 +577,16 @@ function Workspace({ pageProblem, drafts, onClose }) {
     setOther(null);
     setNotice('');
   }
+  function switchSource(id) {
+    if (id !== source) {
+      request.current?.abort();
+      dismiss();
+      setNotice('');
+      setOther(null);
+      setSourceChoice(id);
+      patch({ source: id });
+    }
+  }
   async function select(group, item) {
     dismiss();
     request.current?.abort();
@@ -536,9 +597,12 @@ function Workspace({ pageProblem, drafts, onClose }) {
       window.open(`${DEEPSEEK_ORIGIN}${item.path}`, '_blank', 'noopener,noreferrer');
       return;
     }
+    const groupBase = baseChatScope(group.scope);
+    const groupSource = chatSourceOf(group.scope);
+    if (groupSource) migrateLegacyChatScope(groupBase, groupSource);
     chatClient.session(group.scope, 'switch', { id: item.id });
     if (group.scope === scope && !other?.pending) return;
-    if (group.scope === pageScope) {
+    if (groupBase === pageScope) {
       setOther(null);
       return;
     }
@@ -551,24 +615,35 @@ function Workspace({ pageProblem, drafts, onClose }) {
     const controller = new AbortController();
     request.current = controller;
     try {
-      const response = await fetch(`/api/problems/${group.platform}/${encodeURIComponent(group.scope)}`, { signal: controller.signal });
+      const response = await fetch(`/api/problems/${group.platform}/${encodeURIComponent(groupBase)}`, { signal: controller.signal });
       if (!response.ok) throw new Error();
       const record = await response.json();
-      if (String(record.id) !== group.scope || record.platform !== group.platform) throw new Error();
+      if (String(record.id) !== groupBase || record.platform !== group.platform) throw new Error();
       if (!controller.signal.aborted) setOther({ scope: group.scope, problem: record });
     } catch {
       if (!controller.signal.aborted) setNotice('无法载入这道题，仅供查看。请在原题继续。');
     }
   }
 
-  const header = <>
-    <div role="group" aria-label="对话来源" className="bg-muted inline-flex shrink-0 rounded-xl p-1">
-      {SOURCES.map(({ id, label }) => <button key={id} type="button" aria-pressed={source === id} disabled={id === 'deepseek' && !!other?.pending} onClick={() => { if (source !== id) { dismiss(); setNotice(''); patch({ source: id }); } }} className="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground rounded-lg px-2 py-1.5 text-xs font-medium transition-colors aria-pressed:shadow-sm @sm:px-3">{label}</button>)}
-    </div>
-    <span className="min-w-0 flex-1" />
-    <IconButton label="新建对话" icon={Plus} disabled={!!other?.pending} onClick={newSession} />
-    <IconButton label="更多操作" icon={Ellipsis} onClick={() => setPopup('更多操作')} />
-  </>;
+  const header = hideSourceSwitch ? (
+    <>
+      <span className="text-muted-foreground truncate px-1 text-[11px] font-medium">
+        {isDeepSeek ? 'DeepSeek 网页代理' : '站内 API 模型'}
+      </span>
+      <span className="min-w-0 flex-1" />
+      <IconButton label="新建对话" icon={Plus} disabled={!!other?.pending} className="size-7" onClick={newSession} />
+      <IconButton label="更多操作" icon={Ellipsis} className="size-7" onClick={() => setPopup('更多操作')} />
+    </>
+  ) : (
+    <>
+      <div role="group" aria-label="对话来源" className="bg-muted inline-flex shrink-0 rounded-xl p-1">
+        {SOURCES.map(({ id, label }) => <button key={id} type="button" aria-pressed={source === id} disabled={id === 'deepseek' && !!other?.pending} onClick={() => switchSource(id)} className="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground rounded-lg px-2 py-1.5 text-xs font-medium transition-colors aria-pressed:shadow-sm @sm:px-3">{label}</button>)}
+      </div>
+      <span className="min-w-0 flex-1" />
+      <IconButton label="新建对话" icon={Plus} disabled={!!other?.pending} onClick={newSession} />
+      <IconButton label="更多操作" icon={Ellipsis} onClick={() => setPopup('更多操作')} />
+    </>
+  );
 
   const mobileHistoryButton = <IconButton label="会话历史" icon={History} onClick={() => setPopup('会话历史')} />;
 
@@ -608,7 +683,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
     '运行代码': runner && <CodeRunner {...runner} problem={problem} onClose={dismiss} />,
     '更多操作': <div className="flex flex-col items-start overflow-auto p-2">
       <Button variant="ghost" disabled={!messages.length} onClick={() => {
-        downloadChatMarkdown(messages, { title: session.title, problemId: scope, url: problem?.url || '' }); dismiss();
+        downloadChatMarkdown(messages, { title: session.title, problemId: baseChatScope(scope), url: problem?.url || '' }); dismiss();
       }}><Download />导出对话为 Markdown 文档</Button>
       <Button variant="ghost" disabled={running || !messages.length} onClick={() => setPopup('清空当前会话')}><Eraser />清空当前会话</Button>
     </div>,
@@ -680,9 +755,12 @@ function Workspace({ pageProblem, drafts, onClose }) {
     hasArtifact={artifacts.items.length > 0}
     hasHtmlArtifact={artifacts.hasHtml}
     floatOnTop={chat.floatOnTop === true}
+    docked={docked}
+    compactToolbar={hideSourceSwitch}
+    extraActions={extraActions}
   >
     <div className="text-muted-foreground flex shrink-0 items-center gap-2 px-3 pt-2 text-xs @sm:px-5">
-      <span className="truncate">{scope === 'global' ? '未绑定题目' : `${scope} · ${problem?.titleZh || problem?.title || '历史记录'}`}</span>
+      <span className="truncate">{baseChatScope(scope) === 'global' ? '未绑定题目' : `${baseChatScope(scope)} · ${problem?.titleZh || problem?.title || '历史记录'}`}</span>
       {other && <button className="text-primary shrink-0 font-medium" onClick={returnToPage}>返回当前题</button>}
       {messages.length > 0 && <button type="button" className="ml-auto max-w-[40%] shrink-0 truncate" onClick={() => {
         const v = window.visualViewport;
@@ -711,7 +789,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
               ，扩展会在后台自动读取登录态（未登录时请先前往官网登录）。
             </p>
           )
-            : !ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} onClick={() => { dismiss(); patch({ source: 'deepseek' }); }}>DeepSeek 网页</button></div>}
+            : !ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} onClick={() => { if (onSwitchSource) { dismiss(); onSwitchSource('deepseek'); } else switchSource('deepseek'); }}>DeepSeek 网页</button></div>}
         </div>
       </ChatMessages>
       {running && <div role="status" className="text-muted-foreground shrink-0 px-4 pb-2 text-xs">{current.stage || '正在生成…'}{current.round > 0 ? ` · 第 ${current.round}/${AGENT_MAX_ROUNDS} 轮` : ''}</div>}

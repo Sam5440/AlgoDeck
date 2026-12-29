@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 const base = process.env.BASE_URL || 'http://127.0.0.1:3000';
@@ -72,6 +73,17 @@ try {
             'stmt-chat-v1-abc001_2',
             JSON.stringify([{ role: 'user', content: '上一道题的历史提问' }]),
           );
+          localStorage.setItem('stmt-chat-sessions-v1-abc001_2::inline', JSON.stringify({
+            activeId: 'legacy',
+            sessions: [{
+              id: 'legacy',
+              title: '默认会话',
+              createdAt: 1700000000000,
+              updatedAt: 1700000000000,
+              renamed: true,
+              messages: [{ role: 'user', content: '上一道题的历史提问' }],
+            }],
+          }));
         }
       } catch {}
     },
@@ -82,6 +94,7 @@ try {
   const pageErrors = [];
   page.on('pageerror', (err) => pageErrors.push(err.message));
 
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/atcoder/abc007_1`, { waitUntil: 'domcontentloaded' });
   const fab = page.getByRole('button', { name: 'AI 对话', exact: true });
   await fab.waitFor({ state: 'visible', timeout: 60_000 });
@@ -234,6 +247,7 @@ try {
   const mobileErrors = [];
   mobilePage.on('pageerror', (err) => mobileErrors.push(err.message));
 
+  await mobilePage.addInitScript(classicLayoutInit);
   await mobilePage.goto(`${base}/problems/atcoder/abc007_1`, { waitUntil: 'domcontentloaded' });
   await mobilePage.getByRole('button', { name: 'AI 对话', exact: true }).click();
   const mPanel = mobilePage.getByRole('dialog', { name: 'AI 对话', exact: true });

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:3000');
@@ -37,6 +38,7 @@ try {
   const preference = () => page.evaluate(() => JSON.parse(localStorage.getItem('ysc-cp-settings-v1'))?.languageMode ?? 'enhanced');
   const mode = (value) => page.locator(`[data-language-mode="${value}"] .monaco-editor`).first().waitFor();
   const open = async (url, expected) => {
+    await page.addInitScript(classicLayoutInit);
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__ysMonaco?.editor.getModel()?.getLanguageId() === 'cpp');
     await mode(expected);
@@ -130,6 +132,7 @@ try {
   await diagnostic('lightError', 'clang');
   assert.equal(await page.evaluate(() => window.started.includes('clangd')), false);
 
+  await page.addInitScript(classicLayoutInit);
   await page.goto('/settings#coding', { waitUntil: 'domcontentloaded' });
   const select = page.getByRole('combobox', { name: '语言服务模式' });
   await page.waitForFunction(() => document.querySelector('select[aria-label="语言服务模式"]')?.value === 'light');

@@ -17,6 +17,18 @@ const editorClock = canvas.locator('[data-widget="clock"]');
 const configure = () => page.getByRole('link', { name: '自定义首页' }).click();
 const coord = (item) => item.evaluate((element) => [element.style.gridColumn, element.style.gridRow]);
 try {
+  // 固定为旧版经典首页组件组合，回归布局编辑器本身（默认首页已改为赛事总览）。
+  await page.addInitScript(() => {
+    try {
+      const key = 'stmt-settings-v1';
+      const raw = JSON.parse(localStorage.getItem(key) || '{}');
+      if (!Array.isArray(raw.homeWidgets) || !raw.homeWidgets.length) {
+        raw.homeWidgets = ['hero', 'stats', 'contests', 'problems'].map((type) => ({ id: `classic-${type}`, type }));
+      }
+      localStorage.setItem(key, JSON.stringify(raw));
+      if (!localStorage.getItem('ac-seen-version-v1')) localStorage.setItem('ac-seen-version-v1', '99.99.99');
+    } catch {}
+  });
   await page.route('https://geocoding-api.open-meteo.com/**', (route) => route.fulfill({
     contentType: 'application/json',
     body: JSON.stringify({ results: [{ name: '苏州', admin1: '江苏', country: '中国', latitude: 31.3, longitude: 120.6 }] }),
@@ -60,12 +72,22 @@ try {
   await editorClock.waitFor();
   assert.deepEqual(await coord(editorClock), ['1 / span 2', '1 / span 2']);
   const handle = await editorClock.locator('[data-resize]').boundingBox();
-  const width = (await page.getByLabel('布局预览').boundingBox()).width;
+  const preview = page.getByLabel('布局预览');
+  const gridMetrics = await preview.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      width: element.getBoundingClientRect().width,
+      columns: style.gridTemplateColumns.split(' ').length,
+      gap: parseFloat(style.columnGap),
+      row: parseFloat(style.gridAutoRows) + parseFloat(style.rowGap),
+    };
+  });
+  const dx = (gridMetrics.width + gridMetrics.gap) / gridMetrics.columns;
   await page.mouse.move(handle.x + 12, handle.y + 12);
   await page.mouse.down();
-  await page.mouse.move(handle.x + 12 + width / 4, handle.y + 64, { steps: 8 });
+  await page.mouse.move(handle.x + 12 + dx, handle.y + 12 + gridMetrics.row * 2, { steps: 8 });
   await page.mouse.up();
-  assert.deepEqual(await coord(editorClock), ['1 / span 3', '1 / span 3']);
+  assert.deepEqual(await coord(editorClock), ['1 / span 3', '1 / span 4']);
   await button('选择时钟').dragTo(button('选择近期比赛'), { targetPosition: { x: 40, y: 60 } });
   const position = await coord(editorClock);
   assert.notEqual(position[1], '1 / span 3');

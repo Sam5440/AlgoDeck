@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 /**
@@ -27,6 +28,7 @@ const panelWidth = () => page.evaluate(() => {
 });
 
 try {
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/codeforces/2289B`, { waitUntil: 'networkidle' });
   await page.waitForSelector('#compiler-panel .monaco-editor', { timeout: 90_000 });
   await page.waitForTimeout(1500);
@@ -107,6 +109,7 @@ try {
   await page.screenshot({ path: '/tmp/problem-ide-layout.png' });
 
   // ---------- /ide 默认布局：文件在左、样例在右 ----------
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/ide`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.monaco-editor', { timeout: 90_000 });
   const ideTabs = await page.evaluate(() =>

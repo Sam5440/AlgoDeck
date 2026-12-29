@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { CP_SETTINGS_KEY } from '../lib/compiler/cp-settings.js';
 import { VERSION_SEEN_KEY } from '../lib/version-update.mjs';
@@ -55,6 +56,7 @@ async function checkNavigation() {
     await route.continue();
   });
   try {
+    await page.addInitScript(classicLayoutInit);
     await page.goto(path('a'));
     await page.locator('#compiler-panel').waitFor({ state: 'attached' });
     await choose('a');
@@ -109,6 +111,7 @@ async function checkNavigation() {
 
 async function checkRail() {
   const page = await createPage(1440, 'light');
+  await page.addInitScript(classicLayoutInit);
   await page.goto('/problems/codeforces/1970G3');
   const rail = page.locator('[data-problem-rail]');
   await page.locator('#compiler-panel').waitFor({ state: 'attached' });
@@ -126,6 +129,7 @@ try {
   await checkRail();
   for (const [theme, motion] of [['light', 'no-preference'], ['dark', 'reduce'], ['eink', 'no-preference']]) {
     const page = await createPage(390, theme, motion);
+    await page.addInitScript(classicLayoutInit);
     await page.goto(path('a'));
     await page.locator('#compiler-panel').waitFor({ state: 'attached' });
     await page.getByLabel('切换题目').selectOption('1');

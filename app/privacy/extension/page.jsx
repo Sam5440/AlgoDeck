@@ -3,7 +3,7 @@ import { ArrowLeft, Info, ShieldCheck } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { LATEST_EXTENSION_VERSION } from '@/lib/origin-bridge.mjs';
 
 export const metadata = {
@@ -84,7 +84,7 @@ export default function ExtensionPrivacyPage() {
         <CardHeader>
           <div className="flex items-center gap-2">
             <ShieldCheck className="text-primary size-5" />
-            <CardTitle className="text-xl">隐私政策与知情声明 / Privacy Policy / プライバシーポリシー</CardTitle>
+            <h1 className="text-xl font-semibold leading-none tracking-tight">隐私政策与知情声明 / Privacy Policy / プライバシーポリシー</h1>
           </div>
           <CardDescription>
             AC 题库 · 原站内嵌与一键提交浏览器扩展（AC Bridge Extension） · 最后更新：2026-12-17

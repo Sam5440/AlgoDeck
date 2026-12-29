@@ -39,6 +39,7 @@ import {
   localCompletionContext,
   pyPrefixPath,
 } from "../../lib/compiler/completions.js";
+import { buildErrorLensEntries } from "../../lib/compiler/diagnostics-lens.mjs";
 import {
   languageCompletions,
   languageHover,
@@ -680,6 +681,7 @@ export default function CodeEditor({
   const editorRef = useRef(null);
   const monacoRef = useRef(null);
   const initialModelDispRef = useRef(null); // 初始 model 的 onChange 监听(卸载时释放)
+  const errorLensRef = useRef(null); // Error Lens 行级高亮与行尾报错装饰集合
   const changingLanguage = useRef(false);
   const suppressionRef = useRef(null); // watchSoftKeyboardSuppression 的清理函数
   const lineClipboardRef = useRef(null); // 整行复制/剪切的 copy-cut 监听清理函数
@@ -773,6 +775,10 @@ export default function CodeEditor({
       });
       editorRef.current = editor;
       monacoRef.current = monaco;
+      errorLensRef.current =
+        typeof editor.createDecorationsCollection === "function"
+          ? editor.createDecorationsCollection([])
+          : null;
       setReady(true);
       const bindContext = () => {
         const model = editor.getModel();
@@ -880,6 +886,8 @@ export default function CodeEditor({
       lineClipboardRef.current?.();
       lineClipboardRef.current = null;
       initialModelDispRef.current?.dispose();
+      errorLensRef.current?.clear?.();
+      errorLensRef.current = null;
       editor?.dispose();
       initialModel?.dispose();
       editorRef.current = null;
@@ -909,6 +917,7 @@ export default function CodeEditor({
     }
     editor.updateOptions({ wordBasedSuggestions: ["cpp", "python"].includes(language) ? "off" : "currentDocument" });
     monaco.editor.setModelMarkers(model, "compiler", []);
+    errorLensRef.current?.clear?.();
   }, [language]);
 
   // 主题切换（设置弹窗改动 ysc-cp-settings 后经 CompilerDock 传入）
@@ -949,25 +958,57 @@ export default function CodeEditor({
     if (!monaco || !editor) return;
     const model = editor.getModel();
     if (!model) return;
+    const lineCount = Math.max(1, model.getLineCount());
     monaco.editor.setModelMarkers(
       model,
       "compiler",
-      diagnostics.map((d) => ({
-        startLineNumber: d.line,
-        startColumn: Math.max(1, (d.col ?? 0) + 1),
-        endLineNumber: d.endLine ?? d.line,
-        endColumn: Math.max(2, (d.endCol ?? (d.col ?? 0) + 1) + 1),
-        message: d.message,
-        severity:
-          d.severity === "error"
-            ? monaco.MarkerSeverity.Error
-            : d.severity === "warning"
-              ? monaco.MarkerSeverity.Warning
-              : monaco.MarkerSeverity.Info,
-        source: d.source ?? (language === "python" ? "python" : "clang"),
-      })),
+      diagnostics
+        .filter((d) => d && Number.isFinite(Number(d.line)))
+        .map((d) => {
+          const startLine = Math.max(1, Math.min(lineCount, Math.trunc(Number(d.line))));
+          const endLine = Math.max(
+            startLine,
+            Math.min(lineCount, Math.trunc(Number(d.endLine ?? startLine))),
+          );
+          return {
+            startLineNumber: startLine,
+            startColumn: Math.max(1, (d.col ?? 0) + 1),
+            endLineNumber: endLine,
+            endColumn: Math.max(2, (d.endCol ?? (d.col ?? 0) + 1) + 1),
+            message: d.message,
+            severity:
+              d.severity === "error"
+                ? monaco.MarkerSeverity.Error
+                : d.severity === "warning"
+                  ? monaco.MarkerSeverity.Warning
+                  : monaco.MarkerSeverity.Info,
+            source: d.source ?? (language === "python" ? "python" : "clang"),
+          };
+        }),
     );
-  }, [diagnostics, language, ready]);
+
+    const lensEntries = buildErrorLensEntries(diagnostics, lineCount);
+    const lensDecorations = lensEntries.map((entry) => {
+      const glyph = entry.severity === "error" ? "✖" : entry.severity === "warning" ? "⚠" : "ℹ";
+      return {
+        range: new monaco.Range(entry.line, 1, entry.line, model.getLineMaxColumn(entry.line)),
+        options: {
+          isWholeLine: true,
+          className: `ac-error-lens-line ac-error-lens-line-${entry.severity}`,
+          linesDecorationsClassName: `ac-error-lens-gutter-${entry.severity}`,
+          after: {
+            content: `  ${glyph} ${entry.message}`,
+            inlineClassName: `ac-error-lens-after ac-error-lens-after-${entry.severity}`,
+            attachedData: { severity: entry.severity, message: entry.fullMessage },
+          },
+          hoverMessage: { value: entry.fullMessage },
+        },
+      };
+    });
+    if (errorLensRef.current) {
+      errorLensRef.current.set(lensDecorations);
+    }
+  }, [diagnostics, language, ready, value]);
 
   // 站内编程键盘开合/系统键盘手动开关切换时，重接系统软键盘的抑制与恢复
   useEffect(() => {

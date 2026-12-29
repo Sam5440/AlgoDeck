@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { CP_SETTINGS_KEY } from '../lib/compiler/cp-settings.js';
 import { simProblemHref } from '../lib/sim-contest.mjs';
@@ -49,6 +50,7 @@ try {
     return close;
   };
 
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`/problems/${problem.platform}/${problem.id}`);
   await waitForWidth(704);
   await assertOpen('关闭 IDE');
@@ -65,6 +67,7 @@ try {
   assert.ok(await closeIde.evaluate((button) => button.matches(':focus')));
 
   await page.setViewportSize({ width: 1024, height: 844 });
+  await page.addInitScript(classicLayoutInit);
   await page.goto(simulated);
   await waitForWidth(744);
   await assertOpen('收起编译器');

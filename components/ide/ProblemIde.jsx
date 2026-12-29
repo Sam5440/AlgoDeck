@@ -23,9 +23,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { createPortal } from "react-dom";
 import { Braces, ChevronLeft, X } from "lucide-react";
 import { usePanelFocus } from "@/components/compiler/usePanelFocus";
+import { useSettings } from "@/components/settings";
 import { loadCpSettings, saveCpSettings } from "@/lib/compiler/cp-settings";
 import { problemIdeStore } from "@/lib/problem-ide-store.mjs";
 import { problemRoute } from "@/lib/problem-motion.mjs";
+import { normalizeUiLayout } from "@/lib/studio-layout.mjs";
 
 const IdePage = dynamic(() => import("@/components/ide/IdePage"), {
   ssr: false,
@@ -85,7 +87,10 @@ export default function ProblemIde({ contest = null, problem = null, problemData
 }
 
 function ProblemIdeView({ contest = null, problem = null, problemData = null }) {
+  const { settings } = useSettings();
+  const isStudio = normalizeUiLayout(settings?.uiLayout) === "studio";
   const [portalRoot, setPortalRoot] = useState(null);
+  const [studioSlot, setStudioSlot] = useState(null);
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -135,6 +140,23 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     setMounted(true);
   }, []);
 
+  // Studio 模式下查找中央槽位 #studio-ide-slot（布局切换或切题时自动重新挂载）
+  useLayoutEffect(() => {
+    if (!isStudio) {
+      setStudioSlot(null);
+      return undefined;
+    }
+    const find = () => {
+      const el = document.getElementById("studio-ide-slot");
+      setStudioSlot((prev) => (prev === el ? prev : el));
+      if (el) setEverOpened(true);
+    };
+    find();
+    const mo = new MutationObserver(find);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [isStudio, problem?.id]);
+
   useLayoutEffect(() => {
     const mq = window.matchMedia(MOBILE_QUERY);
     const sync = () => setIsMobile(mq.matches);
@@ -144,20 +166,20 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
   }, []);
 
   useLayoutEffect(() => {
-    if (!mounted) return;
+    if (!mounted || isStudio) return undefined;
     document.body.classList.add("problem-ide-open");
     document.body.classList.toggle("compiler-open", open);
     return () => {
       document.body.classList.remove("problem-ide-open");
       document.body.classList.remove("compiler-open");
     };
-  }, [open, mounted]);
+  }, [open, mounted, isStudio]);
 
   useLayoutEffect(() => {
-    if (!mounted) return;
+    if (!mounted || isStudio) return undefined;
     document.body.classList.toggle("compiler-cover-mode", isMobile);
     return () => document.body.classList.remove("compiler-cover-mode");
-  }, [isMobile, mounted]);
+  }, [isMobile, mounted, isStudio]);
 
   // 全屏状态 → body 类：布局/层级由 globals.css 统一接管（题目页外壳隐藏、
   // 双栏或悬浮题面），组件卸载时完整清理，避免离开题目页后残留全屏样式。
@@ -356,7 +378,23 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     exitPageFullscreen: exitAllFullscreen,
   };
 
-  if (!mounted || !portalRoot) return null;
+  if (!mounted) return null;
+
+  if (isStudio) {
+    if (!studioSlot) return null;
+    return createPortal(
+      <IdePage
+        embedded
+        studioMode
+        visible
+        problemSeed={seed}
+        problemOverride={problemData}
+      />,
+      studioSlot,
+    );
+  }
+
+  if (!portalRoot) return null;
 
   return (
     <>

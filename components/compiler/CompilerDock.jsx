@@ -33,8 +33,14 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  CheckSquare,
+  ChevronDown,
+  ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Keyboard,
+  Maximize2,
+  Minimize2,
   Play,
   RotateCcw,
   Square,
@@ -75,6 +81,26 @@ import { PyClient, isCrossOriginIsolated } from "@/lib/compiler/py-client";
 import { loadAiSettings } from "@/lib/ai/ai-settings";
 import { getTokenStats, fmtTokens } from "@/lib/ai/tokenStats";
 import { useSettings } from "@/components/settings";
+import { useStudioSharedGeometry } from "@/components/studio/StudioContext";
+import { StudioTestCasesView, StudioTestResultsView } from "@/components/studio/StudioCasesPane";
+import {
+  shouldSuppressTabClick,
+  StudioDraggableTabButton,
+  StudioTabPortal,
+  useStudioDragPreview,
+} from "@/components/studio/StudioDrag";
+import StudioPane from "@/components/studio/StudioPane";
+import StudioTabHeader from "@/components/studio/StudioTabHeader";
+import {
+  normalizeUiLayout,
+  paneOfTab,
+  resolvePaneActiveTab,
+  slotOfModule,
+  STUDIO_MODULE_LABELS,
+  studioGridTemplate,
+  studioSlotGridStyle,
+  tabsInPane,
+} from "@/lib/studio-layout.mjs";
 import { usePanelFocus } from "./usePanelFocus";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -139,7 +165,14 @@ function usePendingWrite(key, delay) {
 }
 
 export default function CompilerDock({ problems, day, currentCode, currentProblemKey }) {
-  const { openSettings } = useSettings();
+  const { settings, openSettings } = useSettings();
+  const isStudio = normalizeUiLayout(settings?.uiLayout) === "studio";
+  const studio = useStudioSharedGeometry();
+  const studioDrag = useStudioDragPreview();
+  const studioColRef = useRef(null);
+  const [studioSlot, setStudioSlot] = useState(null);
+  const [studioRowDragging, setStudioRowDragging] = useState(false);
+  const studioCmdRef = useRef({});
   const [mounted, setMounted] = useState(false);
   const [cp, setCp] = useState(null); // 编译器偏好
   const [open, setPanelOpen] = useState(false);
@@ -257,10 +290,26 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   }, []);
 
   useLayoutEffect(() => {
-    if (!mounted) return;
+    if (!isStudio) {
+      setStudioSlot(null);
+      return undefined;
+    }
+    const find = () => {
+      const el = document.getElementById("studio-ide-slot");
+      setStudioSlot((prev) => (prev === el ? prev : el));
+      if (el) setEverOpened(true);
+    };
+    find();
+    const mo = new MutationObserver(find);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [isStudio, routeKey]);
+
+  useLayoutEffect(() => {
+    if (!mounted || isStudio) return undefined;
     document.body.classList.toggle("compiler-open", open);
     return () => document.body.classList.remove("compiler-open");
-  }, [open, mounted]);
+  }, [open, mounted, isStudio]);
 
   /* 移动端断点（matchMedia）：手机竖屏 / 矮屏横屏。覆盖切换与上下分屏都只在
      该断点生效，桌面端始终是文档流并排分栏 */
@@ -276,7 +325,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
      关闭态也挂类——面板藏在屏幕外（translateX/Y 100% + pointer-events:none），
      开合才有滑入滑出过渡；退出移动断点（旋转到大屏）自动摘掉回并排分栏 */
   useLayoutEffect(() => {
-    if (!mounted) return;
+    if (!mounted || isStudio) return undefined;
     const mode = !isMobile
       ? null
       : cp?.mobileLayout === "split"
@@ -289,7 +338,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         "compiler-cover-mode",
         "compiler-split-mode",
       );
-  }, [isMobile, cp?.mobileLayout, mounted]);
+  }, [isMobile, cp?.mobileLayout, mounted, isStudio]);
 
   /* 分屏高度内联到 <html>（null = CSS 默认 50dvh） */
   useLayoutEffect(() => {
@@ -1197,11 +1246,513 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     setRunState("running");
   };
 
-  if (!mounted || !cp || !portalRoot) return null;
+  useEffect(() => {
+    if (!isStudio) return undefined;
+    studio.dispatch({ type: "registerIdeTabs", tabs: ["cases", "result", "terminal", "problems"] });
+    const onCmd = (e) => {
+      const cmd = e?.detail;
+      if (!cmd) return;
+      if (cmd.type === "run-samples") studioCmdRef.current.runSamples?.();
+      else if (cmd.type === "stop-samples") studioCmdRef.current.stopSamples?.();
+      else if (cmd.type === "check") studioCmdRef.current.checkCode?.();
+      else if (cmd.type === "prepare-submit") studioCmdRef.current.prepareSubmit?.();
+    };
+    window.addEventListener("ac-studio-cmd", onCmd);
+    return () => window.removeEventListener("ac-studio-cmd", onCmd);
+  }, [isStudio, studio.dispatch]);
+
+  const dockPassCount = cases.filter((c) => c.verdict === "AC").length;
+
+  useEffect(() => {
+    if (!isStudio) return;
+    window.dispatchEvent(
+      new CustomEvent("ac-studio-status", {
+        detail: { running: runState !== "idle", diagCount: diags.length },
+      }),
+    );
+    studio.dispatch({
+      type: "setIdeBadges",
+      badges: {
+        result: {
+          badge: runState !== "idle" ? "…" : cases.length ? `${dockPassCount}/${cases.length}` : null,
+          tone: cases.length && dockPassCount === cases.length ? "ok" : cases.length ? "fail" : null,
+        },
+        terminal: { badge: runState !== "idle" ? "运行中" : null },
+        problems: {
+          badge: diags.length || null,
+          tone: diags.some((d) => d.severity === "error") ? "fail" : null,
+        },
+      },
+    });
+  }, [isStudio, runState, diags, cases.length, dockPassCount, studio.dispatch]);
+
+  if (!mounted || !cp) return null;
 
   const busy = runState !== "idle";
   const actionLabel = mode === "check" ? (busy ? "重新检查" : "检查程序") : (busy ? "重新运行" : "运行程序");
   const passCount = cases.filter((c) => c.verdict === "AC").length;
+
+  if (isStudio) {
+    if (!studioSlot) return null;
+    const isTabletStudio = studio.breakpoint === "tablet";
+    const editorSlot = slotOfModule(studio.layout, "editor");
+    const runnerSlot = slotOfModule(studio.layout, "runner");
+    const edFullscreen = studio.fullscreenPane === "editor";
+    const runFullscreen = studio.fullscreenPane === "runner";
+    const edCollapsed = !isMobile && Boolean(studio.layout.collapsedSlots?.[editorSlot]);
+    const runnerCollapsed = !isMobile && Boolean(studio.layout.collapsedSlots?.[runnerSlot]);
+    const showEditorCard = !isMobile || studio.mobileTab === "editor";
+    const showRunnerCard = !isMobile || studio.mobileTab === "runner";
+    const studioAvail = studio.availableTabs ?? [];
+    const hasAiStudio = studioAvail.includes("ai") || studioAvail.includes("deepseek") || studioAvail.includes("inline");
+    const gridMeta = studioGridTemplate(studio.layout, studio.breakpoint, { hasAi: hasAiStudio });
+    const editorDraggedTabIds = tabsInPane(studio.layout, "editor", studioAvail);
+    const editorActiveTab = resolvePaneActiveTab(studio.layout, "editor", studioAvail);
+    const runnerTabIds = tabsInPane(studio.layout, "runner", studioAvail);
+    const runnerActiveTab = resolvePaneActiveTab(studio.layout, "runner", studioAvail);
+    const onSwapModules = (sourcePane, targetPane) =>
+      studio.dispatch({ type: "swapModules", sourcePane, targetPane });
+    const onMoveTab = (tabId, targetPane, beforeTabId = null) =>
+      studio.dispatch({ type: "moveTab", tabId, targetPane, beforeTabId });
+    const isEdSwapTarget = studioDrag?.kind === "pane" && studioDrag.targetPane === "editor" && studioDrag.sourcePane !== "editor";
+    const isEdTabTarget = studioDrag?.kind === "tab" && studioDrag.targetPane === "editor";
+    const collapseDirForSlot = (slot) => (isMobile ? null : slot === "left" ? "left" : slot === "right" ? "right" : "down");
+    const isTabActiveInHost = (tabId) => {
+      const hostPane = paneOfTab(studio.layout, tabId);
+      const hostSlot = slotOfModule(studio.layout, hostPane);
+      if (!isMobile && studio.layout.collapsedSlots?.[hostSlot]) return false;
+      return resolvePaneActiveTab(studio.layout, hostPane, studioAvail) === tabId;
+    };
+    const edCollapseDir = collapseDirForSlot(editorSlot);
+    const EdCollapseIcon =
+      edCollapseDir === 'left'
+        ? edCollapsed ? ChevronRight : ChevronLeft
+        : edCollapseDir === 'right'
+          ? edCollapsed ? ChevronLeft : ChevronRight
+          : edCollapsed ? ChevronUp : ChevronDown;
+
+    studioCmdRef.current = {
+      runSamples: () => {
+        setMode("samples");
+        studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
+        studio.dispatch({ type: "activateTabAndReveal", tabId: "result" });
+        doRun("samples");
+      },
+      stopSamples: () => stopRun(),
+      prepareSubmit: () => {
+        studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
+      },
+      checkCode: () => {
+        setMode("check");
+        studio.dispatch({ type: "activateTabAndReveal", tabId: "problems" });
+        doRun("check");
+      },
+    };
+
+    const startStudioRowDrag = (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const rect = studioColRef.current?.closest(".studio-workspace")?.getBoundingClientRect();
+      if (!rect || rect.height <= 0) return;
+      const startY = e.clientY;
+      const startSplit = studio.layout.midSplit;
+      setStudioRowDragging(true);
+      document.body.classList.add("studio-resizing", "studio-resizing-row");
+      const onMove = (ev) => {
+        const dyPct = ((ev.clientY - startY) / rect.height) * 100;
+        const next = Math.round(Math.min(82, Math.max(22, startSplit + dyPct)) * 10) / 10;
+        studio.dispatch({ type: "midSplit", value: next });
+        studio.dispatch({
+          type: "hud",
+          hud: { x: ev.clientX, y: ev.clientY, text: `上 ${Math.round(next)}% / 下 ${Math.round(100 - next)}%` },
+        });
+      };
+      const onUp = () => {
+        setStudioRowDragging(false);
+        studio.dispatch({ type: "hud", hud: null });
+        document.body.classList.remove("studio-resizing", "studio-resizing-row");
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    };
+
+    return createPortal(
+      <div
+        ref={(el) => {
+          panelRef.current = el;
+          studioColRef.current = el;
+        }}
+        className={isMobile ? "relative flex h-full min-h-0 w-full flex-col" : "studio-slot-contents"}
+      >
+        <div
+          className={`compiler-toast ${saveToast ? "compiler-toast-on" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          {saveToast}
+        </div>
+
+        {/* 模拟赛代码编辑器卡片 */}
+        {showEditorCard && (
+          <div
+            className={`min-h-0 min-w-0 flex flex-col ${
+              isMobile ? "flex-1" : isTabletStudio && editorSlot === "right" ? "studio-drawer-slot" : ""
+            }`}
+            style={isMobile ? undefined : studioSlotGridStyle(editorSlot)}
+          >
+            {edCollapsed && (editorSlot === "left" || editorSlot === "right") ? (
+              <button
+                type="button"
+                data-studio-uncollapse="editor"
+                onClick={() => studio.dispatch({ type: "collapseSlot", slotId: editorSlot, force: false })}
+                title="点击展开代码编辑器"
+                aria-label="展开代码区"
+                className="studio-collapsed-strip"
+              >
+                <Terminal className="text-primary size-4" />
+                <span className="studio-v-label">代码</span>
+                <ChevronRight className="size-3.5" />
+              </button>
+            ) : (
+            <article
+              data-studio-pane="editor"
+              data-studio-slot={editorSlot}
+              data-fullscreen={edFullscreen ? "true" : undefined}
+              data-drop-target={isEdSwapTarget ? "true" : undefined}
+              data-tab-drop-target={isEdTabTarget ? "true" : undefined}
+              className={`studio-pane flex-1 ${edFullscreen ? "studio-pane-fullscreen" : ""}`}
+            >
+              <StudioTabHeader
+                paneId="editor"
+                enableSwapDrag
+                onSwapModules={onSwapModules}
+                onToggleFullscreen={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
+                measureKey={`sim:${lang}#${editorDraggedTabIds.join("|")}`}
+                activeKey={editorActiveTab}
+                actions={
+                  <>
+                    <button type="button" onClick={doFormat} title="格式化代码" aria-label="格式化代码" className="studio-act-btn">
+                      <WrapText className="size-3.5" />
+                    </button>
+                    <button type="button" onClick={resetToTemplate} title="重置为模板" aria-label="重置为模板" className="studio-act-btn">
+                      <RotateCcw className="size-3.5" />
+                    </button>
+                    {busy && (
+                      <Button variant="destructive" size="sm" className="size-6 p-0" aria-label="停止" onClick={stopRun}>
+                        <Square className="size-3" />
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      className="h-[26px] gap-1 px-2 text-xs"
+                      onClick={() => {
+                        studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
+                        studio.dispatch({ type: "activateTabAndReveal", tabId: mode === "check" ? "problems" : mode === "interactive" ? "terminal" : "result" });
+                        doRun(mode);
+                      }}
+                      disabled={langAvailable == null}
+                    >
+                      <Play className="size-3 fill-current" />
+                      <span>{busy ? "重跑" : mode === "check" ? "检查" : "运行"}</span>
+                    </Button>
+                    {!isMobile && (
+                      <button
+                        type="button"
+                        data-studio-reset="editor"
+                        onClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
+                        title="恢复代码区默认高度"
+                        aria-label="恢复editor默认尺寸"
+                        className="studio-act-btn"
+                      >
+                        <RotateCcw className="size-3.5" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      data-studio-fullscreen="editor"
+                      data-active={edFullscreen ? "true" : undefined}
+                      onClick={() => studio.dispatch({ type: "fullscreen", paneId: "editor" })}
+                      title={edFullscreen ? "恢复代码区大小（Esc）" : "全屏代码区"}
+                      aria-label={edFullscreen ? "恢复editor大小" : "全屏editor"}
+                      className="studio-act-btn"
+                    >
+                      {edFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+                    </button>
+                    {!isMobile && (
+                      <button
+                        type="button"
+                        data-studio-collapse="editor"
+                        onClick={() => studio.dispatch({ type: "collapseSlot", slotId: editorSlot })}
+                        title={edCollapsed ? "展开代码区" : "折叠代码区"}
+                        aria-label={edCollapsed ? "展开editor" : "折叠editor"}
+                        className="studio-act-btn"
+                      >
+                        <EdCollapseIcon className="size-3.5" />
+                      </button>
+                    )}
+                  </>
+                }
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={editorActiveTab === "code"}
+                  data-active={editorActiveTab === "code" ? "true" : undefined}
+                  onClick={() => studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" })}
+                  className="studio-tab-btn"
+                >
+                  <Terminal className="text-primary size-3.5 shrink-0" />
+                  <span className="truncate">{problem ? `${problem.letter || problem.code} · 代码` : "代码"}</span>
+                </button>
+                <div className="inline-flex h-[26px] items-center rounded-[6px] border p-0.5 align-top">
+                  {LANGS.map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => {
+                        setLang(l.id);
+                        studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
+                      }}
+                      disabled={busy}
+                      className={`rounded-[4px] px-2 py-0.5 text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                        lang === l.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
+                {editorDraggedTabIds.map((tabId) => (
+                  <StudioDraggableTabButton
+                    key={tabId}
+                    tabId={tabId}
+                    paneId="editor"
+                    active={editorActiveTab === tabId}
+                    badgeInfo={studio.tabBadges?.[tabId] || null}
+                    drag={studioDrag}
+                    onActivate={(id) => {
+                      if (shouldSuppressTabClick()) return;
+                      studio.dispatch({ type: "activateTab", paneId: "editor", tabId: id });
+                    }}
+                    onMoveTab={onMoveTab}
+                  />
+                ))}
+              </StudioTabHeader>
+
+              <div
+                className="relative min-h-0 flex-1"
+                data-language-mode={analysisMode}
+                style={{ display: !edCollapsed && editorActiveTab === "code" ? "block" : "none" }}
+              >
+                <EditorLagNotice active={monitorLag} />
+                <CodeEditor
+                  provideEditorSource={false}
+                  language={lang}
+                  value={code}
+                  onChange={editCode}
+                  diagnostics={diags}
+                  languageService={languageService}
+                  theme={cp.editorTheme}
+                  getCppContext={() => ({ complete, path: storageKey, std: cp.cppStd, auto: cp.autoCheck })}
+                  getAi={() => loadAiSettings()}
+                  onAiStatus={setAiStatus}
+                  onStatus={setCompletionStatus}
+                  onReady={(editor, monaco) => {
+                    editorApiRef.current = { editor, monaco };
+                    if (editor.getValue() !== codeRef.current) editor.setValue(codeRef.current);
+                    if (editor.getModel().getLanguageId() !== lang) monaco.editor.setModelLanguage(editor.getModel(), lang);
+                  }}
+                  onFocused={() => setKbHidden(false)}
+                  suppressSoftKeyboard={kbVisible && !sysKb}
+                  fontSize={cp.editorFontSize ?? 13}
+                />
+              </div>
+
+              <div
+                data-studio-tab-host="editor"
+                className="min-h-0 flex-1 flex-col overflow-hidden"
+                style={{ display: !edCollapsed && editorActiveTab !== "code" ? "flex" : "none" }}
+              />
+
+              {kbVisible && !edCollapsed && editorActiveTab === "code" && (
+                <CodeKeyboard
+                  editorApi={editorApiRef}
+                  lang={lang}
+                  compact
+                  sysKb={sysKb}
+                  onToggleSysKb={toggleSysKb}
+                  onHide={hideKb}
+                />
+              )}
+
+              {isEdSwapTarget && (
+                <div className="studio-drop-overlay">
+                  <span className="bg-primary text-primary-foreground rounded-[8px] px-3 py-1.5 text-xs font-semibold shadow-md">
+                    松开以交换：{STUDIO_MODULE_LABELS[studioDrag.sourcePane] || studioDrag.sourcePane} ↔ 代码
+                  </span>
+                </div>
+              )}
+            </article>
+            )}
+          </div>
+        )}
+
+        {!isMobile && gridMeta.showRowSplitter && (
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="拖动调整中列上下模块高度"
+            title="拖动调整高度，双击恢复默认"
+            tabIndex={0}
+            data-studio-splitter="row"
+            data-dragging={studioRowDragging ? "true" : undefined}
+            onPointerDown={startStudioRowDrag}
+            onDoubleClick={() => studio.dispatch({ type: "reset", paneId: "editor" })}
+            className="studio-splitter-h"
+            style={{ gridColumn: "3 / 4", gridRow: "2 / 3" }}
+          />
+        )}
+
+        {/* 模拟赛测试用例 / 结果 / 交互终端 / 编译检查 */}
+        {showRunnerCard && (
+          <div
+            className={`min-h-0 min-w-0 flex flex-col ${
+              isMobile ? "flex-1" : isTabletStudio && runnerSlot === "right" ? "studio-drawer-slot" : ""
+            }`}
+            style={isMobile ? undefined : studioSlotGridStyle(runnerSlot)}
+          >
+            {runnerCollapsed && (runnerSlot === "left" || runnerSlot === "right") ? (
+              <button
+                type="button"
+                data-studio-uncollapse="runner"
+                onClick={() => studio.dispatch({ type: "collapseSlot", slotId: runnerSlot, force: false })}
+                title="点击展开测试用例与终端"
+                aria-label="展开测试用例与终端"
+                className="studio-collapsed-strip"
+              >
+                <CheckSquare className="text-emerald-600 size-4" />
+                <span className="studio-v-label">测试用例</span>
+                <ChevronRight className="size-3.5" />
+              </button>
+            ) : (
+            <StudioPane
+              paneId="runner"
+              slotId={runnerSlot}
+              tabIds={runnerTabIds}
+              activeTab={runnerActiveTab}
+              tabBadges={studio.tabBadges}
+              onTabChange={(id) => {
+                studio.dispatch({ type: "activateTab", paneId: "runner", tabId: id });
+                if (id === "cases" || id === "result") setMode("samples");
+                else if (id === "terminal") setMode("interactive");
+                else if (id === "problems") setMode("check");
+              }}
+              onMoveTab={onMoveTab}
+              onSwapModules={onSwapModules}
+              fullscreen={runFullscreen}
+              onToggleFullscreen={(id) => studio.dispatch({ type: "fullscreen", paneId: id })}
+              onReset={!isMobile ? (id) => studio.dispatch({ type: "reset", paneId: id }) : undefined}
+              collapseDirection={collapseDirForSlot(runnerSlot)}
+              collapsed={runnerCollapsed}
+              onToggleCollapse={() => studio.dispatch({ type: "collapseSlot", slotId: runnerSlot })}
+              className="flex-1"
+            />
+            )}
+          </div>
+        )}
+
+        <StudioTabPortal tabId="cases" hostPane={paneOfTab(studio.layout, "cases")} active={isTabActiveInHost("cases")} className="overflow-hidden">
+          <StudioTestCasesView
+            filePath={storageKey}
+            set={{ cases: effectiveSamples }}
+            onChangeCases={(nextCases) => {
+              setSampleCases(nextCases);
+              scheduleSamples(() => saveSampleCases(storageKey, nextCases));
+            }}
+            results={cases}
+            runningIdx={busy ? -1 : null}
+            onRunAll={() => {
+              studio.dispatch({ type: "activateTab", paneId: "editor", tabId: "code" });
+              studio.dispatch({ type: "activateTabAndReveal", tabId: "result" });
+              doRun("samples");
+            }}
+          />
+        </StudioTabPortal>
+
+        <StudioTabPortal tabId="result" hostPane={paneOfTab(studio.layout, "result")} active={isTabActiveInHost("result")} className="overflow-hidden">
+          <StudioTestResultsView
+            judge={judge}
+            cases={effectiveSamples}
+            results={cases}
+            runningIdx={busy ? -1 : null}
+            stage={stage}
+            onRunAll={() => doRun("samples")}
+            onStop={stopRun}
+            onClearResults={() => setCases([])}
+          />
+        </StudioTabPortal>
+
+        <StudioTabPortal tabId="terminal" hostPane={paneOfTab(studio.layout, "terminal")} active={isTabActiveInHost("terminal")} className="overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
+            <pre
+              ref={consoleRef}
+              aria-label="编译日志"
+              className="min-h-0 flex-1 overflow-auto rounded-md border bg-background p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap"
+            >
+              {consoleText || "点击「运行」启动交互程序。\n"}
+            </pre>
+            <div className="flex items-center gap-1.5">
+              <input
+                value={inputLine}
+                onChange={(e) => setInputLine(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && runState === "waiting-input") sendInput();
+                }}
+                disabled={runState !== "waiting-input"}
+                placeholder={runState === "waiting-input" ? "程序正在等待输入…" : "运行后此处可向程序喂输入"}
+                className="min-w-0 flex-1 rounded-md border bg-background px-2.5 py-1.5 font-mono text-xs outline-none focus:border-primary/60 disabled:opacity-50"
+              />
+              <Button size="sm" variant="secondary" className="h-7 px-2.5 text-xs" disabled={runState !== "waiting-input"} onClick={sendInput}>
+                发送
+              </Button>
+              <Button size="sm" variant="ghost" className="h-7 px-2 text-xs text-muted-foreground" disabled={runState !== "waiting-input"} onClick={sendEof}>
+                EOF
+              </Button>
+            </div>
+          </div>
+        </StudioTabPortal>
+
+        <StudioTabPortal tabId="problems" hostPane={paneOfTab(studio.layout, "problems")} active={isTabActiveInHost("problems")} className="overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col p-3">
+            <pre
+              aria-label="编译检查日志"
+              className="min-h-0 flex-1 overflow-auto rounded-md border bg-background p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap"
+            >
+              {diags.length
+                ? diags.map((d) => `第 ${d.line} 行 [${d.severity}] ${d.message}`).join("\n")
+                : consoleText || "点击「检查」运行语法与编译检查（行内 Error Lens 实时标红/标黄）。\n"}
+            </pre>
+          </div>
+        </StudioTabPortal>
+
+        {helpOpen && (
+          <ShortcutsHelp
+            open={helpOpen}
+            onClose={() => setHelpOpen(false)}
+            platform={detectPlatform()}
+            enabled={cp?.keymap !== false}
+          />
+        )}
+      </div>,
+      studioSlot,
+    );
+  }
+
+  if (!portalRoot) return null;
   // 移动端布局：'cover' 全屏覆盖来回切换 | 'split' 上下分屏 | null 桌面并排
   const mobileMode =
     isMobile && open ? (cp.mobileLayout === "split" ? "split" : "cover") : null;

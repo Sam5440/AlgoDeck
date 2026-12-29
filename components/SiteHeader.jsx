@@ -15,9 +15,10 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { SettingsGearButton, ThemeToggleButton } from '@/components/settings';
+import { LayoutToggleGroup, SettingsGearButton, ThemeToggleButton, useSettings } from '@/components/settings';
 import { resetCurrentList } from '@/components/usePagedQuery';
 import { HOME_REFRESH_EVENT } from '@/lib/home-refresh.mjs';
+import { normalizeUiLayout } from '@/lib/studio-layout.mjs';
 import GithubMark from '@/components/GithubMark';
 
 const GITHUB_URL = 'https://github.com/Sam5440/ac.isam.top';
@@ -40,9 +41,17 @@ const MORE_NAV = [
 
 export default function SiteHeader() {
   const pathname = usePathname();
-  // 编译器/IDE 只在题目页存在（题目页挂载 ProblemIde，模拟赛题目页挂 CompilerDock）；
-  // 开合状态经 body.compiler-open 同步（面板是唯一写方，这里只读）。
-  const dockAvailable = pathname.startsWith('/problems/') || /^\/contests\/sim\/[^/]+\/problems\/[^/]+\/?$/.test(pathname);
+  const { settings } = useSettings();
+  const uiLayout = normalizeUiLayout(settings?.uiLayout);
+  const isProblemPath =
+    pathname.startsWith('/problems/') ||
+    /^\/contests\/sim\/[^/]+\/problems\/[^/]+\/?$/.test(pathname) ||
+    /^\/contests\/private\/[^/]+\/problems\/[^/]+\/?$/.test(pathname);
+  const studioProblem = uiLayout === 'studio' && isProblemPath;
+  // 编译器/IDE 按钮在经典布局下的题目页显示；工作台布局下 IDE 已常驻中央面板，不重复显示滑出按钮。
+  const dockAvailable =
+    !studioProblem &&
+    (pathname.startsWith('/problems/') || /^\/contests\/sim\/[^/]+\/problems\/[^/]+\/?$/.test(pathname));
   const dockLabel = pathname.startsWith('/problems/') ? 'IDE' : '编译器';
   const [dockOpen, setDockOpen] = useState(false);
   // 「更多」下拉（轻量 popover：useState + 点击外部/ Esc 关闭，无新依赖）
@@ -50,10 +59,10 @@ export default function SiteHeader() {
   const moreRef = useRef(null);
 
   // 顺序：⌘J 提示 → 域名 ac.isam.top → 「AC 题库」→「编译器」文字（留图标）
-  // →「GitHub」文字 → GitHub 图标（收进「更多」）→ AC 图标
+  // →「GitHub」文字 → 布局切换文字（留图标）→ GitHub 图标（收进「更多」）→ AC 图标
   // → 最后导航入口从右往左依次收进「更多」。
   const ALL_NAV = [...NAV, ...MORE_NAV];
-  const STEPS = ['kbd', 'domain', 'name', 'compilerLabel', 'ghText', 'ghIcon', 'acIcon', ...ALL_NAV.map(() => 'fold')];
+  const STEPS = ['kbd', 'domain', 'name', 'compilerLabel', 'ghText', 'layoutLabel', 'ghIcon', 'acIcon', ...ALL_NAV.map(() => 'fold')];
   const [level, setLevel] = useState(0);
   const applied = STEPS.slice(0, level);
   const has = (k) => applied.includes(k);
@@ -68,18 +77,19 @@ export default function SiteHeader() {
     setLevel(0);
     setTick((t) => t + 1);
   };
-  // 页面切换导致编译器按钮出现/消失 → 重新测量（跳过首次挂载）
-  const prevDock = useRef(dockAvailable && dockLabel);
+  // 页面切换或布局切换导致按钮宽度变化 → 重新测量（跳过首次挂载）
+  const prevDock = useRef(`${dockAvailable}:${dockLabel}:${studioProblem}`);
   useLayoutEffect(() => {
-    const dock = dockAvailable && dockLabel;
+    const dock = `${dockAvailable}:${dockLabel}:${studioProblem}`;
     if (prevDock.current === dock) return;
     prevDock.current = dock;
     remeasure();
-  }, [dockAvailable, dockLabel]);
-  // 顶栏宽度变化 → 重新测量
+  }, [dockAvailable, dockLabel, studioProblem]);
+  // 顶栏宽度变化 → 重新测量（含从 studioProblem=true 切回 classic 首次挂载 DOM 时）
   useLayoutEffect(() => {
+    if (studioProblem) return undefined;
     const row = rowRef.current;
-    if (!row) return;
+    if (!row) return undefined;
     let last = row.clientWidth;
     const ro = new ResizeObserver(() => {
       const width = row.clientWidth;
@@ -90,8 +100,9 @@ export default function SiteHeader() {
     });
     ro.observe(row);
     return () => ro.disconnect();
-  }, []);
+  }, [studioProblem]);
   useLayoutEffect(() => {
+    if (studioProblem) return;
     const box = navBoxRef.current;
     const inner = navInnerRef.current;
     const row = rowRef.current;
@@ -134,7 +145,7 @@ export default function SiteHeader() {
     } else if (level < STEPS.length) {
       setLevel(level + 1);
     }
-  }, [level, tick, dockAvailable, visibleCount]);
+  }, [level, tick, dockAvailable, visibleCount, studioProblem]);
   const shownNav = ALL_NAV.slice(0, visibleCount);
   const overflowNav = ALL_NAV.slice(visibleCount);
   const isActive = (href) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
@@ -182,30 +193,37 @@ export default function SiteHeader() {
   const toggleCompiler = () => {
     window.dispatchEvent(new CustomEvent('ysc-compiler-toggle'));
   };
+  if (studioProblem) return null;
+
   return (
-    <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur">
-      <div ref={rowRef} className="mx-auto flex h-14 w-full max-w-6xl items-center gap-3 px-4 sm:gap-6">
+    <header className="border-border bg-card/90 sticky top-0 z-50 border-b backdrop-blur">
+      <div
+        ref={rowRef}
+        className={`mx-auto flex w-full items-center gap-2 sm:gap-4 ${
+          studioProblem ? 'h-12 max-w-none px-3' : 'h-[52px] max-w-6xl px-3 sm:px-4'
+        }`}
+      >
         {/* 品牌区不收缩：由上方 level 逐级隐藏域名 / 站名 / 图标，而不是 truncate 成「AC …」 */}
         {!(has('name') && has('acIcon')) && (
-          <Link href="/" prefetch={false} onNavigate={onNavigate('/')} className="flex shrink-0 items-center gap-2.5" title="AC 题库 ac.isam.top" aria-label="AC 题库首页">
+          <Link href="/" prefetch={false} onNavigate={onNavigate('/')} className="flex shrink-0 items-center gap-2" title="AC 题库 ac.isam.top" aria-label="AC 题库首页">
             {!has('acIcon') && (
-              <span className="bg-primary text-primary-foreground grid size-7 shrink-0 place-items-center rounded-md text-[13px] font-bold">
+              <span className="bg-foreground text-background grid size-7 shrink-0 place-items-center rounded-[6px] text-[12px] font-extrabold tracking-tight">
                 AC
               </span>
             )}
             {!has('name') && (
-              <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight">
-                AC 题库{!has('domain') && <span className="text-muted-foreground"> ac.isam.top</span>}
+              <span className="whitespace-nowrap text-[14px] font-semibold tracking-tight">
+                AC 题库{!has('domain') && <span className="text-muted-foreground font-normal"> ac.isam.top</span>}
               </span>
             )}
           </Link>
         )}
         {/* 导航区：占据品牌与右侧按钮簇之间的全部空间；放不下的入口收进「更多」 */}
-        <div ref={navBoxRef} className="ml-2 flex min-w-0 flex-1 items-center sm:relative">
+        <div ref={navBoxRef} className="ml-1 flex min-w-0 flex-1 items-center sm:relative">
           <div ref={navInnerRef} className="flex w-max shrink-0 items-center">
-          <nav className="flex min-w-0 items-center gap-1 whitespace-nowrap" aria-label="站点导航">
+          <nav className="flex min-w-0 items-center gap-0.5 whitespace-nowrap" aria-label="站点导航">
             {shownNav.map((item) => (
-              <Button key={item.href} asChild variant="ghost" size="sm">
+              <Button key={item.href} asChild variant="ghost" size="sm" className={isActive(item.href) ? 'bg-accent/80 text-foreground font-semibold' : ''}>
                 <Link href={item.href} prefetch={false} onNavigate={onNavigate(item.href)} className={isActive(item.href) ? 'text-foreground' : 'text-muted-foreground'}>
                   {item.label}
                 </Link>
@@ -273,7 +291,7 @@ export default function SiteHeader() {
           )}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           {dockAvailable && (
             <Button
               size="sm"
@@ -288,10 +306,11 @@ export default function SiteHeader() {
               {!has('kbd') && <kbd>⌘ J</kbd>}
             </Button>
           )}
+          <LayoutToggleGroup compact={has('layoutLabel')} />
           <ThemeToggleButton />
           <SettingsGearButton />
           {!ghInMore && (
-            <Button asChild size="sm" className={has('ghText') ? 'px-2.5' : undefined}>
+            <Button asChild size="sm" variant="outline" className={has('ghText') ? 'px-2' : undefined}>
               <a href={GITHUB_URL} target="_blank" rel="noreferrer" title="本站仓库：Sam5440/ac.isam.top" aria-label="GitHub 仓库">
                 <GithubMark className="size-3.5" />
                 {!has('ghText') && <span>GitHub</span>}

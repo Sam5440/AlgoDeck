@@ -25,20 +25,20 @@ export default function ToastHost() {
 
   return (
     <div
-      className="pointer-events-none fixed right-4 bottom-4 z-[90] flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2"
+      className="pointer-events-none fixed top-14 left-1/2 z-[140] flex w-[min(360px,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-1.5 md:top-auto md:bottom-11 md:left-4 md:translate-x-0"
       role="status"
       aria-live="polite"
     >
-      {items.map((t) => {
+      {items.slice(-2).map((t) => {
         const { Icon, cls } = KIND_META[t.kind] || KIND_META.info;
         return (
           <div
             key={t.id}
-            className="toast-in pointer-events-auto relative overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg"
+            className="toast-in pointer-events-auto relative overflow-hidden rounded-[10px] border bg-popover text-popover-foreground shadow-lg"
           >
             <button
               type="button"
-              className="flex w-full items-start gap-2.5 px-3.5 py-3 text-left text-[13px] leading-5"
+              className="flex w-full items-start gap-2 px-3 py-2 text-left text-xs leading-5"
               onClick={() => dismiss(t.id)}
             >
               <Icon className={`mt-0.5 size-4 shrink-0 ${cls}`} aria-hidden />

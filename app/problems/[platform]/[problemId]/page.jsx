@@ -19,6 +19,7 @@ import ProblemViewShell, {
   ProblemTopBar,
 } from '@/components/ProblemViewShell';
 import ProblemIde from '@/components/ide/ProblemIde';
+import StudioProblemShell from '@/components/studio/StudioProblemShell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -66,14 +67,20 @@ export default async function ProblemPage({ params }) {
   const contestForClient = problemsList.length > 1 ? { problemsList } : null;
 
   const segments = pairSegments(prob.statementMd, prob.statementZhMd);
-
-  return (
-    <ProblemViewShell
-      motionGroup={contest ? `${platform}:${contest.id}` : null}
-      motionPosition={problemsList.findIndex((item) => item.id === prob.id)}
-      rail={contestForClient && <ProblemLetterRail contest={contestForClient} current={prob} />}
-    >
-      {/* 题目页内嵌 IDE：完整复用 /ide（右半屏），自动建题目工作区与 Markdown 存档 */}
+  const chatProblem = {
+    id: prob.id,
+    platform,
+    index: prob.index,
+    title: prob.title,
+    titleZh: prob.titleZh ?? null,
+    statementMd: prob.statementMd ?? '',
+    samples: prob.samples ?? [],
+    timeLimitMs: prob.timeLimitMs ?? null,
+    memoryLimitMb: prob.memoryLimitMb ?? null,
+    url: prob.url,
+  };
+  const ideMount = (
+    <>
       <ProblemIde
         problemData={prob}
         contest={contest ? { id: contest.id, title: contest.title, titleZh: contest.titleZh ?? null } : null}
@@ -86,23 +93,6 @@ export default async function ProblemPage({ params }) {
           titleZh: prob.titleZh ?? null,
         }}
       />
-      {/* AI 对话悬浮窗（右下角，可在设置中关闭） */}
-      <AiFab
-        problem={{
-          id: prob.id,
-          platform,
-          index: prob.index,
-          title: prob.title,
-          titleZh: prob.titleZh ?? null,
-          statementMd: prob.statementMd ?? '',
-          samples: prob.samples ?? [],
-          timeLimitMs: prob.timeLimitMs ?? null,
-          memoryLimitMb: prob.memoryLimitMb ?? null,
-          url: prob.url,
-        }}
-      />
-
-      {/* 浏览历史埋点：停留时长 + 最近判题状态（lib/view-history） */}
       <ViewHistoryTracker
         platform={platform}
         problemId={prob.id}
@@ -113,6 +103,43 @@ export default async function ProblemPage({ params }) {
         contestTitleZh={contest?.titleZh ?? null}
         url={prob.url}
       />
+    </>
+  );
+  const copyrightNote = `题面与样例版权归 ${p?.label} 及出题人所有；中文翻译由 AI 生成（${prob.translateModel || 'CI 管线'}），${
+    prob.statementPdf
+      ? '原始 PDF 题面经 AI 识别整理与翻译，识别结果不一定准确，请以原题 PDF 题面为准。'
+      : '如有出入请以原文为准。'
+  }`;
+
+  return (
+    <StudioProblemShell
+      platform={platform}
+      problem={prob}
+      current={prob}
+      contestHref={contestHref}
+      contestTitle={contestTitle}
+      problemsList={problemsList}
+      segments={segments}
+      originProps={{
+        platform,
+        problemId: prob.id,
+        contestId: prob.contestId,
+        index: prob.index,
+        url: prob.url,
+      }}
+      chatProblem={chatProblem}
+      metaStartTime={contest?.startTime}
+      copyrightNote={copyrightNote}
+      trackers={ideMount}
+    >
+      <ProblemViewShell
+        motionGroup={contest ? `${platform}:${contest.id}` : null}
+        motionPosition={problemsList.findIndex((item) => item.id === prob.id)}
+        rail={contestForClient && <ProblemLetterRail contest={contestForClient} current={prob} />}
+      >
+        {ideMount}
+        {/* AI 对话悬浮窗（经典布局左下角入口，可在设置中关闭） */}
+        <AiFab problem={chatProblem} />
 
       <Button asChild variant="ghost" size="sm">
         <Link href={contestHref || '/problems'} className="text-muted-foreground">
@@ -247,12 +274,9 @@ export default async function ProblemPage({ params }) {
       />
 
       <p className="text-muted-foreground px-1 text-[11px] leading-5">
-        题面与样例版权归 {p?.label} 及出题人所有；中文翻译由 AI 生成（
-        {prob.translateModel || 'CI 管线'}），
-        {prob.statementPdf
-          ? '原始 PDF 题面经 AI 识别整理与翻译，识别结果不一定准确，请以原题 PDF 题面为准。'
-          : '如有出入请以原文为准。'}
+        {copyrightNote}
       </p>
-    </ProblemViewShell>
+      </ProblemViewShell>
+    </StudioProblemShell>
   );
 }

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { listVaultContests } from '../lib/private-data.mjs';
 import { encryptVaultPayload, normalizeVaultPayload, vaultFileHref } from '../lib/private-vault.mjs';
@@ -84,6 +85,7 @@ try {
     await page.locator(`nav[aria-label="本比赛题目"] a[href="${problemPath(index)}"]`).click();
   };
   const unlock = page.getByPlaceholder('输入密码…');
+  await page.addInitScript(classicLayoutInit);
   await page.goto(problemPath('A'));
   await unlock.fill(password);
   assert.equal(await page.locator('[data-problem-meta-card]').count(), 0, '解锁前不显示私有题目信息');

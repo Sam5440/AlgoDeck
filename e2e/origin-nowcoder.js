@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:3000');
@@ -75,6 +76,7 @@ try {
 
   const page = await context.newPage();
   await page.addInitScript(mockBridge);
+  await page.addInitScript(classicLayoutInit);
   await page.goto(problem, { waitUntil: 'domcontentloaded' });
   const panel = page.locator('[data-origin-panel][data-bridge-ready="true"]');
   const language = panel.locator('select[aria-label="原站提交语言"]');

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { CP_SETTINGS_KEY } from '../lib/compiler/cp-settings.js';
 import { simProblemHref } from '../lib/sim-contest.mjs';
@@ -28,6 +29,7 @@ try {
       return monaco.editor.getModelMarkers({ owner: 'compiler', resource: editor.getModel().uri });
     };
   }, { settings: CP_SETTINGS_KEY, version: VERSION_SEEN_KEY });
+  await page.addInitScript(classicLayoutInit);
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   const panel = page.locator('#compiler-panel');
   const switchTo = async (language) => {

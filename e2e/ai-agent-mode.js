@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 
+import { classicLayoutInit } from './_classic-layout.js';
 /**
  * AI 面板「对话 / Agent」模式回归：
  *  1. 面板内可切换模式，且模型下拉列出设置里该服务商的模型、选中后写回 aiAssign.chat.model；
@@ -59,6 +60,7 @@ await context.route("**/api/ai/proxy", async (route) => {
 });
 
 try {
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/codeforces/1582F1`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(2500);
 

@@ -3,15 +3,19 @@ import assert from 'node:assert/strict';
 import {
   MAX_MESSAGES,
   MAX_SESSIONS,
-  clearAllChats,
+  baseChatScope,
   chatGroups,
+  chatSourceOf,
+  clearAllChats,
   updateChatGroup,
   createSession,
   deleteSession,
   loadActiveMessages,
   loadSessions,
+  migrateLegacyChatScope,
   renameSession,
   saveSessions,
+  scopedChatId,
 } from '../lib/chat-store.js';
 
 /** lib/chat-store.js 多会话存储：迁移 / 上限 / 增删改（注入 store，无 window）。 */
@@ -144,4 +148,68 @@ test('clearAllChats: 双前缀全清并计数', () => {
   assert.equal(n, 2);
   assert.equal(st.getItem('stmt-other'), 'keep');
   assert.equal(st.getItem('stmt-chat-v1-a'), null);
+});
+
+test('来源作用域：解析、生成与非法后缀回落', () => {
+  assert.equal(baseChatScope('abc001_1::inline'), 'abc001_1');
+  assert.equal(baseChatScope('abc001_1'), 'abc001_1');
+  assert.equal(chatSourceOf('abc001_1::inline'), 'inline');
+  assert.equal(chatSourceOf('abc001_1::deepseek'), 'deepseek');
+  assert.equal(chatSourceOf('abc001_1::other'), null);
+  assert.equal(chatSourceOf('abc001_1'), null);
+  assert.equal(scopedChatId('abc001_1', 'inline'), 'abc001_1::inline');
+  assert.equal(scopedChatId('abc001_1::inline', 'deepseek'), 'abc001_1::deepseek');
+  assert.equal(scopedChatId('global', 'other'), 'global');
+});
+
+test('旧版按题会话迁移到指定来源作用域，不覆盖已有目标', () => {
+  const st = fakeStore();
+  st.setItem('stmt-chat-sessions-v1-abc001_1', JSON.stringify({ activeId: 'a', sessions: [{ id: 'a', messages: [msg('user', '旧回答')] }] }));
+  assert.equal(migrateLegacyChatScope('abc001_1', 'deepseek', st), true);
+  assert.equal(st.getItem('stmt-chat-sessions-v1-abc001_1'), null);
+  assert.equal(loadSessions('abc001_1::deepseek', st).sessions[0].messages[0].content, '旧回答');
+  // 目标已有时不覆盖
+  st.setItem('stmt-chat-sessions-v1-abc001_1', JSON.stringify({ activeId: 'b', sessions: [{ id: 'b', messages: [msg('user', '新回答')] }] }));
+  assert.equal(migrateLegacyChatScope('abc001_1', 'deepseek', st), false);
+  assert.equal(loadSessions('abc001_1::deepseek', st).sessions[0].messages[0].content, '旧回答');
+  assert.equal(migrateLegacyChatScope('abc001_1', 'inline', st), true);
+  assert.equal(loadSessions('abc001_1::inline', st).sessions[0].messages[0].content, '新回答');
+});
+
+test('旧版单会话迁移到来源作用域后保留旧键', () => {
+  const st = fakeStore();
+  st.setItem('stmt-chat-v1-abc001_1', JSON.stringify([msg('user', '旧单会话')]));
+  assert.equal(migrateLegacyChatScope('abc001_1', 'inline', st), true);
+  assert.equal(st.getItem('stmt-chat-v1-abc001_1'), null);
+  assert.equal(st.getItem('stmt-chat-v1-abc001_1::inline'), JSON.stringify([msg('user', '旧单会话')]));
+  assert.equal(loadSessions('abc001_1::inline', st).sessions[0].messages[0].content, '旧单会话');
+});
+
+test('对话来源隔离：DeepSeek 与站内 AI 会话、分组标题和书签互不混排', () => {
+  const st = fakeStore();
+  createSession('abc001_1::deepseek', 'D 会话', st);
+  createSession('abc001_1::inline', 'I 会话', st);
+  const path = `/a/chat/s/${crypto.randomUUID()}`;
+  updateChatGroup('abc001_1::deepseek', { problem: { id: 'abc001_1', platform: 'atcoder', title: 'A+B' }, path }, st);
+  const deepseekGroups = chatGroups('abc001_1::deepseek', st);
+  const inlineGroups = chatGroups('abc001_1::inline', st);
+  assert.deepEqual(deepseekGroups.map((g) => g.scope), ['abc001_1::deepseek']);
+  assert.deepEqual(inlineGroups.map((g) => g.scope), ['abc001_1::inline']);
+  assert.equal(deepseekGroups[0].title, 'A+B');
+  assert.ok(deepseekGroups[0].items.some((item) => item.path === path));
+  assert.equal(inlineGroups[0].title, 'A+B');
+  assert.ok(!inlineGroups[0].items.some((item) => item.path === path));
+  assert.equal(inlineGroups[0].items.some((item) => item.title === 'I 会话'), true);
+  assert.equal(deepseekGroups[0].items.some((item) => item.title === 'D 会话'), true);
+  // 分组元数据按基础题号共享存储键
+  assert.ok(st.getItem('stmt-chat-group-v1-abc001_1'));
+});
+
+test('旧版未分来源的对话在 DeepSeek 历史可见，在站内 AI 历史不可见', () => {
+  const st = fakeStore();
+  st.setItem('stmt-chat-v1-abc001_1', JSON.stringify([msg('user', '旧版对话')]));
+  const deepseek = chatGroups('abc001_1::deepseek', st);
+  assert.deepEqual(deepseek.map((g) => g.scope), ['abc001_1::deepseek']);
+  assert.equal(deepseek[0].items[0].messages[0].content, '旧版对话');
+  assert.equal(chatGroups('abc001_1::inline', st).length, 0);
 });

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 /**
@@ -37,6 +38,7 @@ try {
   const page = await problemCtx.newPage();
   page.on('pageerror', (e) => issues.push(`problem: ${e.message}`));
 
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/codeforces/2289B`, { waitUntil: 'networkidle' });
   await waitEditor(page);
   // 首次打开：题目工作区自动铺开 B.cpp + B.md
@@ -74,6 +76,7 @@ try {
   assert.ok(afterAllClosed[0].includes('B.cpp'), `只应恢复 B.cpp：${JSON.stringify(afterAllClosed)}`);
 
   // 换一道没打开过的题：仍会自动铺开它的 .cpp / .md
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/codeforces/2289C`, { waitUntil: 'networkidle' });
   await waitEditor(page);
   await page.waitForFunction(
@@ -93,6 +96,7 @@ try {
   const ideCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const ide = await ideCtx.newPage();
   ide.on('pageerror', (e) => issues.push(`ide: ${e.message}`));
+  await ide.addInitScript(classicLayoutInit);
   await ide.goto(`${base}/ide`, { waitUntil: 'networkidle' });
   await waitEditor(ide);
   await ide.waitForTimeout(1500);

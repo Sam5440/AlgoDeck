@@ -23,6 +23,11 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 page.on('pageerror', (e) => issues.push(e.message));
+await page.addInitScript(() => {
+  try {
+    localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 10, dismissed: true }));
+  } catch {}
+});
 page.on('console', (m) => {
   // 本地没有 Vercel 分析脚本（404）与它的 beacon（连接被断），不算页面问题。
   if (m.type() === 'error' && !/Failed to load resource|Vercel/.test(m.text())) issues.push(m.text());
@@ -86,6 +91,11 @@ assert.equal(share.includes(password), false, '链接里不应出现明文密码
 const fresh = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const freshPage = await fresh.newPage();
 freshPage.on('pageerror', (e) => issues.push(e.message));
+await freshPage.addInitScript(() => {
+  try {
+    localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 10, dismissed: true }));
+  } catch {}
+});
 await freshPage.goto(share, { waitUntil: 'networkidle' });
 await freshPage.waitForSelector(`a[href="/contests/private/${contestId}/problems/A"]`, { timeout: 20000 });
 assert.equal(await freshPage.getByPlaceholder('输入密码…').count(), 0);

@@ -33,15 +33,15 @@ export default function SubmissionTable({ rows, refresh, platform, urls, connect
         <h3 className="flex items-center gap-1.5 font-medium"><History className="text-muted-foreground size-3.5" />本站提交记录</h3>
         <span className="text-muted-foreground">本机 · 本题 {rows.length} 条</span>
       </div>
-      <div className="max-h-72 overflow-auto border-t">
-        <table aria-label="本站提交记录" className="w-full text-left whitespace-nowrap tabular-nums">
-          <thead className="bg-muted text-muted-foreground sticky top-0 z-10 [&_th]:px-3 [&_th]:py-2 [&_th]:font-medium">
+      <div className="max-h-72 overflow-x-auto overflow-y-auto border-t">
+        <table aria-label="本站提交记录" className="w-full text-left text-[11px] whitespace-nowrap tabular-nums">
+          <thead className="bg-muted text-muted-foreground sticky top-0 z-10 [&_th]:px-2 [&_th]:py-1.5 [&_th]:font-medium">
             <tr><th>提交号</th><th>评测状态</th><th>查询</th><th>提交时间</th><th>语言</th><th>长度</th><th>耗时</th><th>内存</th></tr>
           </thead>
           <tbody className="divide-y" aria-live="polite">
-            {!rows.length && <tr><td className="text-muted-foreground px-3 py-4" colSpan={8}>暂无记录，使用「一键提交」后显示。</td></tr>}
+            {!rows.length && <tr><td className="text-muted-foreground px-2.5 py-3" colSpan={8}>暂无记录，使用「一键提交」后显示。</td></tr>}
             {rows.map((row) => (
-              <tr key={row.key} data-submission-id={row.submissionId || undefined} className="hover:bg-muted/40 [&_td]:px-3 [&_td]:py-2">
+              <tr key={row.key} data-submission-id={row.submissionId || undefined} className="hover:bg-muted/40 [&_td]:px-2 [&_td]:py-1.5">
                 <td>{row.submissionId || row.state === 'unknown' ? (
                   <a className="text-primary font-medium hover:underline" target="_blank" rel="noreferrer" href={submissionUrl(platform, urls, row.submissionId)}>
                     {row.submissionId ? `#${row.submissionId}` : '原站核对'}

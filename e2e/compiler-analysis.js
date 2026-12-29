@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 const base = new URL(process.env.BASE_URL || 'http://localhost:3000');
@@ -40,6 +41,7 @@ try {
     };
   });
   const openEditor = async (url) => {
+    await page.addInitScript(classicLayoutInit);
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__ysMonaco?.editor.getModel()?.getLanguageId() === 'cpp');
     await page.locator('.monaco-editor .view-lines').first().waitFor();

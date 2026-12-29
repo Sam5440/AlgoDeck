@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from "playwright";
 
 /**
@@ -21,6 +22,7 @@ const check = (name, cond, detail = "") => {
 };
 
 try {
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/codeforces/1582F1`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(3500);
   const opener = page.getByTitle(/打开IDE工作区/).first();

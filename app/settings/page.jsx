@@ -22,7 +22,7 @@ import { ArrowLeft, Bot, Code2, HardDrive, Languages, LayoutDashboard, Palette }
 
 import HomeLayoutSection from '@/components/settings/HomeLayoutSection';
 
-import { CustomCssBlock, IdeThemeBindingRow, ThemeGallery } from '@/components/settings/AppearanceSection';
+import { CustomCssBlock, IdeThemeBindingRow, ThemeGallery, UiLayoutRow } from '@/components/settings/AppearanceSection';
 import { ModuleAssignments, ProviderList, SettingsIO } from '@/components/settings/AiProviderSection';
 import AiOverviewBar from '@/components/settings/AiOverviewBar';
 import TranslationSection from '@/components/settings/TranslationSection';
@@ -91,6 +91,9 @@ function SectionBody({ id }) {
     case 'appearance':
       return (
         <div className="space-y-6">
+          <Group title="布局模式">
+            <UiLayoutRow />
+          </Group>
           <Group title="主题">
             <ThemeGallery />
           </Group>

@@ -15,6 +15,11 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 900 
 const page = await context.newPage();
 const issues = [];
 page.on('pageerror', (e) => issues.push(e.message));
+await page.addInitScript(() => {
+  try {
+    localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 10, dismissed: true }));
+  } catch {}
+});
 
 const splitMetrics = () =>
   page.evaluate(() => {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
@@ -40,6 +41,7 @@ try {
   const open = panel.getByRole('button', { name: '打开原题网页' });
 
   // 1. 商店包默认已开启全站同步：首次进入直接显示「同步登录态」，点「打开原题网页」直接加载不弹确认窗
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${site}/problems/nowcoder/nc141882pa`);
   await sync.waitFor();
   assert.equal(await isOpen(), false);
@@ -50,6 +52,7 @@ try {
 
   // 2. 打开扩展弹窗确认默认开启状态（拍摄亮/暗截图），并验证主动关闭登录兼容
   const first = await context.newPage();
+  await first.addInitScript(classicLayoutInit);
   await first.goto(popupURL);
   await first.getByRole('button', { name: '关闭登录兼容' }).waitFor();
   for (const colorScheme of ['light', 'dark']) {
@@ -71,6 +74,7 @@ try {
 
   async function openConsentView() {
     const view = await context.newPage();
+    await view.addInitScript(classicLayoutInit);
     await view.goto(popupURL);
     await view.getByRole('button', { name: '同意并开启' }).waitFor();
     return view;
@@ -99,6 +103,7 @@ try {
 
   // 4. 校验扩展选项页默认全开状态与 DeepSeek 开关可独立关闭并持久化
   const opts = await context.newPage();
+  await opts.addInitScript(classicLayoutInit);
   await opts.goto(optionsURL);
   await opts.locator('#globalCookie').waitFor();
   assert.equal(await opts.locator('#globalCookie').isChecked(), true);

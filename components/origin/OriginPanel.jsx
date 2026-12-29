@@ -650,12 +650,12 @@ function ProblemOriginPanel({
             : 'pending'
           : 'none'
       }
-      className="overflow-hidden"
+      className="@container overflow-hidden"
     >
-      <CardHeader className="gap-3 space-y-0 border-b p-3 sm:p-5">
+      <CardHeader className="gap-3 space-y-0 border-b p-3 @md:p-4">
             <div className="flex flex-wrap items-center gap-2">
               <Globe className="text-primary size-4 shrink-0" />
-              <CardTitle className="text-base">原站完整网页与站内提交</CardTitle>
+              <CardTitle className="text-sm @md:text-base">原站完整网页与站内提交</CardTitle>
               <Badge variant="secondary" className="gap-1.5 font-normal">
                 <span className={`size-1.5 rounded-full ${platformMeta?.dot || 'bg-primary'}`} />
                 {urls.label}
@@ -692,7 +692,7 @@ function ProblemOriginPanel({
                 </Badge>
               )}
               <CaptchaBadge captcha={captcha} onLocate={locateCaptcha} />
-              <ExtensionActions className="ml-auto" />
+              <ExtensionActions className="w-full @xl:ml-auto @xl:w-auto" />
             </div>
         <SubmissionTable rows={submissions.rows} refresh={submissions.refresh} platform={platform} urls={urls} connected={Boolean(bridge)} />
         {versionDiff?.hasUpdate ? (
@@ -994,15 +994,15 @@ function ProblemOriginPanel({
             </div>
           )
         ) : (
-          <div className="space-y-4 p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-4 p-4 @md:p-5">
+            <div className="flex flex-col items-start justify-between gap-3 @lg:flex-row">
               <div className="min-w-0 flex-1 space-y-1.5">
-                <p className="text-sm font-medium">连接扩展后，可以在这里查看 {urls.label} 原题并提交代码</p>
+                <p className="text-sm font-medium leading-snug">连接扩展后，可以在这里查看 {urls.label} 原题并提交代码</p>
                 <p className="text-muted-foreground text-xs leading-relaxed">
                   用上方「Edge 商店安装 / 更新」安装「AC 题库 · 原站内嵌与一键提交」，或点上方「手动下载扩展包」按下面步骤手动安装。安装后刷新本页。
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <Button type="button" size="sm" variant="outline" onClick={probeExtension}>
                   <RefreshCw className="size-3.5" />
                   重新检测

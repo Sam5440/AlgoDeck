@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 import { CP_SETTINGS_KEY } from '../lib/compiler/cp-settings.js';
 import { VERSION_SEEN_KEY } from '../lib/version-update.mjs';
@@ -144,6 +145,7 @@ try {
     await route.abort();
   });
 
+  await page.addInitScript(classicLayoutInit);
   await page.goto('/problems/atcoder/arc234_a', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__ysMonaco?.editor), undefined, { timeout: 30000 });
   // CodeEditor 异步 dynamic import 注册 AI inline completion provider，等待 chunk 加载完成

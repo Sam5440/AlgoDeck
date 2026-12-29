@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
@@ -76,6 +77,7 @@ try {
   const pageErrors = [];
   page.on('pageerror', (err) => pageErrors.push(err.message));
 
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/atcoder/abc007_1`, { waitUntil: 'domcontentloaded' });
   const fab = page.getByRole('button', { name: 'AI 对话', exact: true });
   await fab.waitFor({ state: 'visible', timeout: 60_000 });
@@ -174,6 +176,7 @@ try {
   const mobileErrors = [];
   mobilePage.on('pageerror', (err) => mobileErrors.push(err.message));
 
+  await mobilePage.addInitScript(classicLayoutInit);
   await mobilePage.goto(`${base}/problems/atcoder/abc007_1`, { waitUntil: 'domcontentloaded' });
   await mobilePage.getByRole('button', { name: 'AI 对话', exact: true }).click();
   const mPanel = mobilePage.getByRole('dialog', { name: 'AI 对话', exact: true });

@@ -70,9 +70,18 @@ async function compressIfNeeded(filePath) {
 }
 
 async function shot(page, name, opts = {}) {
+  if (process.env.GUIDE_ONLY && !process.env.GUIDE_ONLY.split(',').includes(name)) return;
   if (process.env.GUIDE_AI_ONLY && !['08-problem-ai-chat.png', '20-settings-ai.png'].includes(name)) return;
   const filePath = path.join(OUT_DIR, name);
   await page.waitForTimeout(opts.wait ?? 600);
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    if (!document.querySelector('[data-guide-keep-toast]')) {
+      document.querySelectorAll('.toast-in button').forEach((el) => el.click());
+    }
+  }).catch(() => {});
+  await page.mouse.move(2, 2).catch(() => {});
+  await page.waitForTimeout(180);
   await page.screenshot({ path: filePath, fullPage: opts.fullPage ?? false });
   const size = await compressIfNeeded(filePath);
   fs.copyFileSync(filePath, path.join(PUBLIC_DIR, name));
@@ -90,6 +99,7 @@ async function main() {
   await context.addInitScript(() => {
     try {
       localStorage.setItem('ac-seen-version-v1', '99.99.99');
+      localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 10, dismissed: true }));
     } catch {}
     // 截图用：模拟扩展已连接，展示默认的 DeepSeek 对话界面（真实缺失/更新提示由 28 图单独拍）
     window.addEventListener('message', (event) => {
@@ -136,6 +146,31 @@ async function main() {
     await page.waitForTimeout(waitMs);
   };
 
+  const setUiLayout = async (layout) => {
+    await page.evaluate((value) => {
+      let settings = {};
+      try {
+        settings = JSON.parse(localStorage.getItem('stmt-settings-v1') || '{}') || {};
+      } catch {
+        settings = {};
+      }
+      settings.uiLayout = value;
+      localStorage.setItem('stmt-settings-v1', JSON.stringify(settings));
+    }, layout);
+  };
+
+  const dragBetween = async (fromLocator, toLocator, steps = 12) => {
+    const from = await fromLocator.boundingBox();
+    const to = await toLocator.boundingBox();
+    if (!from || !to) return false;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2 + 10, { steps: 3 });
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps });
+    await page.mouse.up();
+    return true;
+  };
+
   if (process.env.GUIDE_ORIGIN_ONLY) return await captureOrigin(page, goto);
   if (process.env.GUIDE_DEEPSEEK_ONLY) {
     return await captureDeepSeek(page);
@@ -157,19 +192,18 @@ async function main() {
   await goto('/contests/atcoder/abc488', 900);
   await shot(page, '04-contest-detail.png');
 
-  // 5. 题目详情页（纯题面逐段对照模式：收起右侧内嵌 IDE）
-  await goto('/problems/atcoder/abc488_b', 1200);
-  const closeIdeBtn = page.locator('button[title*="收起"], button[aria-label*="收起"], button[title*="关闭"]').first();
-  if (await closeIdeBtn.isVisible().catch(() => false)) {
-    await closeIdeBtn.click().catch(() => {});
-    await page.waitForTimeout(500);
-  } else {
-    await page.keyboard.press('Meta+j').catch(() => {});
-    await page.waitForTimeout(500);
+  // 5-6 + 27 + 30. 经典布局：全宽双语对照、样例、检验程序，以及打开 IDE 分栏后的经典界面
+  await setUiLayout('classic');
+  await goto('/problems/atcoder/abc488_b', 1500);
+  if (await page.evaluate(() => document.body.classList.contains('compiler-open'))) {
+    const launch = page.locator('header .compiler-launch');
+    if (await launch.isVisible().catch(() => false)) {
+      await launch.click().catch(() => {});
+      await page.waitForTimeout(700);
+    }
   }
   await shot(page, '05-problem-bilingual.png');
 
-  // 6. 题目样例与样例说明
   await page.evaluate(() => {
     const headings = Array.from(document.querySelectorAll('h2, h3'));
     const sampleH = headings.find((h) => /样例|Sample/i.test(h.textContent || ''));
@@ -177,30 +211,106 @@ async function main() {
     else window.scrollTo(0, 900);
   });
   await shot(page, '06-problem-samples.png');
-  await page.getByRole('button', { name: '查看检验程序' }).click();
+  await page.getByRole('button', { name: '查看检验程序' }).first().click();
   const checkerDialog = page.getByRole('dialog', { name: '检验程序源码' });
   await checkerDialog.locator('.hljs-comment').first().waitFor();
   await shot(page, '27-sample-checker.png');
   await checkerDialog.getByRole('button', { name: '关闭检验程序' }).click();
 
-  // 7. 题目页内嵌 IDE / 编译器分栏
   await page.evaluate(() => window.scrollTo(0, 0));
-  const headerIdeBtn = page.locator('header button[title*="IDE"], header button[title*="编译器"], header button:has-text("IDE"), header button:has-text("编译器")').first();
-  if (await headerIdeBtn.isVisible().catch(() => false)) {
-    await headerIdeBtn.click();
-    await page.waitForTimeout(1400);
+  if (!(await page.evaluate(() => document.body.classList.contains('compiler-open')))) {
+    const headerIdeBtn = page.locator('header .compiler-launch').first();
+    if (await headerIdeBtn.isVisible().catch(() => false)) {
+      await headerIdeBtn.click();
+      await page.waitForTimeout(1400);
+    }
   }
-  await shot(page, '07-problem-compiler.png');
+  await shot(page, '30-studio-classic.png');
 
-  // 8. 题目页 AI 对话助手（点击右侧面板的「AI 对话」标签或悬浮按钮）
-  await page.getByRole('button', { name: 'AI 对话', exact: true }).click();
-  await page.getByRole('dialog', { name: 'AI 对话' }).getByRole('button', { name: 'Agent', exact: true }).click();
-  await shot(page, '08-problem-ai-chat.png');
+  // 7 + 8 + 29 + 31-33. 默认 Studio 工作台
+  await setUiLayout('studio');
+  await goto('/problems/atcoder/abc488_b', 900);
+  await page.locator('[data-studio-root="true"]').waitFor({ timeout: 20_000 });
+  await page.locator('#studio-ide-slot [data-studio-pane="editor"]').waitFor({ timeout: 60_000 });
+  await page.locator('#studio-ide-slot .monaco-editor').waitFor({ timeout: 60_000 });
+  await page.waitForTimeout(1400);
+  await shot(page, '29-studio-workbench.png', { wait: 300 });
+
+  await page.locator('[data-studio-tab="cases"]').click();
+  await page.locator('[data-studio-case-pill="0"]').waitFor({ timeout: 10_000 }).catch(() => {});
+  if (!(await page.locator('[data-studio-case-pill="0"]').count())) {
+    await page.locator('[data-studio-add-case="true"]').click().catch(() => {});
+    await page.waitForTimeout(200);
+  }
+  await page.waitForTimeout(400);
+  await shot(page, '07-problem-compiler.png', { wait: 300 });
+
+  // Error Lens：注入含警告与未声明标识符的 C++ 代码（保留原始模板以便后续恢复）
+  const originalCode = await page.evaluate(() => window.__ysMonaco?.editor?.getValue() || '');
+  await page.evaluate(() => {
+    const buggy = `#include <iostream>
+using namespace std;
+int main() {
+    int unused_var = 42;
+    int x = missing_symbol
+    cout << x << "\\n";
+    return 0;
+}
+`;
+    window.__ysMonaco?.editor?.setValue(buggy);
+  });
+  const lensFound = await page
+    .waitForFunction(
+      () => {
+        const ed = window.__ysMonaco?.editor;
+        if (!ed) return false;
+        const decs = ed.getModel()?.getAllDecorations() || [];
+        return decs.some((d) => String(d.options?.className || '').includes('ac-error-lens-line-'));
+      },
+      null,
+      { timeout: 45_000 },
+    )
+    .then(() => true)
+    .catch(() => false);
+  if (lensFound) {
+    await page.waitForTimeout(500);
+    await shot(page, '31-studio-error-lens.png', { wait: 250 });
+  } else {
+    console.log('提示：未在 45s 内返回 clangd 诊断，跳过 31-studio-error-lens.png');
+  }
+  await page.evaluate((code) => window.__ysMonaco?.editor?.setValue(code), originalCode).catch(() => {});
+  await page.waitForTimeout(400);
+
+  // AI 统一标签与内部 DeepSeek / 站内 AI 子界面
+  const aiPane = page.locator('[data-studio-pane="ai"]');
+  await aiPane.locator('[data-studio-tab="ai"]').click().catch(() => {});
+  await aiPane.locator('[aria-label="对话来源"]').getByRole('button', { name: 'DeepSeek' }).click().catch(() => {});
+  await page.waitForTimeout(600);
+  await shot(page, '32-studio-ai-tabs.png', { wait: 250 });
+  const agentBtn = aiPane.getByRole('button', { name: 'Agent', exact: true });
+  if (await agentBtn.isVisible().catch(() => false)) {
+    await agentBtn.click().catch(() => {});
+    await page.waitForTimeout(200);
+  }
+  await shot(page, '08-problem-ai-chat.png', { wait: 300 });
+
+  // 拖拽交换整个模块：runner ↔ ai
+  await dragBetween(
+    page.locator('[data-studio-drag-handle="runner"]'),
+    aiPane,
+  );
+  await page.waitForTimeout(500);
+  await shot(page, '33-studio-drag-swap.png', { wait: 250 });
+  await page.locator('[data-studio-presets-btn="true"]').click().catch(() => {});
+  await page.locator('[data-studio-reset-all="true"]').click().catch(() => {});
+  await page.waitForTimeout(400);
+
   if (process.env.GUIDE_AI_ONLY) {
     await goto('/settings#ai', 900);
     await shot(page, '20-settings-ai.png');
     return;
   }
+  if (process.env.GUIDE_STUDIO_ONLY) return;
   await captureDeepSeek(page);
 
   // 9. 比赛日历
@@ -365,6 +475,10 @@ async function main() {
   await mPage.evaluate(() => document.fonts.ready);
   await mPage.waitForTimeout(1000);
   await shot(mPage, '22-mobile-home.png');
+  await mPage.goto(new URL('/problems/atcoder/abc488_b', BASE).href, { waitUntil: 'domcontentloaded' });
+  await mPage.locator('[data-studio-breakpoint="mobile"]').waitFor({ timeout: 30_000 }).catch(() => {});
+  await mPage.waitForTimeout(2000);
+  await shot(mPage, '34-studio-mobile.png', { wait: 500 });
   await mobileCtx.close();
   await context.close();
   } finally {
@@ -381,14 +495,16 @@ async function captureDeepSeek(page) {
     await p.addInitScript(() => {
       try {
         localStorage.setItem('ac-seen-version-v1', '99.99.99');
+        localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 10, dismissed: true }));
       } catch {}
     });
     await p.goto(new URL('/problems/atcoder/arc234_b', BASE).href, { waitUntil: 'domcontentloaded' });
     await p.evaluate(() => document.fonts.ready);
-    await p.waitForTimeout(1000);
-    await p.getByRole('button', { name: 'AI 对话', exact: true }).click();
-    const panel = p.getByRole('dialog', { name: 'AI 对话' });
-    await panel.getByRole('status').filter({ hasText: '请先安装浏览器扩展' }).waitFor();
+    await p.locator('[data-studio-root="true"]').waitFor({ timeout: 20_000 });
+    const aiPane = p.locator('[data-studio-pane="ai"]');
+    await aiPane.locator('[data-studio-tab="ai"]').click().catch(() => {});
+    await aiPane.locator('[aria-label="对话来源"]').getByRole('button', { name: 'DeepSeek' }).click().catch(() => {});
+    await aiPane.getByRole('status').filter({ hasText: '请先安装浏览器扩展' }).waitFor({ timeout: 15_000 });
     await shot(p, '28-deepseek-install.png');
   } finally {
     await context.close();
@@ -415,6 +531,14 @@ async function captureOrigin(page, goto) {
         deviceScaleFactor: 2,
       });
       await extCtx.route('https://chat.deepseek.com/**', (route) => route.abort());
+      await extCtx.addInitScript(() => {
+        try {
+          const settings = JSON.parse(localStorage.getItem('stmt-settings-v1') || '{}') || {};
+          settings.uiLayout = 'classic';
+          localStorage.setItem('stmt-settings-v1', JSON.stringify(settings));
+          localStorage.setItem('ac-seen-version-v1', '99.99.99');
+        } catch {}
+      });
       const extPage = await extCtx.newPage();
       await extPage.goto(new URL('/problems/nowcoder/nc141882pa', BASE).href, { waitUntil: 'domcontentloaded' });
       await extPage.evaluate(() => document.fonts.ready);

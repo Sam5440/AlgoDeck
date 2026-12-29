@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 /**
@@ -22,6 +23,7 @@ async function freshPage() {
   const page = await context.newPage();
   const issues = [];
   page.on('pageerror', (error) => issues.push(error.message));
+  await page.addInitScript(classicLayoutInit);
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#compiler-panel .monaco-editor', { timeout: 90_000 });
   await page.waitForTimeout(900);

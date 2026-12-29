@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { classicLayoutInit } from './_classic-layout.js';
 import { chromium } from 'playwright';
 
 const base = process.env.BASE_URL || 'http://127.0.0.1:3000';
@@ -81,6 +82,7 @@ try {
   const pageErrors = [];
   page.on('pageerror', (err) => pageErrors.push(err.message));
 
+  await page.addInitScript(classicLayoutInit);
   await page.goto(`${base}/problems/atcoder/abc007_1`, { waitUntil: 'domcontentloaded' });
   const fab = page.getByRole('button', { name: 'AI 对话', exact: true });
   await fab.waitFor({ state: 'visible', timeout: 60_000 });
@@ -368,6 +370,7 @@ try {
   const mobilePage = await mobileCtx.newPage();
   const mobileErrors = [];
   mobilePage.on('pageerror', (err) => mobileErrors.push(err.message));
+  await mobilePage.addInitScript(classicLayoutInit);
   await mobilePage.goto(`${base}/problems/atcoder/abc007_1`, { waitUntil: 'domcontentloaded' });
   await mobilePage.getByRole('button', { name: 'AI 对话', exact: true }).click();
   const mobilePanel = mobilePage.getByRole('dialog', { name: 'AI 对话', exact: true });

@@ -24,7 +24,7 @@
 | `/simulator` | 静态壳 + 客户端题目核验 | 本地比赛列表、搜索分页、新建编辑和批量导入导出 | `components/simulator/Simulator.jsx`、`lib/sim-contest.mjs` |
 | `/api/simulator/problems` | 动态 | 核验模拟赛题单并读取题面的抓取、翻译和评级状态 | `lib/data.js`、`lib/sim-contest.mjs` |
 | `/ide` | 静态 | IDE 工作台 | `IdePage` → `IdeShell`/`Workbench` |
-| `/guide`、`/guide/[slug]` | 静态 / SSG | 站内分级图文使用教程中心 | `GuideHub`、`lib/guide-docs.js` |
+| `/guide`、`/guide/[slug]` | 静态 / SSG | 站内分级图文使用教程中心（阅读进度仅存设备本地 `ac-guide-progress-v1`） | `GuideHub`、`GuideReader`、`lib/guide-docs.js`、`lib/guide-progress.mjs` |
 | `/settings` | 静态 | 设置（6 分区单页切换） | `settings/` 各分区 |
 | `/api/mt/[channel]` | 动态 | 浏览器 MT 转发（deepl/youdao/caiyun/iflyrec） | `lib/mt-protect.js` 防滥用 |
 | `/api/ai/proxy` | 动态 | AI 接口转发（混合内容降级 + 域名白名单） | `lib/ai-proxy.mjs`、`AI_PROXY_ALLOWED_HOSTS` |
@@ -136,6 +136,7 @@
   - `stmt-chat-sessions-v1-<scope>` 站内 AI 多会话（`lib/chat-store.js` 从 `stmt-chat-v1-<scope>` 迁移旧单会话数组）；`stmt-chat-group-v1-<scope>` 题名、平台与 DeepSeek 本地书签。`scope` 为题目 ID，未绑定题目用 `global`。清空本机对话时覆盖这三种键。
   - `stmt-chat-float-v1` AI 浮窗位置与尺寸（`ChatWindow`）；与会话、书签一样属于设备数据，不进设置导出。
   - `ac-deepseek-opened-day-v1` 当天是否主动打开过 DeepSeek 官网的本地日历日期 `YYYY-MM-DD`（`lib/deepseek-login-prompt.mjs`，设备本地数据，不进设置导出）
+  - `ac-studio-classic-tip-v1` Studio 工作台经典布局提示的设备本地展示计数与「以后不再提醒」标记（最多显示 10 次，不进设置导出）
   - `ac-simulator-contests-v1` 模拟赛定义与本机计时（设备本地数据，不进设置导出）
   - `ac-private-unlock-v1` 私有化平台「记住 30 天」的密码（设备本地数据，不进设置导出）
   - IndexedDB：MT 翻译缓存（`lib/zh-store.js`）、编译运行时（Cache API）
