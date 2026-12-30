@@ -72,9 +72,14 @@
    `lib/build-id.mjs`）与线上 `/ac-build.json` 不一致 → 删掉「本页」缓存条目并
    `location.reload()` 一次（`sessionStorage['ac-stale-reload']` 按构建号去重，
    与 `PwaRegister` 共用同一键）；
-3. **出口**：主动作是「刷新页面」（旧版是 `reset()` 原地重渲同一棵坏树，对缓存引起
+3. **出口与报错反馈**：主动作是「刷新页面」（旧版是 `reset()` 原地重渲同一棵坏树，对缓存引起
    的错误无效），另有「清理页面缓存并刷新」（只删 `ac-pages`/`ac-shell`，
-   保留离线题库 `ac-assets` 与编译器运行时）与折叠的「排障信息」。
+   保留离线题库 `ac-assets` 与编译器运行时）。`app/error.jsx` 与 `app/global-error.jsx` 共用
+   `lib/error-report.mjs`：直接展示完整报错信息（类型、消息、digest、完整堆栈、cause 链、
+   构建号、环境与脱敏 URL，始终剥离 `#hash` 与敏感查询参数且绝不读取 `localStorage` 密钥），
+   提供一键复制、自动下载 `.log` 报错日志文件（按签名在 `sessionStorage['ac-error-log-auto-downloaded-v1']`
+   去重，避免重复刷屏；`stale` 换版自愈触发重载时不误下），并醒目提醒与一键跳转预填好的
+   GitHub Issues 反馈页。单测见 `test/error-report.test.mjs`。
 
 ## 3.2 服务端数据层
 
