@@ -1,7 +1,8 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { contestTimerStore } from '@/lib/contest-timer.mjs';
 import { problemMotion, problemRoute } from '@/lib/problem-motion.mjs';
 
 const Navigation = createContext(null);
@@ -34,6 +35,10 @@ export default function ProblemNavigation({ children }) {
 
   useLayoutEffect(() => {
     if (!problemRoute(pathname)) return transition(previous, { pathname }, main.current);
+  }, [pathname]);
+
+  useEffect(() => {
+    contestTimerStore.syncRoute(pathname);
   }, [pathname]);
 
   return (

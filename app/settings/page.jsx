@@ -23,6 +23,7 @@ import { ArrowLeft, Bot, Code2, HardDrive, Languages, LayoutDashboard, Palette }
 import HomeLayoutSection from '@/components/settings/HomeLayoutSection';
 
 import { CustomCssBlock, IdeThemeBindingRow, ThemeGallery, UiLayoutRow } from '@/components/settings/AppearanceSection';
+import CustomFontsSection from '@/components/settings/CustomFontsSection';
 import { ModuleAssignments, ProviderList, SettingsIO } from '@/components/settings/AiProviderSection';
 import AiOverviewBar from '@/components/settings/AiOverviewBar';
 import TranslationSection from '@/components/settings/TranslationSection';
@@ -48,7 +49,7 @@ const SECTIONS = [
     icon: LayoutDashboard,
     desc: '从模块库拖入组件，按高度自动匹配显示数量，下方实时预览真实数据。含 10 套组件预设与 12 套 HTML 预设。',
   },
-  { id: 'appearance', label: '外观', icon: Palette, desc: '界面主题、自定义主题与全局 CSS。' },
+  { id: 'appearance', label: '外观', icon: Palette, desc: '界面主题、自定义字体与分模块配置、自定义主题与全局 CSS。' },
   {
     id: 'coding',
     label: '编程',
@@ -67,6 +68,7 @@ const SECTIONS = [
 // 旧分区 hash → 新分区（外部链接 / openSettings(hash) 兼容）
 const HASH_COMPAT = {
   translation: 'reading',
+  fonts: 'appearance',
   'ai-providers': 'ai',
   'ai-completion': 'ai',
   chat: 'ai',
@@ -97,6 +99,7 @@ function SectionBody({ id }) {
           <Group title="主题">
             <ThemeGallery />
           </Group>
+          <CustomFontsSection />
           <Group title="高级">
             <CustomCssBlock />
           </Group>

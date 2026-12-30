@@ -128,6 +128,7 @@ export default function PrivateProblemView({ contestId, entry, index }) {
       platform="private"
       problem={prob}
       current={current}
+      contestId={contestId}
       contestHref={contestHref}
       contestTitle={contestTitle}
       problemsList={problemsList}
