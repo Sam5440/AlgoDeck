@@ -150,3 +150,34 @@
   时旧渲染节点会残留、Monaco 被挤到内容下方（表现为「左侧显示错乱 / 只有一行」）。
   切走分屏时 Monaco 实例会销毁，光标/滚动位置靠 `saveViewState` 在每次光标与滚动
   变化时持续快照，切回后 `restoreViewState` 恢复。
+
+### Studio 多面板工作台（2026-12-29 起为默认题目页布局）
+
+- **布局模式开关**：站点设置 `uiLayout`（`components/settings.jsx` 的 `DEFAULT_SETTINGS` /
+  `loadSettings()` 归一化，UI 在设置 → 外观 → 全站界面布局、顶栏右上角
+  `LayoutToggleGroup`、工作台内 `data-layout-switch` 按钮）。`normalizeUiLayout` 只认
+  `'studio'` / `'classic'`，其余一律回退 `studio`；同时写入 `<html data-ui-layout>`，
+  `THEME_BOOTSTRAP` 首帧也会设这个属性。`studio` 走 `StudioProblemShell`，`classic`
+  直接返回原 `ProblemViewShell` 子节点（旧布局路径不删除）。
+- **纯逻辑在 `lib/studio-layout.mjs`**（零 DOM，可单测）：4 槽位（left / midTop /
+  midBottom / right）× 4 模块（problem / editor / runner / ai）双射归一化、标签页跨面板
+  归属与顺序、列宽/行高百分比钳制（`STUDIO_LIMITS` 的像素下限换算）、折叠态、预设、
+  网格模板。存储键 `ac-studio-layout-v1` 为设备本地界面状态（schema v2，兼容 v1 与旧
+  `deepseek`/`inline` 拆分标签），**不进设置导出**；瞬时全屏态 `fullscreenPane` 永不落盘。
+- **标签行折叠**：`lib/studio-tab-rows.mjs` 按视觉 top 坐标数行，超过
+  `AUTO_COLLAPSE_TAB_ROWS`（3）默认折为单行横向滚动；手动展开/折叠覆盖保持到本次挂载。
+  折叠态要用 `estimateWrappedRows` 估算展开后的行数，否则丢失行数信息会误判。
+- **Error Lens**：诊断 → 行尾内联文本的唯一转换在
+  `lib/compiler/diagnostics-lens.mjs`（级别归一化、单行清洗截断、按行聚合，以及行级稳定期过滤 `filterStableLensEntries`），
+  `components/compiler/CodeEditor.jsx` 只负责渲染装饰，不要再在组件里另写一套。
+  行级稳定期：某行内容超过 `LENS_STABLE_MS`（3 秒）没有任何变化才显示该行报错，
+  未到点的行由组件里的定时器在到期后触发重算；行尾文本通过 `margin-left: calc(15ch / 0.9)`
+  距行末最后一个字符后退 15 个字符宽度。`e2e/studio-layout.js` 与 `scripts/capture-guide.mjs`
+  等待装饰的超时 45s，覆盖 3 秒稳定期。
+- **经典布局提示**：`lib/studio-classic-tip.mjs` —— 每设备最多弹 10 次
+  （`ac-studio-classic-tip-v1`），「以后不再提醒」后永久关闭。`StudioProvider` 用
+  ref 去重，StrictMode 重放 effect 也只计一次。
+- **回归**：`node e2e/studio-layout.js`（提示次数、折行/折叠、模块互换与标签拖拽、
+  Error Lens、主题、折叠屏与手机无溢出）；`npm run test:ide` 收
+  `test/studio-*.test.mjs`。旧版布局的 E2E 通过 `e2e/_classic-layout.js` 的
+  `classicLayoutInit()` 把 `uiLayout` 固定为 `classic`，必须排在测试自身设置初始化之后。

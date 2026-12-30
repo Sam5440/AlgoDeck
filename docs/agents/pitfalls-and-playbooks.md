@@ -136,6 +136,7 @@
 - `node e2e/compiler-motion.js` 覆盖题面 IDE 与模拟赛编译器的宽度恢复、横竖屏、键盘和减少动态效果。`node e2e/ide-ci.js` 用当前快照复核 IDE 底部 CI 面板。两者支持 `BASE_URL`。
 - `node e2e/problem-motion.js` 检查方向、慢请求、长题单和返回动效。`node e2e/problem-ide-switch.js` 与 `node e2e/sim-switch-motion.js` 检查编辑器实例、首帧宽度、请求和草稿。`node e2e/private-switch.js` 使用纯虚构密文验证切题与存储隔离。均用 `BASE_URL` 指向本地生产构建。
 - `node e2e/site-shell.js` 检查主题引导、IDE 配色联动、预取和导航进度。`node e2e/contest-mobile.js` 检查模拟赛管理、长别名和私有化说明键盘操作。用 `BASE_URL` 指向本地生产构建。
+- `node e2e/studio-layout.js` 覆盖默认 Studio 工作台：经典布局提示次数上限、标签折行与折叠、模块互换与标签拖拽、Error Lens、主题切换、折叠屏与手机无溢出。Studio 已是默认布局，仍针对旧版题目页/IDE 分栏断言的脚本先用 `e2e/_classic-layout.js` 的 `classicLayoutInit()` 把 `uiLayout` 固定为 `classic`。
 
 ### 各专题文档引用的 E2E 与关键定向测试
 
@@ -143,6 +144,8 @@
 | --- | --- | --- |
 | 原站内嵌与提交 | `node e2e/origin-embed.js`、`node e2e/origin-submissions.js`、`node e2e/origin-nowcoder.js` | [routes-and-data.md](routes-and-data.md) |
 | 译文样式与模拟赛 | `node e2e/translation-style.js`、`node e2e/simulator-flow.js`、`node --test test/sim-contest.test.mjs`、`node --test test/translation-style.test.mjs` | [routes-and-data.md](routes-and-data.md) |
+| Studio 工作台与标签行 | `node e2e/studio-layout.js`、`node --test test/studio-layout.test.mjs test/studio-tab-rows.test.mjs test/studio-classic-tip.test.mjs` | [compiler-and-ide.md](compiler-and-ide.md) |
+| 使用教程中心 | `node e2e/guide.js`、`node --test test/guide-docs.test.mjs` | [routes-and-data.md](routes-and-data.md) |
 | 首页布局与移动端 | `node e2e/home-layout-visual.js`、`node e2e/home-widget-grid.js`、`node e2e/home-presets-visual.js`、`node e2e/mobile-layout.js`、`node --test test/home-grid.test.mjs` | [routes-and-data.md](routes-and-data.md) |
 | Service Worker | `node --test test/sw-runtime.test.mjs test/sw-build-guard.test.mjs` | [pwa-and-rendering.md](pwa-and-rendering.md) |
 | 题面渲染与非传统题 | `node scripts/audit-statement-render.mjs`、`node e2e/sample-checker.js` | [pwa-and-rendering.md](pwa-and-rendering.md) |

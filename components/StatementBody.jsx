@@ -325,6 +325,12 @@ export default function StatementBody({ code, segments, title, titleZh, zhModel,
             <div key={i} dangerouslySetInnerHTML={{ __html: enRender.htmls[i] }} />
           ))}
         </div>
+      ) : mode === 'zh' ? (
+        <div className="md-body stmt-body">
+          {segments.map((s, i) => (
+            <div key={i}>{zhLineFor(s, i)}</div>
+          ))}
+        </div>
       ) : (
         <div className="stmt-body">
           {segments.map((s, i) => (

@@ -142,6 +142,8 @@
   - `stmt-chat-float-v1` AI 浮窗位置与尺寸（`ChatWindow`）；与会话、书签一样属于设备数据，不进设置导出。
   - `ac-deepseek-opened-day-v1` 当天是否主动打开过 DeepSeek 官网的本地日历日期 `YYYY-MM-DD`（`lib/deepseek-login-prompt.mjs`，设备本地数据，不进设置导出）
   - `ac-studio-classic-tip-v1` Studio 工作台经典布局提示的设备本地展示计数与「以后不再提醒」标记（最多显示 10 次，不进设置导出）
+  - `ac-studio-layout-v1` Studio 工作台布局（4 槽位模块映射、标签归属与顺序、列宽/行高比例、折叠态，schema v2；瞬时全屏态不落盘）；设备本地界面状态，不进设置导出
+  - `ac-guide-progress-v1` 使用教程阅读进度（slug → 标记已读时间，仅本设备），不进设置导出
   - `ac-simulator-contests-v1` 模拟赛定义与本机计时（设备本地数据，不进设置导出）
   - `ac-private-unlock-v1` 私有化平台「记住 30 天」的密码（设备本地数据，不进设置导出）
   - IndexedDB：MT 翻译缓存（`lib/zh-store.js`）、编译运行时（Cache API）

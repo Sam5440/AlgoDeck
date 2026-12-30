@@ -70,7 +70,8 @@ export const viewport = {
     模板主题（lib/themes.js）：html[data-theme] + 注入 <style id="ac-theme-css">；
     自定义主题（stmt-custom-themes-v1）：同模板机制，CSS 从 localStorage 取；
     全局自定义 CSS：注入 <style id="ac-user-css">。
-    默认（无记录/读不到）保持 SSR 的 dark，避免闪白。脚本由服务端用模板数据生成。 */
+    默认（无记录/读不到）走亮色 Studio Nova，与 SSR 的 <html> 不带 dark 类保持一致，避免闪白。
+    脚本由服务端用模板数据生成。 */
 const TEMPLATE_CSS = JSON.stringify(Object.fromEntries(TEMPLATE_THEMES.map((t) => [t.id, t.css])));
 const TEMPLATE_BASE = JSON.stringify(Object.fromEntries(TEMPLATE_THEMES.map((t) => [t.id, t.base])));
 const DEFAULT_THEME_JSON = JSON.stringify(DEFAULT_THEME_ID);

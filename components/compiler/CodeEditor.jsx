@@ -16,6 +16,8 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useSettings } from "@/components/settings";
+import { DEFAULT_MONO_FALLBACK, resolveModuleFontStack } from "@/lib/custom-fonts.mjs";
 import {
   CPP_FUNCTIONS,
   CPP_TYPES,
@@ -39,7 +41,7 @@ import {
   localCompletionContext,
   pyPrefixPath,
 } from "../../lib/compiler/completions.js";
-import { buildErrorLensEntries } from "../../lib/compiler/diagnostics-lens.mjs";
+import { buildErrorLensEntries, filterStableLensEntries } from "../../lib/compiler/diagnostics-lens.mjs";
 import {
   languageCompletions,
   languageHover,
@@ -682,6 +684,9 @@ export default function CodeEditor({
   const monacoRef = useRef(null);
   const initialModelDispRef = useRef(null); // 初始 model 的 onChange 监听(卸载时释放)
   const errorLensRef = useRef(null); // Error Lens 行级高亮与行尾报错装饰集合
+  const lensLinesRef = useRef([]); // 上一轮各行文本，用于判断哪一行发生了变化
+  const lensEditedAtRef = useRef(new Map()); // 行号 → 最近一次内容变化的时间戳
+  const [lensTick, setLensTick] = useState(0); // 稳定期定时到达后触发装饰重算
   const changingLanguage = useRef(false);
   const suppressionRef = useRef(null); // watchSoftKeyboardSuppression 的清理函数
   const lineClipboardRef = useRef(null); // 整行复制/剪切的 copy-cut 监听清理函数
@@ -894,6 +899,8 @@ export default function CodeEditor({
       initialModelDispRef.current?.dispose();
       errorLensRef.current?.clear?.();
       errorLensRef.current = null;
+      lensLinesRef.current = [];
+      lensEditedAtRef.current.clear();
       editor?.dispose();
       initialModel?.dispose();
       editorRef.current = null;
@@ -1014,8 +1021,28 @@ export default function CodeEditor({
         }),
     );
 
+    // 行级稳定期：记录每行最近一次内容变化的时间，只有超过 3 秒没有任何变化的行才显示报错
+    const now = Date.now();
+    const lines = model.getLinesContent();
+    const prevLines = lensLinesRef.current;
+    const editedAt = lensEditedAtRef.current;
+    if (lines.length !== prevLines.length) {
+      // 行数变化（增删行 / 整体换内容）：所有现存行都视为刚变化
+      editedAt.clear();
+      for (let i = 1; i <= lines.length; i += 1) editedAt.set(i, now);
+    } else {
+      for (let i = 0; i < lines.length; i += 1) {
+        if (lines[i] !== prevLines[i]) editedAt.set(i + 1, now);
+      }
+    }
+    for (const line of editedAt.keys()) {
+      if (line > lines.length) editedAt.delete(line);
+    }
+    lensLinesRef.current = lines;
+
     const lensEntries = buildErrorLensEntries(diagnostics, lineCount);
-    const lensDecorations = lensEntries.map((entry) => {
+    const { visible, nextAt } = filterStableLensEntries(lensEntries, editedAt, now);
+    const lensDecorations = visible.map((entry) => {
       const glyph = entry.severity === "error" ? "✖" : entry.severity === "warning" ? "⚠" : "ℹ";
       return {
         range: new monaco.Range(entry.line, 1, entry.line, model.getLineMaxColumn(entry.line)),
@@ -1024,7 +1051,7 @@ export default function CodeEditor({
           className: `ac-error-lens-line ac-error-lens-line-${entry.severity}`,
           linesDecorationsClassName: `ac-error-lens-gutter-${entry.severity}`,
           after: {
-            content: `  ${glyph} ${entry.message}`,
+            content: `${glyph} ${entry.message}`,
             inlineClassName: `ac-error-lens-after ac-error-lens-after-${entry.severity}`,
             attachedData: { severity: entry.severity, message: entry.fullMessage },
           },
@@ -1035,7 +1062,12 @@ export default function CodeEditor({
     if (errorLensRef.current) {
       errorLensRef.current.set(lensDecorations);
     }
-  }, [diagnostics, language, ready, value]);
+
+    if (nextAt === null) return undefined;
+    // 仍有行处于稳定期：到点后重算（下一次诊断/内容变化会先取消本定时器）
+    const timer = setTimeout(() => setLensTick((n) => n + 1), Math.max(16, nextAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [diagnostics, language, ready, value, lensTick]);
 
   // 站内编程键盘开合/系统键盘手动开关切换时，重接系统软键盘的抑制与恢复
   useEffect(() => {

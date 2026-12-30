@@ -1646,7 +1646,8 @@ body.studio-dragging-tab {
   border-left: 3px solid #2563eb;
 }
 .monaco-editor .ac-error-lens-after {
-  margin-left: 14px;
+  /* 从行末最后一个字符往后退 15 个空白格（字符宽度）：元素字号 0.9em，1ch≈0.9 个编辑区字符宽 */
+  margin-left: calc(15ch / 0.9);
   padding: 0 6px;
   border-radius: 4px;
   font-style: italic;
