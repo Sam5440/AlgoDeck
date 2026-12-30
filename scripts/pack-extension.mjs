@@ -68,102 +68,244 @@ function encodeRgbaPng(width, height, rgba) {
   ]);
 }
 
-function makeIconPng(size) {
-  const rgba = Buffer.alloc(size * size * 4);
-  const r = size * 0.22;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const idx = (y * size + x) * 4;
-      const dx = Math.max(0, r - x, x - (size - 1 - r));
-      const dy = Math.max(0, r - y, y - (size - 1 - r));
-      const dist = Math.hypot(dx, dy);
-      if (dist > r + 0.5) {
-        rgba[idx + 3] = 0;
-        continue;
-      }
-      const t = (x + y) / (2 * size);
-      let cr = Math.round(37 + t * 24);
-      let cg = Math.round(99 + t * 50);
-      let cb = Math.round(235 + t * 15);
-      const nx = x / size;
-      const ny = y / size;
+const LOGO_SVG_PATH = path.join(ROOT, 'public', 'icons', 'logo.svg');
 
-      const seg1 =
-        Math.abs(ny - 0.55 - (nx - 0.34) * 1.05) < 0.07 && nx >= 0.24 && nx <= 0.46 && ny >= 0.45 && ny <= 0.72;
-      const seg2 =
-        Math.abs(ny - 0.67 + (nx - 0.44) * 1.15) < 0.07 && nx >= 0.41 && nx <= 0.78 && ny >= 0.28 && ny <= 0.72;
-      if (seg1 || seg2) {
-        cr = 255;
-        cg = 255;
-        cb = 255;
+function buildBinaryTreeIconSvg(size) {
+  if (size >= 64 && fs.existsSync(LOGO_SVG_PATH)) {
+    return fs.readFileSync(LOGO_SVG_PATH, 'utf8');
+  }
+  const small = size <= 24;
+  const strokeW = small ? 32 : 24;
+  const leafR = small ? 32 : 27;
+  const midR = small ? 38 : 31;
+  const rootR = small ? 44 : 34;
+  const deckX = small ? 80 : 92;
+  const deckW = small ? 352 : 328;
+  const deckH = small ? 48 : 38;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="20" y1="20" x2="492" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D173B"/>
+      <stop offset="100%" stop-color="#0D0B1A"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="120" y1="120" x2="392" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="${deckX}" y1="396" x2="${deckX + deckW}" y2="396" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <path d="M256 132 L172 234 M256 132 L340 234 M172 234 L126 322 M172 234 L218 322 M340 234 L294 322 M340 234 L386 322" stroke="url(#edge)" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="126" cy="322" r="${leafR}" fill="#38BDF8"/>
+  <circle cx="218" cy="322" r="${leafR}" fill="#60A5FA"/>
+  <circle cx="294" cy="322" r="${leafR}" fill="#818CF8"/>
+  <circle cx="386" cy="322" r="${leafR}" fill="#A78BFA"/>
+  <circle cx="172" cy="234" r="${midR}" fill="#E0F2FE"/>
+  <circle cx="340" cy="234" r="${midR}" fill="#EDE9FE"/>
+  <circle cx="256" cy="132" r="${rootR}" fill="#FFFFFF"/>
+  <rect x="${deckX}" y="374" width="${deckW}" height="${deckH}" rx="${deckH / 2}" fill="url(#deck)"/>
+</svg>`;
+}
+
+function renderSvgWithRsvg(svg, width, height) {
+  try {
+    return execFileSync('rsvg-convert', ['-w', String(width), '-h', String(height)], {
+      input: svg,
+      stdio: ['pipe', 'pipe', 'ignore'],
+    });
+  } catch {
+    return null;
+  }
+}
+
+function blendPixel(rgba, idx, r, g, b, a = 1) {
+  const alpha = Math.max(0, Math.min(1, a));
+  if (alpha <= 0) return;
+  const inv = 1 - alpha;
+  rgba[idx] = Math.round(r * alpha + rgba[idx] * inv);
+  rgba[idx + 1] = Math.round(g * alpha + rgba[idx + 1] * inv);
+  rgba[idx + 2] = Math.round(b * alpha + rgba[idx + 2] * inv);
+  rgba[idx + 3] = Math.round(Math.min(255, rgba[idx + 3] + alpha * 255));
+}
+
+function distToSegment(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lenSq = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function drawBinaryTreeInRect(rgba, width, height, bx0, by0, badgeSize) {
+  const br = badgeSize * (116 / 512);
+  const scale = badgeSize / 512;
+  const edges = [
+    [256, 132, 172, 234],
+    [256, 132, 340, 234],
+    [172, 234, 126, 322],
+    [172, 234, 218, 322],
+    [340, 234, 294, 322],
+    [340, 234, 386, 322],
+  ];
+  const circles = [
+    [126, 322, 24, [56, 189, 248], 1],
+    [218, 322, 24, [96, 165, 250], 1],
+    [294, 322, 24, [129, 140, 248], 1],
+    [386, 322, 24, [167, 139, 250], 1],
+    [172, 234, 28, [224, 242, 254], 1],
+    [340, 234, 28, [237, 233, 254], 1],
+    [256, 132, 42, [255, 255, 255], 0.16],
+    [256, 132, 30, [255, 255, 255], 1],
+  ];
+  const yStart = Math.max(0, Math.floor(by0));
+  const yEnd = Math.min(height - 1, Math.ceil(by0 + badgeSize));
+  const xStart = Math.max(0, Math.floor(bx0));
+  const xEnd = Math.min(width - 1, Math.ceil(bx0 + badgeSize));
+
+  for (let y = yStart; y <= yEnd; y++) {
+    for (let x = xStart; x <= xEnd; x++) {
+      const lx = x - bx0;
+      const ly = y - by0;
+      if (lx < 0 || lx >= badgeSize || ly < 0 || ly >= badgeSize) continue;
+      const dx = Math.max(0, br - lx, lx - (badgeSize - 1 - br));
+      const dy = Math.max(0, br - ly, ly - (badgeSize - 1 - br));
+      const cornerDist = Math.hypot(dx, dy);
+      if (cornerDist > br + 0.5) continue;
+
+      const idx = (y * width + x) * 4;
+      const t = (lx + ly) / (2 * badgeSize);
+      const bgR = Math.round(29 + t * (13 - 29));
+      const bgG = Math.round(23 + t * (11 - 23));
+      const bgB = Math.round(59 + t * (26 - 59));
+      const cov = cornerDist > br - 0.5 ? Math.max(0, br + 0.5 - cornerDist) : 1;
+      rgba[idx] = bgR;
+      rgba[idx + 1] = bgG;
+      rgba[idx + 2] = bgB;
+      rgba[idx + 3] = Math.round(255 * cov);
+
+      const ux = lx / scale;
+      const uy = ly / scale;
+      for (const [x1, y1, x2, y2] of edges) {
+        const d = distToSegment(ux, uy, x1, y1, x2, y2);
+        if (d <= 10) {
+          const et = Math.max(0, Math.min(1, (ux + uy - 240) / 532));
+          blendPixel(
+            rgba,
+            idx,
+            Math.round(167 + et * (56 - 167)),
+            Math.round(139 + et * (189 - 139)),
+            Math.round(250 + et * (248 - 250)),
+            d <= 8.5 ? 1 : (10 - d) / 1.5,
+          );
+        }
       }
-      rgba[idx] = cr;
-      rgba[idx + 1] = cg;
-      rgba[idx + 2] = cb;
-      rgba[idx + 3] = 255;
+      for (const [cx, cy, cr, [r, g, b], a] of circles) {
+        const d = Math.hypot(ux - cx, uy - cy);
+        if (d <= cr + 1.5) {
+          const ca = d <= cr - 0.5 ? a : a * Math.max(0, (cr + 1.5 - d) / 2);
+          blendPixel(rgba, idx, r, g, b, ca);
+        }
+      }
+      // 底部甲板圆角条 x:[96,416], y:[376,408], rx:16
+      const ddx = Math.max(0, 112 - ux, ux - 400);
+      const ddy = Math.max(0, 392 - uy, uy - 392);
+      const deckDist = Math.hypot(ddx, ddy);
+      if (deckDist <= 17.5) {
+        const dt = Math.max(0, Math.min(1, (ux - 96) / 320));
+        const dr = dt < 0.5 ? 124 + (dt * 2) * (59 - 124) : 59 + ((dt - 0.5) * 2) * (6 - 59);
+        const dg = dt < 0.5 ? 58 + (dt * 2) * (130 - 58) : 130 + ((dt - 0.5) * 2) * (182 - 130);
+        const db = dt < 0.5 ? 237 + (dt * 2) * (246 - 237) : 246 + ((dt - 0.5) * 2) * (212 - 246);
+        blendPixel(rgba, idx, dr, dg, db, deckDist <= 15.5 ? 1 : (17.5 - deckDist) / 2);
+      }
     }
   }
+}
+
+function makeIconPng(size) {
+  const rendered = renderSvgWithRsvg(buildBinaryTreeIconSvg(size), size, size);
+  if (rendered) return rendered;
+  const rgba = Buffer.alloc(size * size * 4);
+  drawBinaryTreeInRect(rgba, size, size, 0, 0, size);
   return encodeRgbaPng(size, size, rgba);
 }
 
-/** 生成 440x280 Edge Add-ons 小宣传图（深蓝渐变卡片 + 居中 AC 对勾徽标与装饰栅格）。 */
+/** 生成 440x280 Edge Add-ons 小宣传图（午夜靛紫渐变网格 + 居中二叉树甲板徽标）。 */
 function makePromoTilePng(width = 440, height = 280) {
-  const rgba = Buffer.alloc(width * height * 4);
-  const cx = width / 2;
-  const cy = height / 2;
-  const badgeSize = 116;
-  const bx0 = cx - badgeSize / 2;
-  const by0 = cy - badgeSize / 2;
-  const br = badgeSize * 0.22;
+  const promoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" fill="none">
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="440" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1842"/>
+      <stop offset="55%" stop-color="#121028"/>
+      <stop offset="100%" stop-color="#090D1A"/>
+    </linearGradient>
+    <radialGradient id="pglow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#38BDF8" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#090D1A" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="pgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#94A3B8" stroke-opacity="0.1" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="ib" x1="20" y1="20" x2="492" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#231B47"/>
+      <stop offset="100%" stop-color="#0D0B1A"/>
+    </linearGradient>
+    <linearGradient id="ie" x1="120" y1="120" x2="392" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="id" x1="96" y1="392" x2="416" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="440" height="280" fill="url(#pbg)"/>
+  <rect width="440" height="280" fill="url(#pgrid)"/>
+  <rect width="440" height="280" fill="url(#pglow)"/>
+  <g transform="translate(154 74) scale(0.2578125)">
+    <rect width="512" height="512" rx="116" fill="url(#ib)" stroke="#A78BFA" stroke-opacity="0.32" stroke-width="8"/>
+    <path d="M256 132 L172 234 M256 132 L340 234 M172 234 L126 322 M172 234 L218 322 M340 234 L294 322 M340 234 L386 322" stroke="url(#ie)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="126" cy="322" r="24" fill="#38BDF8"/>
+    <circle cx="218" cy="322" r="24" fill="#60A5FA"/>
+    <circle cx="294" cy="322" r="24" fill="#818CF8"/>
+    <circle cx="386" cy="322" r="24" fill="#A78BFA"/>
+    <circle cx="172" cy="234" r="28" fill="#E0F2FE"/>
+    <circle cx="340" cy="234" r="28" fill="#EDE9FE"/>
+    <circle cx="256" cy="132" r="42" fill="#FFFFFF" opacity="0.16"/>
+    <circle cx="256" cy="132" r="30" fill="#FFFFFF"/>
+    <rect x="96" y="376" width="320" height="32" rx="16" fill="url(#id)"/>
+  </g>
+</svg>`;
+  const rendered = renderSvgWithRsvg(promoSvg, width, height);
+  if (rendered) return rendered;
 
+  const rgba = Buffer.alloc(width * height * 4);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const idx = (y * width + x) * 4;
       const tx = x / width;
       const ty = y / height;
-      // 深色科技蓝背景渐变
-      let cr = Math.round(15 + tx * 22 + ty * 12);
-      let cg = Math.round(23 + tx * 34 + ty * 18);
-      let cb = Math.round(42 + tx * 58 + ty * 34);
-
-      // 柔和网格点阵
+      let cr = Math.round(30 - tx * 14 - ty * 8);
+      let cg = Math.round(24 - tx * 8 - ty * 6);
+      let cb = Math.round(66 - tx * 24 - ty * 16);
       if (x % 24 === 0 || y % 24 === 0) {
-        cr = Math.min(255, cr + 7);
+        cr = Math.min(255, cr + 9);
         cg = Math.min(255, cg + 9);
         cb = Math.min(255, cb + 14);
       }
-
-      // 居中徽标圆角矩形
-      const lx = x - bx0;
-      const ly = y - by0;
-      if (lx >= 0 && lx < badgeSize && ly >= 0 && ly < badgeSize) {
-        const dx = Math.max(0, br - lx, lx - (badgeSize - 1 - br));
-        const dy = Math.max(0, br - ly, ly - (badgeSize - 1 - br));
-        if (Math.hypot(dx, dy) <= br + 0.5) {
-          const bt = (lx + ly) / (2 * badgeSize);
-          cr = Math.round(37 + bt * 24);
-          cg = Math.round(99 + bt * 50);
-          cb = Math.round(235 + bt * 15);
-          const nx = lx / badgeSize;
-          const ny = ly / badgeSize;
-          const seg1 =
-            Math.abs(ny - 0.55 - (nx - 0.34) * 1.05) < 0.07 && nx >= 0.24 && nx <= 0.46 && ny >= 0.45 && ny <= 0.72;
-          const seg2 =
-            Math.abs(ny - 0.67 + (nx - 0.44) * 1.15) < 0.07 && nx >= 0.41 && nx <= 0.78 && ny >= 0.28 && ny <= 0.72;
-          if (seg1 || seg2) {
-            cr = 255;
-            cg = 255;
-            cb = 255;
-          }
-        }
-      }
-
       rgba[idx] = cr;
       rgba[idx + 1] = cg;
       rgba[idx + 2] = cb;
       rgba[idx + 3] = 255;
     }
   }
+  const badgeSize = 132;
+  drawBinaryTreeInRect(rgba, width, height, (width - badgeSize) / 2, (height - badgeSize) / 2, badgeSize);
   return encodeRgbaPng(width, height, rgba);
 }
 

@@ -19,6 +19,7 @@ import { LayoutToggleGroup, SettingsGearButton, ThemeToggleButton, useSettings }
 import { resetCurrentList } from '@/components/usePagedQuery';
 import { HOME_REFRESH_EVENT } from '@/lib/home-refresh.mjs';
 import { normalizeUiLayout } from '@/lib/studio-layout.mjs';
+import BrandMark from '@/components/BrandMark';
 import GithubMark from '@/components/GithubMark';
 
 const GITHUB_URL = 'https://github.com/Sam5440/AlgoDeck';
@@ -58,11 +59,11 @@ export default function SiteHeader() {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef(null);
 
-  // 顺序：⌘J 提示 → 域名 ac.isam.top → 「AlgoDeck」→「编译器」文字（留图标）
-  // →「GitHub」文字 → 布局切换文字（留图标）→ GitHub 图标（收进「更多」）→ AC 图标
+  // 顺序：⌘J 提示 → 「AlgoDeck」→「编译器」文字（留图标）
+  // →「GitHub」文字 → 布局切换文字（留图标）→ GitHub 图标（收进「更多」）→ 品牌图标
   // → 最后导航入口从右往左依次收进「更多」。
   const ALL_NAV = [...NAV, ...MORE_NAV];
-  const STEPS = ['kbd', 'domain', 'name', 'compilerLabel', 'ghText', 'layoutLabel', 'ghIcon', 'acIcon', ...ALL_NAV.map(() => 'fold')];
+  const STEPS = ['kbd', 'name', 'compilerLabel', 'ghText', 'layoutLabel', 'ghIcon', 'acIcon', ...ALL_NAV.map(() => 'fold')];
   const [level, setLevel] = useState(0);
   const applied = STEPS.slice(0, level);
   const has = (k) => applied.includes(k);
@@ -123,12 +124,10 @@ export default function SiteHeader() {
       const githubLabel = width(github.querySelector('span'));
       const savings = [
         shortcut ? shortcut + gap(launch) : 0,
-        width(brand.querySelector('span span')),
         name + gap(brand),
         label ? label + gap(launch) : 0,
         githubLabel + gap(github),
       ];
-      savings[2] -= savings[1];
       let remaining = deficit;
       for (const [index, saved] of savings.entries()) {
         remaining -= saved;
@@ -205,15 +204,11 @@ export default function SiteHeader() {
       >
         {/* 品牌区不收缩：由上方 level 逐级隐藏域名 / 站名 / 图标，而不是 truncate 成「AlgoDeck …」 */}
         {!(has('name') && has('acIcon')) && (
-          <Link href="/" prefetch={false} onNavigate={onNavigate('/')} className="flex shrink-0 items-center gap-2" title="AlgoDeck · ac.isam.top" aria-label="AlgoDeck 首页">
-            {!has('acIcon') && (
-              <span className="bg-foreground text-background grid size-7 shrink-0 place-items-center rounded-[6px] text-[12px] font-extrabold tracking-tight">
-                AD
-              </span>
-            )}
+          <Link href="/" prefetch={false} onNavigate={onNavigate('/')} className="flex shrink-0 items-center gap-2" title="AlgoDeck" aria-label="AlgoDeck 首页">
+            {!has('acIcon') && <BrandMark />}
             {!has('name') && (
               <span className="whitespace-nowrap text-[14px] font-semibold tracking-tight">
-                AlgoDeck{!has('domain') && <span className="text-muted-foreground font-normal"> ac.isam.top</span>}
+                AlgoDeck
               </span>
             )}
           </Link>

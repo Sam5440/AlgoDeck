@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="ad-tree-bg" x1="20" y1="20" x2="492" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D173B"/>
+      <stop offset="100%" stop-color="#0D0B1A"/>
+    </linearGradient>
+    <linearGradient id="ad-tree-edge" x1="120" y1="120" x2="392" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="ad-tree-deck" x1="96" y1="392" x2="416" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#ad-tree-bg)"/>
+  <path d="M256 132 L172 234 M256 132 L340 234 M172 234 L126 322 M172 234 L218 322 M340 234 L294 322 M340 234 L386 322" stroke="url(#ad-tree-edge)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="126" cy="322" r="24" fill="#38BDF8"/>
+  <circle cx="218" cy="322" r="24" fill="#60A5FA"/>
+  <circle cx="294" cy="322" r="24" fill="#818CF8"/>
+  <circle cx="386" cy="322" r="24" fill="#A78BFA"/>
+  <circle cx="172" cy="234" r="28" fill="#E0F2FE"/>
+  <circle cx="340" cy="234" r="28" fill="#EDE9FE"/>
+  <circle cx="256" cy="132" r="42" fill="#FFFFFF" opacity="0.16"/>
+  <circle cx="256" cy="132" r="30" fill="#FFFFFF"/>
+  <rect x="96" y="376" width="320" height="32" rx="16" fill="url(#ad-tree-deck)"/>
+</svg>
