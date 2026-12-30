@@ -10,6 +10,7 @@ import ProblemNavigation from '@/components/ProblemNavigation';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import PwaRegister from '@/components/PwaRegister';
 import VersionUpdateModal from '@/components/VersionUpdateModal';
+import NewYearFestivalLayer from '@/components/NewYearFestivalLayer';
 import { ProblemIdeHost } from '@/components/ide/ProblemIde';
 import ToastHost from '@/components/ui/ToastHost';
 import HoverTipLayer from '@/components/ui/HoverTipLayer';
@@ -91,6 +92,7 @@ else if(t!=='light'){var list=JSON.parse(localStorage.getItem('stmt-custom-theme
 root.classList.toggle('dark',base==='dark');
 root.classList.toggle('eink',base==='eink');
 root.dataset.uiLayout=(s.uiLayout==='classic'?'classic':'studio');
+if(s.festivalTheme==='off'||s.festivalTheme===false||s.festivalTheme==='none'){root.removeAttribute('data-festival');}else{root.setAttribute('data-festival','newyear');}
 if(css){root.setAttribute('data-theme',t);style('ac-theme-css',css);}else{root.removeAttribute('data-theme');style('ac-theme-css','');}
 if(s.customCss)style('ac-user-css',String(s.customCss));
 }catch(e){}})();`;
@@ -171,6 +173,7 @@ export default function RootLayout({ children }) {
           <OfflineIndicator />
           <ToastHost />
           <PwaRegister />
+          <NewYearFestivalLayer />
           <ProblemIdeHost />
           <VersionUpdateModal />
         </SettingsProvider>

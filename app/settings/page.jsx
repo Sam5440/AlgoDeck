@@ -22,7 +22,8 @@ import { ArrowLeft, Bot, Code2, HardDrive, Languages, LayoutDashboard, Palette }
 
 import HomeLayoutSection from '@/components/settings/HomeLayoutSection';
 
-import { CustomCssBlock, IdeThemeBindingRow, ThemeGallery, UiLayoutRow } from '@/components/settings/AppearanceSection';
+import { CustomCssBlock, FestivalThemeSection, IdeThemeBindingRow, ThemeGallery, UiLayoutRow } from '@/components/settings/AppearanceSection';
+import { FESTIVAL_FOCUS_EVENT } from '@/components/NewYearFestivalLayer';
 import CustomFontsSection from '@/components/settings/CustomFontsSection';
 import { ModuleAssignments, ProviderList, SettingsIO } from '@/components/settings/AiProviderSection';
 import AiOverviewBar from '@/components/settings/AiOverviewBar';
@@ -49,7 +50,7 @@ const SECTIONS = [
     icon: LayoutDashboard,
     desc: '从模块库拖入组件，按高度自动匹配显示数量，下方实时预览真实数据。含 10 套组件预设与 12 套 HTML 预设。',
   },
-  { id: 'appearance', label: '外观', icon: Palette, desc: '界面主题、自定义字体与分模块配置、自定义主题与全局 CSS。' },
+  { id: 'appearance', label: '外观', icon: Palette, desc: '元旦动效主题、界面主题库、自定义字体与分模块配置、自定义主题与全局 CSS。' },
   {
     id: 'coding',
     label: '编程',
@@ -69,6 +70,8 @@ const SECTIONS = [
 const HASH_COMPAT = {
   translation: 'reading',
   fonts: 'appearance',
+  festival: 'appearance',
+  newyear: 'appearance',
   'ai-providers': 'ai',
   'ai-completion': 'ai',
   chat: 'ai',
@@ -84,7 +87,7 @@ const resolveHash = (raw) => {
   return SECTIONS.some((s) => s.id === h) ? h : null;
 };
 
-function SectionBody({ id }) {
+function SectionBody({ id, festivalHighlightNonce }) {
   switch (id) {
     case 'reading':
       return <TranslationSection />;
@@ -93,6 +96,7 @@ function SectionBody({ id }) {
     case 'appearance':
       return (
         <div className="space-y-6">
+          <FestivalThemeSection highlightNonce={festivalHighlightNonce} />
           <Group title="布局模式">
             <UiLayoutRow />
           </Group>
@@ -148,16 +152,30 @@ function SectionBody({ id }) {
 
 export default function SettingsPage() {
   const [active, setActive] = useState(SECTIONS[0].id);
+  const [festivalHighlightNonce, setFestivalHighlightNonce] = useState(0);
 
-  // 深链：/settings#ai 等直接打开对应分区；浏览器前进后退同步
+  // 深链：/settings#ai、/settings#festival 等直接打开对应分区；浏览器前进后退同步
   useEffect(() => {
+    const focusFestival = () => {
+      setActive('appearance');
+      setFestivalHighlightNonce((n) => n + 1);
+      window.requestAnimationFrame(() => {
+        document.getElementById('festival-theme-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    };
     const sync = () => {
-      const h = resolveHash(window.location.hash.slice(1));
+      const raw = window.location.hash.slice(1);
+      const h = resolveHash(raw);
       if (h) setActive(h);
+      if (raw === 'festival' || raw === 'newyear') focusFestival();
     };
     sync();
     window.addEventListener('hashchange', sync);
-    return () => window.removeEventListener('hashchange', sync);
+    window.addEventListener(FESTIVAL_FOCUS_EVENT, focusFestival);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener(FESTIVAL_FOCUS_EVENT, focusFestival);
+    };
   }, []);
 
   const pick = (id) => {
@@ -234,7 +252,7 @@ export default function SettingsPage() {
             </h2>
             <p className="text-muted-foreground mt-1 text-[12px] leading-relaxed">{current.desc}</p>
           </header>
-          <SectionBody id={current.id} />
+          <SectionBody id={current.id} festivalHighlightNonce={festivalHighlightNonce} />
         </div>
       </div>
     </div>

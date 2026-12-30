@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Pencil, Plus, RotateCcw, Star, Trash2, X } from 'lucide-react';
+import { Pencil, Plus, RotateCcw, Sparkles, Star, Trash2, X } from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
 import { Badge } from '@/components/ui/badge';
@@ -28,8 +28,13 @@ import {
   TEMPLATE_THEMES,
 } from '@/lib/themes';
 import { EDITOR_THEMES } from '@/lib/compiler/themes';
+import {
+  FESTIVAL_EFFECT_OPTIONS,
+  isNewYearFestivalActive,
+  normalizeFestivalEffects,
+} from '@/lib/festival-theme.mjs';
 import { normalizeUiLayout } from '@/lib/studio-layout.mjs';
-import { Field, inputCls, Pad, Row, SegButtons, SubBlock, textareaCls } from './controls';
+import { Field, Group, inputCls, Pad, Row, SegButtons, SubBlock, SwitchRow, textareaCls } from './controls';
 
 const KIND_LABEL = { builtin: '内置', template: '模板', custom: '自定义' };
 const THEME_FAMILIES = [
@@ -40,6 +45,59 @@ const THEME_FAMILIES = [
   ['kimi', 'Kimi UI'],
   ['deepseek', 'Deepseek UI'],
 ];
+
+/** 节日主题与元旦动效设置：叠加在当前主题之上，支持随时一键关闭。 */
+export function FestivalThemeSection({ highlightNonce = 0 }) {
+  const { settings, setSettings } = useSettings();
+  const enabled = isNewYearFestivalActive(settings);
+  const effects = normalizeFestivalEffects(settings.festivalEffects);
+  const [pulsing, setPulsing] = useState(false);
+
+  useEffect(() => {
+    if (!highlightNonce) return undefined;
+    setPulsing(true);
+    const timer = window.setTimeout(() => setPulsing(false), 1900);
+    return () => window.clearTimeout(timer);
+  }, [highlightNonce]);
+
+  return (
+    <div
+      id="festival-theme-settings"
+      className={`scroll-mt-24 rounded-xl transition-shadow ${pulsing ? 'ac-festival-settings-focus' : ''}`}
+    >
+      <Group
+        title="节日主题与元旦动效"
+        desc="将 2027 元旦红金氛围、顶部灯笼与红鞭炮挂件叠加在当前任意主题之上；随时可在此关闭恢复原主题。"
+        right={
+          <Badge variant={enabled ? 'default' : 'secondary'} className="gap-1 text-[11px]">
+            <Sparkles className="size-3" />
+            {enabled ? '元旦动效已开启' : '已关闭'}
+          </Badge>
+        }
+      >
+        <SwitchRow
+          label="启用元旦动效主题"
+          hint="开启后在当前主题上叠加元旦红金风格，并在页面顶部挂上灯笼、鞭炮与最右侧带齿轮的快捷设置灯笼；关闭后立即恢复原主题。"
+          checked={enabled}
+          onChange={(checked) => setSettings({ festivalTheme: checked ? 'newyear' : 'off' })}
+        />
+        {enabled && (
+          <Row
+            label="动效层次"
+            hint="完整动效额外包含低密度鎏金箔片飘落与顶部远景礼花（系统开启「减少动态效果」或使用墨水屏时自动静止）。"
+          >
+            <SegButtons
+              ariaLabel="元旦动效层次"
+              options={FESTIVAL_EFFECT_OPTIONS}
+              value={effects}
+              onChange={(v) => setSettings({ festivalEffects: v })}
+            />
+          </Row>
+        )}
+      </Group>
+    </div>
+  );
+}
 
 /** 界面布局模式：工作台（默认）或经典布局。 */
 export function UiLayoutRow() {

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./translation-style.css";
+@import "./festival-newyear.css";
 
 @custom-variant dark (&:is(.dark *));
 

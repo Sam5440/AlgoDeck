@@ -29,6 +29,12 @@ import { DEFAULT_ZH_STYLE, normalizeTranslationStyle } from '@/lib/translation-s
 import { DEFAULT_ORIGIN_EMBED, normalizeOriginEmbed } from '@/lib/origin-bridge.mjs';
 import { DEFAULT_UI_LAYOUT, normalizeUiLayout } from '@/lib/studio-layout.mjs';
 import {
+  DEFAULT_FESTIVAL_EFFECTS,
+  DEFAULT_FESTIVAL_THEME,
+  normalizeFestivalEffects,
+  normalizeFestivalTheme,
+} from '@/lib/festival-theme.mjs';
+import {
   buildCustomFontsCss,
   DEFAULT_CUSTOM_FONTS,
   normalizeCustomFonts,
@@ -120,6 +126,10 @@ export const DEFAULT_SETTINGS = {
   theme: DEFAULT_THEME_ID,
   // 顶栏右上角快速切换候选列表：默认含 Studio Nova 亮色、暗色与墨水屏
   themeCandidates: DEFAULT_THEME_CANDIDATES,
+  // 节日动效主题叠加：'newyear'（默认，2027 元旦风格 + 灯笼/鞭炮/礼花）| 'off'（关闭）
+  festivalTheme: DEFAULT_FESTIVAL_THEME,
+  // 元旦动效层次：'full'（含轻柔礼花与金箔）| 'subtle'（仅灯笼、鞭炮与元旦配色风格）
+  festivalEffects: DEFAULT_FESTIVAL_EFFECTS,
   // 站点前端布局模式：'studio'（LeetCode 风格可拖拽多面板工作台，默认）| 'classic'（经典单栏 + 右侧滑出 IDE）
   uiLayout: DEFAULT_UI_LAYOUT,
   // IDE（Monaco）编辑器主题与网页外观的绑定：'auto' = 跟随网页主题映射，
@@ -212,6 +222,8 @@ function loadSettings() {
         homeWeather: normalizeHomeWeather(v.homeWeather),
         calendarSites: Array.isArray(v.calendarSites) ? v.calendarSites : DEFAULT_CALENDAR_SITES,
         themeCandidates: normalizeThemeCandidates(v.themeCandidates),
+        festivalTheme: normalizeFestivalTheme(v.festivalTheme),
+        festivalEffects: normalizeFestivalEffects(v.festivalEffects),
         uiLayout: normalizeUiLayout(v.uiLayout),
         originEmbed: normalizeOriginEmbed(v.originEmbed),
         customFonts: normalizeCustomFonts(v.customFonts),
@@ -329,6 +341,14 @@ export function SettingsProvider({ children }) {
     if (!settingsLoaded) return;
     document.documentElement.dataset.uiLayout = normalizeUiLayout(settings.uiLayout);
   }, [settingsLoaded, settings.uiLayout]);
+
+  // 节日动效主题 → <html data-festival="newyear">（关闭时移除属性，叠加在任意当前主题之上）
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    const mode = normalizeFestivalTheme(settings.festivalTheme);
+    if (mode === 'off') document.documentElement.removeAttribute('data-festival');
+    else if (document.documentElement.dataset.festival !== mode) document.documentElement.dataset.festival = mode;
+  }, [settingsLoaded, settings.festivalTheme]);
 
   // 自定义字体引擎：注入 @font-face / 分模块 CSS 变量 / 外链样式表，并从 IndexedDB 加载本地上传字体
   useEffect(() => {
