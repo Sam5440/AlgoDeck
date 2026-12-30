@@ -9,7 +9,7 @@ test('题目有误：预填公开题信息，保留标题中的特殊字符且�
     url: 'https://codeforces.com/contest/743/problem/A', timeLimitMs: 2000, memoryLimitMb: 256,
     judge: { type: 'traditional' }, statementMd: 'StatementCanary', samples: [{ input: 'SampleCanary' }],
   }, '2016-12-14T14:35:00.000Z'));
-  assert.equal(issue.origin + issue.pathname, 'https://github.com/Sam5440/ac.isam.top/issues/new');
+  assert.equal(issue.origin + issue.pathname, 'https://github.com/Sam5440/AlgoDeck/issues/new');
   assert.deepEqual([...issue.searchParams.keys()], ['title', 'body']);
   assert.equal(issue.searchParams.get('title'), '[题目有误] Codeforces 743A · 航班 & C++ #1 100%');
   const body = issue.searchParams.get('body');

@@ -7,7 +7,7 @@ test('仓库运行跨页去重，保留运行中、取消项，止于时间窗�
   const pages = [[{ id: 3, created_at, status: 'queued' }, { id: 2, created_at }],
     [{ id: 2, created_at }, { id: 1, created_at, conclusion: 'cancelled' }, { id: 0, created_at: '2020-01-01' }]];
   const rows = await actionsPages({ since: Date.parse(created_at), get: async (url) => {
-    assert.equal(new URL(url).pathname, '/repos/Sam5440/ac.isam.top/actions/runs');
+    assert.equal(new URL(url).pathname, '/repos/Sam5440/AlgoDeck/actions/runs');
     const page = pages.shift();
     assert.ok(page);
     return Response.json({ workflow_runs: page }, { headers: { Link: '<next>; rel="next"' } });

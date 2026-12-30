@@ -19,7 +19,7 @@ try {
   const actions = panel.getByRole('link', { name: /Actions/ });
   await actions.nth(1).waitFor();
   for (const link of await actions.all()) {
-    assert.equal(await link.getAttribute('href'), 'https://github.com/Sam5440/ac.isam.top/actions');
+    assert.equal(await link.getAttribute('href'), 'https://github.com/Sam5440/AlgoDeck/actions');
   }
   if (latest) {
     assert.ok((await tab.textContent()).includes(String(runs.length)));

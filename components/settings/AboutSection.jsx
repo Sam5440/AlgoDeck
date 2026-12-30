@@ -38,13 +38,13 @@ export default function AboutSection() {
     >
       <Row label="项目仓库">
         <a
-          href="https://github.com/Sam5440/ac.isam.top"
+          href="https://github.com/Sam5440/AlgoDeck"
           target="_blank"
           rel="noreferrer"
           className="hover:bg-accent inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs text-foreground transition-colors"
         >
           <GithubMark className="size-3.5 shrink-0" />
-          本站 Sam5440/ac.isam.top
+          本站 Sam5440/AlgoDeck
         </a>
         <a
           href="https://github.com/Sam5440/ys_problem_web"

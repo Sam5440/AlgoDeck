@@ -9,8 +9,8 @@
 
 <p>
   <a href="https://ac.yslsy.top"><img src="https://img.shields.io/badge/Live_Demo-ac.yslsy.top-111827?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" /></a>
-  <a href="https://github.com/Sam5440/ac.isam.top/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Sam5440/ac.isam.top/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white" alt="CI Status" /></a>
-  <a href="https://github.com/Sam5440/ac.isam.top/actions/workflows/fetch.yml"><img src="https://img.shields.io/github/actions/workflow/status/Sam5440/ac.isam.top/fetch.yml?branch=main&style=for-the-badge&label=Auto_Sync&logo=githubactions&logoColor=white" alt="Auto Sync" /></a>
+  <a href="https://github.com/Sam5440/AlgoDeck/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Sam5440/AlgoDeck/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white" alt="CI Status" /></a>
+  <a href="https://github.com/Sam5440/AlgoDeck/actions/workflows/fetch.yml"><img src="https://img.shields.io/github/actions/workflow/status/Sam5440/AlgoDeck/fetch.yml?branch=main&style=for-the-badge&label=Auto_Sync&logo=githubactions&logoColor=white" alt="Auto Sync" /></a>
 </p>
 
 <p>
@@ -31,7 +31,7 @@
   <a href="#架构设计">架构设计</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#部署与自动化">部署与自动化</a> ·
-  <a href="https://github.com/Sam5440/ac.isam.top/issues/new">提交反馈</a>
+  <a href="https://github.com/Sam5440/AlgoDeck/issues/new">提交反馈</a>
 </p>
 
 <br />
@@ -261,8 +261,8 @@ docs/                        # 使用教程（GUIDE.md）、Agent 开发指南�
 ### 1. 安装依赖并启动
 
 ```bash
-git clone https://github.com/Sam5440/ac.isam.top.git algodeck
-cd algodeck
+git clone https://github.com/Sam5440/AlgoDeck.git
+cd AlgoDeck
 npm ci
 npm run dev
 ```
@@ -409,5 +409,5 @@ gh secret set CLIST_API_KEY      -b "..."
 ---
 
 <div align="center">
-  <sub>如果 AlgoDeck 对你的刷题与竞赛训练有帮助，欢迎点一颗 ⭐ Star 或通过 <a href="https://github.com/Sam5440/ac.isam.top/issues">GitHub Issues</a> 提出建议！</sub>
+  <sub>如果 AlgoDeck 对你的刷题与竞赛训练有帮助，欢迎点一颗 ⭐ Star 或通过 <a href="https://github.com/Sam5440/AlgoDeck/issues">GitHub Issues</a> 提出建议！</sub>
 </div>

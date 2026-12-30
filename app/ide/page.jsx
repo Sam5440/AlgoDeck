@@ -7,7 +7,7 @@ import { summarizeIdeCiRuns } from '@/lib/ide-ci-summary.mjs';
 export const metadata = { title: 'IDE 编程台' };
 
 const CI_LOG_FILE = path.join(process.cwd(), 'data', 'ci-log.json');
-const GITHUB_ACTIONS_URL = 'https://github.com/Sam5440/ac.isam.top/actions';
+const GITHUB_ACTIONS_URL = 'https://github.com/Sam5440/AlgoDeck/actions';
 
 /** 读取 ci-log.json（读不到 → null，由客户端页展示空态）。 */
 function loadRuns() {

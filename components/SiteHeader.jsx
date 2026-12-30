@@ -21,7 +21,7 @@ import { HOME_REFRESH_EVENT } from '@/lib/home-refresh.mjs';
 import { normalizeUiLayout } from '@/lib/studio-layout.mjs';
 import GithubMark from '@/components/GithubMark';
 
-const GITHUB_URL = 'https://github.com/Sam5440/ac.isam.top';
+const GITHUB_URL = 'https://github.com/Sam5440/AlgoDeck';
 
 const NAV = [
   { href: '/', label: '首页' },
@@ -281,7 +281,7 @@ export default function SiteHeader() {
                       <GithubMark className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                       <span className="min-w-0">
                         <span className="block leading-5">GitHub</span>
-                        <span className="text-muted-foreground block text-[11px] leading-4">本站仓库 Sam5440/ac.isam.top</span>
+                        <span className="text-muted-foreground block text-[11px] leading-4">本站仓库 Sam5440/AlgoDeck</span>
                       </span>
                     </a>
                   )}
@@ -311,7 +311,7 @@ export default function SiteHeader() {
           <SettingsGearButton />
           {!ghInMore && (
             <Button asChild size="sm" variant="outline" className={has('ghText') ? 'px-2' : undefined}>
-              <a href={GITHUB_URL} target="_blank" rel="noreferrer" title="本站仓库：Sam5440/ac.isam.top" aria-label="GitHub 仓库">
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer" title="本站仓库：Sam5440/AlgoDeck" aria-label="GitHub 仓库">
                 <GithubMark className="size-3.5" />
                 {!has('ghText') && <span>GitHub</span>}
               </a>

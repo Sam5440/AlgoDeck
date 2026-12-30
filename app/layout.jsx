@@ -126,13 +126,13 @@ export default function RootLayout({ children }) {
                 <div className="text-muted-foreground mx-auto w-full max-w-6xl space-y-2.5 px-4 py-6 text-xs">
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px]">
                     <a
-                      href="https://github.com/Sam5440/ac.isam.top"
+                      href="https://github.com/Sam5440/AlgoDeck"
                       target="_blank"
                       rel="noreferrer"
                       className="text-foreground inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:underline"
                     >
                       <GithubMark className="size-3.5 shrink-0" />
-                      本站仓库：Sam5440/ac.isam.top
+                      本站仓库：Sam5440/AlgoDeck
                     </a>
                     <a
                       href="https://atcoder.jp"

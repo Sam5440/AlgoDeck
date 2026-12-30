@@ -22,7 +22,7 @@ export const metadata = { title: '抓取日志' };
 export const revalidate = 300;
 
 const CI_LOG_FILE = path.join(process.cwd(), 'data', 'ci-log.json');
-const GITHUB_ACTIONS_URL = 'https://github.com/Sam5440/ac.isam.top/actions';
+const GITHUB_ACTIONS_URL = 'https://github.com/Sam5440/AlgoDeck/actions';
 
 function loadRuns() {
   try {

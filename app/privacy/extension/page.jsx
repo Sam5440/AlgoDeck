@@ -167,12 +167,12 @@ export default function ExtensionPrivacyPage() {
             <p className="text-muted-foreground">
               本扩展全部源代码公开托管于 GitHub 仓库{' '}
               <a
-                href="https://github.com/Sam5440/ac.isam.top/tree/main/extensions/ac-bridge"
+                href="https://github.com/Sam5440/AlgoDeck/tree/main/extensions/ac-bridge"
                 target="_blank"
                 rel="noreferrer"
                 className="text-primary underline underline-offset-4"
               >
-                Sam5440/ac.isam.top
+                Sam5440/AlgoDeck
               </a>
               ，欢迎随时审阅。如有隐私或安全疑问，请在 GitHub Issues 提交反馈。 / All source code is publicly auditable on GitHub; please open a GitHub Issue for privacy or security inquiries. / 拡張機能のソースコードは GitHub 上で全面公開されており、どなたでも監査可能です。ご質問等は GitHub Issues までお寄せください。
             </p>
