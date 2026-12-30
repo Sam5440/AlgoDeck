@@ -104,6 +104,7 @@ export default function ChatWindow({
       <div
         role="region"
         aria-label="AI 对话"
+        data-font-module="ai"
         className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-card text-card-foreground"
         onKeyDown={(event) => {
           if (event.key === 'Escape' && popup) {
@@ -298,6 +299,7 @@ export default function ChatWindow({
       role="dialog"
       aria-label="AI 对话"
       tabIndex={-1}
+      data-font-module="ai"
       data-chat-float-on-top={floatOnTop ? 'true' : 'false'}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;

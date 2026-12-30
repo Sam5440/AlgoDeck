@@ -701,6 +701,10 @@ export default function CodeEditor({
     suppressSoftKeyboard,
     wordWrap,
   });
+  const settingsCtx = useSettings();
+  const customEditorFont = resolveModuleFontStack(settingsCtx?.settings?.customFonts, "editor");
+  const effectiveFontFamily = customEditorFont || DEFAULT_MONO_FALLBACK;
+
   stateRef.current = {
     value,
     problemKey,
@@ -718,6 +722,7 @@ export default function CodeEditor({
     suppressSoftKeyboard,
     wordWrap,
     fontSize,
+    fontFamily: effectiveFontFamily,
   };
 
   /** 按当前 suppressSoftKeyboard 重接系统键盘抑制：切 textarea 输入路径 +
@@ -750,6 +755,7 @@ export default function CodeEditor({
         automaticLayout: true,
         readOnly: stateRef.current.readOnly,
         fontSize: stateRef.current.fontSize ?? 13,
+        fontFamily: stateRef.current.fontFamily,
         lineHeight: Math.round((stateRef.current.fontSize ?? 13) * 1.54),
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
@@ -943,6 +949,27 @@ export default function CodeEditor({
     if (!editor) return;
     editor.updateOptions({ fontSize, lineHeight: Math.round(fontSize * 1.54) });
   }, [fontSize]);
+
+  // 自定义编辑器字体：应用 fontFamily 并在新字体加载完成后触发 Monaco 重测字宽
+  useEffect(() => {
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
+    if (!editor || !monaco) return;
+    editor.updateOptions({ fontFamily: effectiveFontFamily });
+    monaco.editor.remeasureFonts?.();
+  }, [effectiveFontFamily, ready]);
+
+  useEffect(() => {
+    if (!ready) return undefined;
+    const remeasure = () => {
+      monacoRef.current?.editor?.remeasureFonts?.();
+    };
+    window.addEventListener("ac-custom-fonts-updated", remeasure);
+    document.fonts?.ready?.then?.(remeasure).catch?.(() => {});
+    return () => {
+      window.removeEventListener("ac-custom-fonts-updated", remeasure);
+    };
+  }, [ready]);
 
   const renderedVersion = editorRef.current?.getModel()?.getVersionId();
   useLayoutEffect(() => {

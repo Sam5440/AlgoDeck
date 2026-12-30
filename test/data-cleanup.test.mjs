@@ -91,8 +91,8 @@ test('数据清理：全站清理清空所有缓存和存储，数据库去重�
       return request;
     },
   });
-  assert.deepEqual(await clearAllSiteData(), { deletedCaches: 5, deletedDbs: 4 });
-  assert.deepEqual(attempts.sort(), ['ac-compiler-pch-v1', 'ac-ide', 'ac-problem-zh', 'extra']);
+  assert.deepEqual(await clearAllSiteData(), { deletedCaches: 5, deletedDbs: 5 });
+  assert.deepEqual(attempts.sort(), ['ac-compiler-pch-v1', 'ac-custom-fonts-v1', 'ac-ide', 'ac-problem-zh', 'extra']);
   assert.equal(buckets.size, 0);
   assert.equal(localStorage.length, 0);
   assert.equal(sessionStorage.length, 0);

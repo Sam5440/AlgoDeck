@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { startNavProgress } from '@/components/NavigationProgress';
@@ -28,6 +28,12 @@ import { DEFAULT_WIDGETS, normalizeHomeConfig } from '@/lib/home-grid.mjs';
 import { DEFAULT_ZH_STYLE, normalizeTranslationStyle } from '@/lib/translation-style.mjs';
 import { DEFAULT_ORIGIN_EMBED, normalizeOriginEmbed } from '@/lib/origin-bridge.mjs';
 import { DEFAULT_UI_LAYOUT, normalizeUiLayout } from '@/lib/studio-layout.mjs';
+import {
+  buildCustomFontsCss,
+  DEFAULT_CUSTOM_FONTS,
+  normalizeCustomFonts,
+} from '@/lib/custom-fonts.mjs';
+import { getUploadedFontFile } from '@/lib/custom-fonts-store';
 
 // IDE 主题联动写入：动态 import 编译器偏好纯模块（浏览器端写入 localStorage，
 // 并通知已打开的 CompilerDock 刷新）。binding = 'auto' 时随网页主题切换联动。
@@ -121,6 +127,8 @@ export const DEFAULT_SETTINGS = {
   ideThemeBinding: 'auto',
   // 全局自定义 CSS：叠加在当前主题之上（所有页面生效）
   customCss: '',
+  // 自定义字体库与分模块字体分配（上传字体二进制存 IndexedDB，元数据与 URL 存此处）
+  customFonts: DEFAULT_CUSTOM_FONTS,
   // AI 对话（题目页悬浮窗）
   chat: DEFAULT_CHAT,
   // PWA 离线题库：后台自动保存最近 N 场比赛的全部题目页（OfflineCacheSection 可调）
@@ -206,6 +214,7 @@ function loadSettings() {
         themeCandidates: normalizeThemeCandidates(v.themeCandidates),
         uiLayout: normalizeUiLayout(v.uiLayout),
         originEmbed: normalizeOriginEmbed(v.originEmbed),
+        customFonts: normalizeCustomFonts(v.customFonts),
       };
       const saved = (Array.isArray(merged.zhPriority) ? merged.zhPriority : []).filter(
         (id) => ARCHIVED_CHANNELS.includes(id) || id === 'ai',
@@ -271,6 +280,9 @@ export function SettingsProvider({ children }) {
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [lang, setLangState] = useState({ mode: 'both', channel: DEFAULT_SETTINGS.defaultZhChannel });
   const [customThemes, setCustomThemes] = useState([]);
+  const [customFontStatus, setCustomFontStatus] = useState({});
+  const [fontSyncNonce, setFontSyncNonce] = useState(0);
+  const loadedFontFacesRef = useRef(new Map());
   // 用户在哪个页面上手动切换过题面语言（用于「牛客默认不翻译」的单页覆盖）
   const [pickedPath, setPickedPath] = useState(null);
 
@@ -318,6 +330,138 @@ export function SettingsProvider({ children }) {
     document.documentElement.dataset.uiLayout = normalizeUiLayout(settings.uiLayout);
   }, [settingsLoaded, settings.uiLayout]);
 
+  // 自定义字体引擎：注入 @font-face / 分模块 CSS 变量 / 外链样式表，并从 IndexedDB 加载本地上传字体
+  useEffect(() => {
+    if (!settingsLoaded || typeof document === 'undefined') return undefined;
+    let cancelled = false;
+    const cfg = normalizeCustomFonts(settings.customFonts);
+    const { css, stylesheetUrls } = buildCustomFontsCss(cfg);
+    ensureStyleEl('ac-custom-fonts-css', css);
+
+    // 同步外链 CSS 样式表（如 Google Fonts）
+    const wantedSheets = new Set(stylesheetUrls);
+    const existingLinks = Array.from(document.head.querySelectorAll('link[data-ac-custom-font-link="true"]'));
+    const existingMap = new Map();
+    for (const link of existingLinks) {
+      const href = link.getAttribute('data-ac-custom-font-href') || '';
+      if (!wantedSheets.has(href)) {
+        link.remove();
+      } else {
+        existingMap.set(href, link);
+      }
+    }
+
+    const notifyFontsReady = () => {
+      if (cancelled || typeof window === 'undefined') return;
+      window.dispatchEvent(new Event('ac-custom-fonts-updated'));
+    };
+
+    const nextStatus = {};
+    for (const font of cfg.fonts) {
+      if (font.source === 'url' && font.urlKind === 'css') {
+        nextStatus[font.id] = existingMap.has(font.url) ? 'ready' : 'loading';
+      } else {
+        nextStatus[font.id] = 'loading';
+      }
+    }
+    setCustomFontStatus(nextStatus);
+
+    for (const url of stylesheetUrls) {
+      if (existingMap.has(url)) continue;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      link.setAttribute('data-ac-custom-font-link', 'true');
+      link.setAttribute('data-ac-custom-font-href', url);
+      link.onload = () => {
+        if (cancelled) return;
+        setCustomFontStatus((prev) => {
+          const patch = { ...prev };
+          for (const f of cfg.fonts) {
+            if (f.source === 'url' && f.urlKind === 'css' && f.url === url) patch[f.id] = 'ready';
+          }
+          return patch;
+        });
+        notifyFontsReady();
+      };
+      link.onerror = () => {
+        if (cancelled) return;
+        setCustomFontStatus((prev) => {
+          const patch = { ...prev };
+          for (const f of cfg.fonts) {
+            if (f.source === 'url' && f.urlKind === 'css' && f.url === url) patch[f.id] = 'error';
+          }
+          return patch;
+        });
+      };
+      document.head.appendChild(link);
+    }
+
+    // 清理已删除上传字体的 FontFace
+    const loadedMap = loadedFontFacesRef.current;
+    const uploadIds = new Set(cfg.fonts.filter((f) => f.source === 'upload').map((f) => f.id));
+    for (const [id, entry] of Array.from(loadedMap.entries())) {
+      if (!uploadIds.has(id)) {
+        try { document.fonts?.delete?.(entry.face); } catch {}
+        loadedMap.delete(id);
+      }
+    }
+
+    // 异步加载上传字体与直链字体
+    (async () => {
+      for (const font of cfg.fonts) {
+        if (cancelled) return;
+        if (font.source === 'upload') {
+          const prevLoaded = loadedMap.get(font.id);
+          if (prevLoaded && prevLoaded.nonce === fontSyncNonce && prevLoaded.family === font.family) {
+            setCustomFontStatus((prev) => ({ ...prev, [font.id]: 'ready' }));
+            continue;
+          }
+          try {
+            const record = await getUploadedFontFile(font.id);
+            if (cancelled) return;
+            if (!record?.buffer) {
+              if (prevLoaded) {
+                try { document.fonts?.delete?.(prevLoaded.face); } catch {}
+                loadedMap.delete(font.id);
+              }
+              setCustomFontStatus((prev) => ({ ...prev, [font.id]: 'missing' }));
+              continue;
+            }
+            if (typeof FontFace !== 'undefined' && document.fonts) {
+              if (prevLoaded) {
+                try { document.fonts.delete(prevLoaded.face); } catch {}
+                loadedMap.delete(font.id);
+              }
+              const face = new FontFace(font.family, record.buffer);
+              await face.load();
+              if (cancelled) return;
+              document.fonts.add(face);
+              loadedMap.set(font.id, { face, family: font.family, nonce: fontSyncNonce });
+            }
+            setCustomFontStatus((prev) => ({ ...prev, [font.id]: 'ready' }));
+          } catch {
+            if (!cancelled) setCustomFontStatus((prev) => ({ ...prev, [font.id]: 'error' }));
+          }
+        } else if (font.source === 'url' && font.urlKind === 'font') {
+          try {
+            if (document.fonts?.load) {
+              await document.fonts.load(`16px "${font.family}"`);
+            }
+            if (!cancelled) setCustomFontStatus((prev) => ({ ...prev, [font.id]: 'ready' }));
+          } catch {
+            if (!cancelled) setCustomFontStatus((prev) => ({ ...prev, [font.id]: 'error' }));
+          }
+        }
+      }
+      notifyFontsReady();
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [settingsLoaded, settings.customFonts, fontSyncNonce]);
+
   const setSettings = (next) => {
     setSettingsState((prev) => {
       const merged = typeof next === 'function' ? next(prev) : { ...prev, ...next };
@@ -340,6 +484,7 @@ export function SettingsProvider({ children }) {
   };
 
   const reloadCustomThemes = useCallback(() => setCustomThemes(loadCustomThemes()), []);
+  const refreshCustomFonts = useCallback(() => setFontSyncNonce((n) => n + 1), []);
   const value = {
     lang,
     setLang,
@@ -348,6 +493,8 @@ export function SettingsProvider({ children }) {
     pickedPath,
     customThemes,
     reloadCustomThemes,
+    customFontStatus,
+    refreshCustomFonts,
     openSettings: (hash) => (location.pathname !== '/settings' && startNavProgress(), router.push(hash ? `/settings#${hash}` : '/settings')),
     // 翻译模块接口是否就绪（全局服务商已配置 baseUrl + Key 或本机免 Key 服务）
     aiReady: !!(
