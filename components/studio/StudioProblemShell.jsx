@@ -412,7 +412,7 @@ function StudioTopbar({
 
   const toggleAi = () => {
     if (!hasAi) return;
-    if (!aiTabSelected) {
+    if (!aiActive) {
       activateTabAndReveal('ai');
       return;
     }
@@ -426,6 +426,8 @@ function StudioTopbar({
   };
 
   const isMobile = breakpoint === 'mobile';
+  const drawerPane = layout.slots.right;
+  const showDrawerAction = breakpoint === 'tablet' && drawerPane !== activeAiPane && (hasAi || drawerPane !== 'ai');
 
   return (
     <header
@@ -647,6 +649,19 @@ function StudioTopbar({
                 role="menu"
                 className="bg-popover text-popover-foreground border-border absolute top-9 right-0 z-50 w-56 rounded-[10px] border p-1.5 shadow-lg"
               >
+                {showDrawerAction && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      toggleSlotCollapse('right', aiDrawerOpen);
+                      setPresetOpen(false);
+                    }}
+                    className="hover:bg-accent flex w-full items-center rounded-[6px] px-2.5 py-1.5 text-left text-xs"
+                  >
+                    {aiDrawerOpen ? '收起' : '展开'}右侧{STUDIO_MODULE_LABELS[drawerPane]}
+                  </button>
+                )}
                 {Object.values(STUDIO_PRESETS).map((preset) => (
                   <button
                     key={preset.id}
@@ -1112,6 +1127,7 @@ function StudioInner({
         className={`studio-workspace ${isMobile ? '' : 'studio-workspace-grid'}`}
         style={workspaceStyle}
         data-has-fullscreen={fullscreenPane ? 'true' : undefined}
+        data-drawer-open={isTablet && aiDrawerOpen ? 'true' : undefined}
       >
         {/* ======================== 题目模块（随 slots.left/midTop/midBottom/right 零卸载定位） ======================== */}
         {showProblemModule && (
@@ -1123,7 +1139,6 @@ function StudioInner({
               renderCollapsedStrip('problem', problemSlot)
             ) : (
               <div
-                data-drawer-open={isTablet && problemSlot === 'right' && aiDrawerOpen ? 'true' : undefined}
                 className={`min-h-0 min-w-0 flex flex-col ${
                   isMobile ? 'flex-1' : isTablet && problemSlot === 'right' ? 'studio-drawer-slot' : ''
                 }`}
@@ -1238,7 +1253,6 @@ function StudioInner({
             renderCollapsedStrip('ai', aiSlot)
           ) : (
             <div
-              data-drawer-open={isTablet && aiSlot === 'right' && aiDrawerOpen ? 'true' : undefined}
               className={`min-h-0 min-w-0 flex flex-col ${
                 isMobile ? 'flex-1' : isTablet && aiSlot === 'right' ? 'studio-drawer-slot' : ''
               }`}
@@ -1550,7 +1564,7 @@ export default function StudioProblemShell({ children, ...props }) {
   if (mode === 'classic') return children;
 
   return (
-    <StudioProvider hasAi={hasAi}>
+    <StudioProvider key={hasAi ? 'public' : 'private'} hasAi={hasAi}>
       <StudioInner {...props} />
     </StudioProvider>
   );

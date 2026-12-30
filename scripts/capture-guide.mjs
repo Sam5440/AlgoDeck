@@ -301,6 +301,15 @@ int main() {
   );
   await page.waitForTimeout(500);
   await shot(page, '33-studio-drag-swap.png', { wait: 250 });
+  const desktopSize = page.viewportSize();
+  await page.setViewportSize({ width: 840, height: 840 });
+  await page.locator('[data-studio-breakpoint="tablet"]').waitFor();
+  await page.locator('[data-studio-presets-btn="true"]').click();
+  await page.getByRole('menuitem', { name: '展开右侧测试用例' }).waitFor();
+  await shot(page, '35-studio-tablet-drawer.png');
+  await page.locator('[data-studio-presets-btn="true"]').click();
+  await page.setViewportSize(desktopSize);
+  await page.locator('[data-studio-breakpoint="desktop"]').waitFor();
   await page.locator('[data-studio-presets-btn="true"]').click().catch(() => {});
   await page.locator('[data-studio-reset-all="true"]').click().catch(() => {});
   await page.waitForTimeout(400);
@@ -439,6 +448,9 @@ int main() {
     if (hash === 'coding') {
       await page.getByRole('combobox', { name: 'C++ 标准' }).evaluate((select) => select.scrollIntoView({ block: 'center', behavior: 'instant' }));
     }
+    if (hash === 'data') {
+      await page.getByRole('checkbox', { name: /替换模式/ }).evaluate((input) => input.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    }
     await shot(page, filename);
   }
 
@@ -471,6 +483,9 @@ int main() {
     serviceWorkers: 'block',
   });
   const mPage = await mobileCtx.newPage();
+  await mPage.addInitScript(() => {
+    localStorage.setItem('ac-studio-classic-tip-v1', JSON.stringify({ count: 10, dismissed: true }));
+  });
   await mPage.goto(new URL('/', BASE).href, { waitUntil: 'domcontentloaded' });
   await mPage.evaluate(() => document.fonts.ready);
   await mPage.waitForTimeout(1000);

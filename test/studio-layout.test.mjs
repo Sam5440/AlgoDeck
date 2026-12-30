@@ -10,6 +10,7 @@ import {
   moveStudioTab,
   normalizeStudioLayout,
   normalizeUiLayout,
+  privateStudioLayout,
   paneOfTab,
   resetStudioPane,
   resizeStudioColumn,
@@ -104,6 +105,26 @@ describe('Studio 工作台布局纯逻辑', () => {
 
     const back = swapStudioSlots(swapped, 'right', 'midBottom');
     assert.deepEqual(back.slots, STUDIO_DEFAULTS.slots);
+  });
+
+  test('私有题恢复拖入隐藏 AI 面板的题面与测试，不改写公开布局', () => {
+    const swapped = swapStudioModules(STUDIO_DEFAULTS, 'editor', 'ai');
+    const moved = moveStudioTab(moveStudioTab(swapped, 'desc', 'ai'), 'cases', 'ai');
+    const original = structuredClone(moved);
+    const layout = privateStudioLayout(moved);
+    assert.equal(layout.slots.right, 'ai');
+    assert.equal(layout.activeTabs.problem, 'desc');
+    assert.equal(layout.activeTabs.runner, 'cases');
+    assert.deepEqual(layout.tabOrder.ai, ['ai']);
+    assert.deepEqual(Object.values(layout.tabOrder).flat().sort(), [...STUDIO_TAB_IDS].sort());
+    assert.deepEqual(moved, original);
+    assert.deepEqual(privateStudioLayout(layout), layout);
+  });
+
+  test('恢复异常布局时至少保留中央一个可用模块', () => {
+    const layout = normalizeStudioLayout({ collapsedSlots: { midTop: true, midBottom: true } });
+    assert.equal(layout.collapsedSlots.midTop, false);
+    assert.equal(layout.collapsedSlots.midBottom, true);
   });
 
   test('独立标签页跨面板移动、重排、唯一归属与活跃回退', () => {

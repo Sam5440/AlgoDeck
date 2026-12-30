@@ -1,0 +1,38 @@
+{
+  "id": "2301G",
+  "platform": "codeforces",
+  "contestId": 2301,
+  "index": "G",
+  "title": "GCD Sorting",
+  "url": "https://codeforces.com/contest/2301/problem/G",
+  "difficulty": 2400,
+  "tags": [
+    "data structures",
+    "graphs",
+    "math",
+    "number theory",
+    "sortings"
+  ],
+  "points": 3250,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 512,
+  "statementMd": "You are given two permutations$^{\\text{∗}}$ $a$ and $b$ of length $n$.\n\nIn one operation, you can do either of the following:\n\n- Choose an index $i$ ($1 \\le i \\lt n$) such that $\\gcd(a_i, a_{i+1}) = 1$$^{\\text{†}}$ and swap $a_i$ and $a_{i+1}$.\n- Choose an index $i$ ($1 \\le i \\lt n$) such that $\\gcd(b_i, b_{i+1}) \\gt 1$ and swap $b_i$ and $b_{i+1}$.\n\nDetermine whether it is possible to make $a$ and $b$ identical by performing any number of operations (possibly zero).\n\n$^{\\text{∗}}$A permutation of length $n$ is an array consisting of $n$ distinct integers from $1$ to $n$ in arbitrary order. For example, $[2,3,1,5,4]$ is a permutation, but $[1,2,2]$ is not a permutation ($2$ appears twice in the array), and $[1,3,4]$ is also not a permutation ($n=3$ but there is $4$ in the array).\n\n$^{\\text{†}}$$\\gcd(x, y)$ denotes the [greatest common divisor (GCD)](https://en.wikipedia.org/wiki/Greatest_common_divisor) of integers $x$ and $y$.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains a single integer $n$ ($1 \\le n \\le 2 \\cdot 10^5$) — the length of the permutations.\n\nThe second line of each test case contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($1 \\le a_i \\le n$).\n\nThe third line of each test case contains $n$ integers $b_1, b_2, \\ldots, b_n$ ($1 \\le b_i \\le n$).\n\nIt is guaranteed that $a$ and $b$ are both permutations of length $n$.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$.\n\n## Output\n\nFor each test case, print \"`YES`\" if it is possible to make $a$ and $b$ identical, and \"`NO`\" otherwise.\n\nYou can output the answer in any case (upper or lower). For example, the strings \"`yEs`\", \"`yes`\", \"`Yes`\", and \"`YES`\" will be recognized as positive responses.\n\n## Note\n\nIn the first test case, we can perform the following operations:\n\n- Swap $a_2$ and $a_3$, since $\\gcd(3, 4) = 1$.\n- Swap $b_1$ and $b_2$, since $\\gcd(4, 2) \\gt 1$.\n\nBoth permutations are now $[2, 4, 3, 1]$.\n\nIn the second test case, it can be shown that it is impossible to make the two permutations identical.\n\nIn the third test case, the permutations are already identical.",
+  "samples": [
+    {
+      "input": "6\n4\n2 3 4 1\n4 2 3 1\n4\n2 3 4 1\n4 3 2 1\n1\n1\n1\n6\n3 6 1 5 2 4\n2 6 3 1 4 5\n7\n1 4 5 6 3 7 2\n5 1 4 3 6 2 7\n22\n21 1 11 3 19 9 15 13 5 17 22 10 20 14 8 4 12 2 16 6 18 7\n22 21 1 3 19 9 15 13 5 17 10 20 14 8 4 12 2 16 6 18 7 11\n",
+      "output": "YES\nNO\nYES\nNO\nYES\nNO\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-29T21:26:16.664Z",
+  "titleZh": "最大公约数排序",
+  "statementZhMd": "给定两个长度为 $n$ 的排列$^{\\text{∗}}$ $a$ 和 $b$。\n\n每次操作，你可以执行以下两种操作之一：\n\n- 选择一个满足 $\\gcd(a_i, a_{i+1}) = 1$$^{\\text{†}}$ 的下标 $i$（$1 \\le i \\lt n$），并交换 $a_i$ 和 $a_{i+1}$。\n- 选择一个满足 $\\gcd(b_i, b_{i+1}) \\gt 1$ 的下标 $i$（$1 \\le i \\lt n$），并交换 $b_i$ 和 $b_{i+1}$。\n\n判断能否通过任意次操作（可以为零次）使 $a$ 和 $b$ 完全相同。\n\n$^{\\text{∗}}$长度为 $n$ 的排列是一个由 $1$ 到 $n$ 这 $n$ 个互不相同的整数按任意顺序组成的数组。例如，$[2,3,1,5,4]$ 是一个排列，但 $[1,2,2]$ 不是排列（$2$ 在数组中出现了两次），$[1,3,4]$ 也不是排列（$n=3$，但数组中出现了 $4$）。\n\n$^{\\text{†}}$$\\gcd(x, y)$ 表示整数 $x$ 和 $y$ 的[最大公约数（GCD）](https://en.wikipedia.org/wiki/Greatest_common_divisor)。\n\n## 输入格式\n\n每个测试包含多组测试用例。第一行包含测试用例的数量 $t$（$1 \\le t \\le 10^4$）。接下来是各组测试用例的描述。\n\n每组测试用例的第一行包含一个整数 $n$（$1 \\le n \\le 2 \\cdot 10^5$）——排列的长度。\n\n每组测试用例的第二行包含 $n$ 个整数 $a_1, a_2, \\ldots, a_n$（$1 \\le a_i \\le n$）。\n\n每组测试用例的第三行包含 $n$ 个整数 $b_1, b_2, \\ldots, b_n$（$1 \\le b_i \\le n$）。\n\n保证 $a$ 和 $b$ 都是长度为 $n$ 的排列。\n\n保证所有测试用例的 $n$ 之和不超过 $2 \\cdot 10^5$。\n\n## 输出格式\n\n对于每组测试用例，如果可以使 $a$ 和 $b$ 完全相同，输出 \"`YES`\"，否则输出 \"`NO`\"。\n\n答案中的字母可以使用任意大小写。例如，字符串 \"`yEs`\"、\"`yes`\"、\"`Yes`\" 和 \"`YES`\" 都会被识别为肯定回答。\n\n## 说明\n\n在第一组测试用例中，我们可以执行以下操作：\n\n- 交换 $a_2$ 和 $a_3$，因为 $\\gcd(3, 4) = 1$。\n- 交换 $b_1$ 和 $b_2$，因为 $\\gcd(4, 2) \\gt 1$。\n\n此时两个排列都变为 $[2, 4, 3, 1]$。\n\n在第二组测试用例中，可以证明无法使两个排列完全相同。\n\n在第三组测试用例中，两个排列已经完全相同。",
+  "translatedAt": "2026-12-29T21:27:54.502Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "special",
+    "fingerprint": "830ebe4585b11e17bfb5505b",
+    "source": "function check(input, expected, actual) {\n  // 一、判定原理：每组只有 YES 或 NO 两种语义答案，题目明确允许任意大小写。\n  // 标准输出提供每组的正确结论；按组比较规范化后的结论，无须模拟交换过程。\n  // 不进行整段文本比对，允许任意空白分隔，但拒绝缺失、额外或非法答案。\n  function tokens(s) {\n    const text = s.trim();\n    return text === '' ? [] : text.split(/\\s+/);\n  }\n  function preview(s) {\n    return s.length > 24 ? s.slice(0, 24) + '…' : s;\n  }\n\n  // 二、解析输入：核验测试数量、排列长度和各排列，确保组号对应可靠。\n  const data = tokens(input);\n  let p = 0;\n  function readInteger() {\n    if (p >= data.length) return null;\n    const text = data[p++];\n    if (!/^[0-9]+$/.test(text)) return null;\n    const value = Number(text);\n    return Number.isSafeInteger(value) ? value : null;\n  }\n  const t = readInteger();\n  if (t === null || t < 1 || t > 10000) {\n    return '输入第1项无效：期望测试组数为1至10000的整数。';\n  }\n  let total = 0;\n  for (let group = 1; group <= t; group++) {\n    const n = readInteger();\n    if (n === null || n < 1 || n > 200000) {\n      return '输入第' + group + '组长度无效：期望1至200000的整数。';\n    }\n    total += n;\n    if (total > 200000) {\n      return '输入第' + group + '组违反总长度约束：累计长度超过200000。';\n    }\n    for (let side = 0; side < 2; side++) {\n      const seen = new Uint8Array(n + 1);\n      for (let position = 1; position <= n; position++) {\n        const value = readInteger();\n        if (value === null || value < 1 || value > n || seen[value]) {\n          return '输入第' + group + '组排列' + (side === 0 ? 'a' : 'b') + '第' + position + '项无效：期望1至' + n + '内未出现过的整数。';\n        }\n        seen[value] = 1;\n      }\n    }\n  }\n  if (p !== data.length) {\n    return '输入第' + (p + 1) + '项为额外内容：所有测试组之后应结束输入。';\n  }\n\n  // 三、解析标准结论与用户结论：仅接受完整的 YES/NO 单词。\n  // 数字、非有限数以及带有其他字符的单词均不属于合法输出。\n  const reference = tokens(expected);\n  const answer = tokens(actual);\n  if (reference.length !== t) {\n    return '标准输出数量无效：期望' + t + '组结论，实际为' + reference.length + '项。';\n  }\n  for (let i = 0; i < t; i++) {\n    if (!/^(YES|NO)$/i.test(reference[i])) {\n      return '标准输出第' + (i + 1) + '组无效：期望YES或NO，实际为“' + preview(reference[i]) + '”。';\n    }\n  }\n\n  // 四、逐组核验并处理边界：大小写不影响结果；n=1也使用对应标准结论。\n  // 错误信息只摘录有限字符，避免回显过长用户输出。\n  for (let i = 0; i < t; i++) {\n    const wanted = reference[i].toUpperCase();\n    if (i >= answer.length) {\n      return '第' + (i + 1) + '组缺少答案：期望' + wanted + '，实际已到输出末尾。';\n    }\n    if (!/^(YES|NO)$/i.test(answer[i])) {\n      return '第' + (i + 1) + '组格式非法：期望YES或NO，实际为“' + preview(answer[i]) + '”。';\n    }\n    const got = answer[i].toUpperCase();\n    if (got !== wanted) {\n      return '第' + (i + 1) + '组结论不符：期望' + wanted + '，实际为' + got + '。';\n    }\n  }\n  if (answer.length > t) {\n    return '输出第' + (t + 1) + '项为额外内容：期望恰好' + t + '组答案，实际有' + answer.length + '项，首个额外内容为“' + preview(answer[t]) + '”。';\n  }\n  return true;\n}"
+  }
+}

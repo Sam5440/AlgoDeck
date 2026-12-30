@@ -254,11 +254,14 @@ try {
   // 切到站内 AI 再切回 DeepSeek：两个来源的消息与会话互不串卷，输入框仍可用
   await button('站内 AI').click();
   await panel.getByPlaceholder('向 AI 提问…').waitFor();
+  const enabledInput = input.and(panel.locator('textarea:enabled'));
+  await enabledInput.waitFor({ timeout: 5000 });
   assert.equal(await panel.getByText('第二轮 DeepSeek 回答', { exact: true }).count(), 0, '站内 AI 不应显示 DeepSeek 的消息');
   assert.equal(await input.isDisabled(), false);
   await button('DeepSeek').click();
   await panel.getByPlaceholder('向 DeepSeek 提问…').waitFor();
   await panel.getByText('第二轮 DeepSeek 回答', { exact: true }).waitFor();
+  await enabledInput.waitFor({ timeout: 5000 });
   assert.equal(await input.isDisabled(), false);
 
   // 设置页可看到并调整默认对话来源与 DeepSeek 模型

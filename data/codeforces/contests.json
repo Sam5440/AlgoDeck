@@ -1,5 +1,26 @@
 [
   {
+    "id": 2301,
+    "platform": "codeforces",
+    "title": "Good Bye 2026",
+    "startTime": "2026-12-29T14:35:00.000Z",
+    "durationSeconds": 10800,
+    "ratedRange": null,
+    "url": "https://codeforces.com/contest/2301",
+    "problems": [
+      "2301A",
+      "2301B",
+      "2301C",
+      "2301D",
+      "2301E",
+      "2301F",
+      "2301G",
+      "2301H",
+      "2301I"
+    ],
+    "titleZh": "再见 2026"
+  },
+  {
     "id": 2300,
     "platform": "codeforces",
     "title": "Codeforces Round 1144 (Div. 2)",

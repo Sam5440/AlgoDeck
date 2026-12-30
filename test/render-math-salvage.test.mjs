@@ -129,6 +129,28 @@ test('行内代码里的公式切出来渲染：code 片段 + zs-math 交替，�
   assert.match(fenceHtml, /<pre class="code-block"><code>! \$a_1\$ \$a_n\$<\/code><\/pre>/);
 });
 
+test('交互格式：仅还原数学字形、纯文本和 TeX 三份一致的变量', () => {
+  const html = renderRich('`? 𝑘kk 𝑟1r1r_1 𝑐2c2c_2` 和 `! 𝑟rr 𝑐cc`');
+  assert.deepEqual(inlineTex(html), ['$k$', '$r_1$', '$c_2$', '$r$', '$c$']);
+  assert.doesNotMatch(html, /𝑘|𝑟|𝑐/);
+  for (const literal of ['? 𝑟1r2r_1', '! 𝑐cc_1', '? 𝑘xx', '𝑘kk', '? 𝑘k', '! 𝑟1r1r_2']) {
+    assert.ok(renderRich('`' + literal + '`').includes(literal));
+  }
+  assert.match(renderRich('```text\n? 𝑘kk\n```'), /𝑘kk/);
+});
+
+test('交互格式：带省略号的下标序列可还原，程序表达式仍按代码显示', () => {
+  assert.deepEqual(inlineTex(renderRich('`! p_1 p_2 \\ldots p_n`')), ['$p_1$', '$p_2$', '$\\ldots$', '$p_n$']);
+  assert.deepEqual(inlineTex(renderRich('`! p_1 = \\ldots p_n`')), []);
+  assert.deepEqual(inlineTex(renderRich('`? p_1 p_2`')), []);
+});
+
+test('相邻的 TeX 单引号不把中间的正文和公式识别成行内代码', () => {
+  const html = renderRich("`sum'（满足 $L \\leq x \\leq R$），然后进行 `plus' 运算。");
+  assert.deepEqual(inlineTex(html), ['$L \\leq x \\leq R$']);
+  assert.doesNotMatch(html, /inline-code/);
+});
+
 test('行内代码里的短公式（单字母/$?$/$0$）也切出来渲染', () => {
     const q = String.fromCharCode(96);
     const D = String.fromCharCode(36);

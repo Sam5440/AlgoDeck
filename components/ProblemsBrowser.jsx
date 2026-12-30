@@ -79,7 +79,6 @@ export default function ProblemsBrowser({ initialPage }) {
             ref={searchInput}
             value={searchText}
             onChange={(event) => search(event.target.value)}
-            maxLength={200}
             placeholder="搜索题号 / 题名…"
             aria-label="搜索题号或题名"
             className="px-8"

@@ -76,6 +76,16 @@ test('行内代码用任意长度反引号定界，不产生嵌套 code，内部
   assert.doesNotMatch(latex, /zs-math|<code><code/);
 });
 
+test('未配对的行内反引号不吞掉后续列表项、段落与公式，仍支持段内软换行', () => {
+  const html = renderRich('- $t_i$`=`R`，右侧\n- $t_i$ =`D`，下方\n\n## 约束\n\n$1 \\le N$ 和 `U`');
+  assert.equal(html.match(/<li>/g)?.length, 2);
+  assert.match(html, /<h2>约束<\/h2>/);
+  assert.match(html, /<code class="inline-code">D<\/code>/);
+  assert.deepEqual(tokens(html), ['t_i', 't_i', '1 \\le N']);
+  assert.match(renderRich('`未闭合\n\n另一个 `x_1`'), /<code class="inline-code">x_1<\/code>/);
+  assert.match(renderRich('`left\nright`'), /<code class="inline-code">left right<\/code>/);
+});
+
 test('代码块不再被空段落包裹，空行与前后文本保持正常', () => {
   const html = renderRich('text\n\n```cpp\nint x_1 = 1;\n```\n\nafter');
   assert.doesNotMatch(html, /<p><\/p>/);

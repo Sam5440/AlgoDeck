@@ -275,6 +275,18 @@ int main() {
   assert.equal(await page.locator('[data-studio-pane="ai"]').getAttribute('data-studio-slot'), 'midBottom', '拖拽后 ai 应位于中下 midBottom 槽位');
   const monacoSame = await page.evaluate(() => window.__ysMonaco.editor === window.__origMonacoRef);
   assert.equal(monacoSame, true, '交换模块位置时 Monaco 实例不得被卸载重建');
+  await page.setViewportSize({ width: 840, height: 840 });
+  await page.locator('[data-studio-breakpoint="tablet"]').waitFor();
+  await page.locator('[data-studio-action="check"]').click();
+  await page.locator('[data-studio-pane="runner"] [data-studio-tab-panel="problems"]').waitFor({ timeout: 5000 });
+  await page.locator('[data-studio-collapse="runner"]').click();
+  await page.locator('[data-studio-pane="runner"]').waitFor({ state: 'hidden', timeout: 5000 });
+  await page.locator('[data-studio-presets-btn="true"]').click();
+  await page.getByRole('menuitem', { name: '展开右侧测试用例' }).click({ timeout: 5000 });
+  await page.locator('[data-studio-pane="runner"]').waitFor({ timeout: 5000 });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('[data-studio-breakpoint="desktop"]').waitFor();
+  assert.equal(await page.evaluate(() => window.__ysMonaco.editor === window.__origMonacoRef), true);
   if (captureDir) {
     await page.waitForTimeout(200);
     await page.screenshot({ path: `${captureDir}/08-swapped-runner-ai.png` });
@@ -497,6 +509,12 @@ int main() {
   // 14. 折叠屏 840×840 与手机 390×844 无横向溢出
   await page.setViewportSize({ width: 840, height: 840 });
   await page.locator('[data-studio-breakpoint="tablet"]').waitFor();
+  await page.locator('[data-studio-presets-btn="true"]').click();
+  await page.getByRole('menuitem', { name: /专注刷题/ }).click();
+  await page.locator('[data-studio-ai-toggle="true"]').click();
+  await page.locator('[data-studio-pane="ai"] [data-studio-tab-panel="ai"]').waitFor({ timeout: 5000 });
+  await page.locator('[data-studio-ai-toggle="true"]').click();
+  await page.locator('[data-studio-pane="ai"]').waitFor({ state: 'hidden' });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), false);
   if (captureDir) {
     await page.waitForTimeout(220);
