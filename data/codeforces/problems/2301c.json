@@ -1,0 +1,36 @@
+{
+  "id": "2301C",
+  "platform": "codeforces",
+  "contestId": 2301,
+  "index": "C",
+  "title": "Learning Bitwise Operations",
+  "url": "https://codeforces.com/contest/2301/problem/C",
+  "difficulty": 1300,
+  "tags": [
+    "binary search",
+    "bitmasks",
+    "divide and conquer",
+    "graph matchings"
+  ],
+  "points": 1250,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "*Eric's computer science teacher gives him a list of integers and asks him to choose several of them and calculate their bitwise OR. But Eric is clumsy and doesn't pay attention during class, so he calculates their bitwise AND instead. His teacher gets mad and decides to penalize Eric based on how far off his answer is. You wonder — what is the smallest penalty Eric can receive?*\n\nThe *penalty* of a sequence $b$ of $m$ non-negative integers is the bitwise OR of its elements minus their bitwise AND. Formally, the *penalty* of $b$ is $(b_1 \\mathbin{|} b_2 \\mathbin{|} \\cdots \\mathbin{|} b_m) - (b_1 \\mathbin{\\&} b_2 \\mathbin{\\&} \\cdots \\mathbin{\\&} b_m)$.$^{\\text{∗}}$\n\nEric is given an array $a$ of $n$ non-negative integers and an integer $k$. Find the minimum possible *penalty* of a subsequence$^{\\text{†}}$ of $a$ of length exactly $k$.\n\n$^{\\text{∗}}$$|$ denotes the [bitwise OR operation](https://en.wikipedia.org/wiki/Bitwise_operation#OR). $\\&$ denotes the [bitwise AND operation](https://en.wikipedia.org/wiki/Bitwise_operation#AND).\n\n$^{\\text{†}}$A sequence $c$ is a subsequence of a sequence $d$ if $c$ can be obtained from $d$ by the deletion of several (possibly, zero or all) elements from arbitrary positions.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains two integers $n$ and $k$ ($2 \\le k \\le n \\le 2 \\cdot 10^5$) — the length of the array and the required length of the subsequence, respectively.\n\nThe second line of each test case contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($0 \\le a_i \\lt 2^{20}$) — the elements of the array $a$.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$.\n\n## Output\n\nFor each test case, output a single integer — the minimum possible *penalty* of a subsequence of $a$ of length exactly $k$.\n\n## Note\n\nIn the first test case, the only subsequence of length $2$ is $[3, 5]$. Its *penalty* is $(3 \\mathbin{|} 5) - (3 \\mathbin{\\&} 5) = 7 - 1 = 6$, so the answer is $6$.\n\nIn the second test case, one optimal subsequence is $[10, 10, 10]$. Its *penalty* is $10 - 10 = 0$, so the answer is $0$.\n\nIn the third test case, one optimal subsequence is $[6, 5]$. Its *penalty* is $(6 \\mathbin{|} 5) - (6 \\mathbin{\\&} 5) = 7 - 4 = 3$. It can be shown that no subsequence of length $2$ has a smaller *penalty*.",
+  "samples": [
+    {
+      "input": "6\n2 2\n3 5\n5 3\n10 4 10 2 10\n4 2\n1 6 2 5\n6 2\n4 6 8 10 11 13\n6 4\n0 8 12 14 14 11\n2 2\n0 0\n",
+      "output": "6\n0\n3\n1\n6\n0\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-29T21:26:16.663Z",
+  "titleZh": "学习位运算",
+  "statementZhMd": "*Eric 的计算机科学老师给了他一个整数列表，让他从中选出若干个数并计算它们的按位 OR。但 Eric 做事马虎，上课时也不专心，于是他算成了按位 AND。老师很生气，决定根据他的答案偏差有多大来处罚他。你想知道——Eric 最少会受到多大的处罚？*\n\n由 $m$ 个非负整数组成的序列 $b$ 的*处罚值*，定义为这些数的按位 OR 减去它们的按位 AND。形式化地说，$b$ 的*处罚值*为 $(b_1 \\mathbin{|} b_2 \\mathbin{|} \\cdots \\mathbin{|} b_m) - (b_1 \\mathbin{&} b_2 \\mathbin{&} \\cdots \\mathbin{&} b_m)$。$^{\\text{∗}}$\n\n给定一个包含 $n$ 个非负整数的数组 $a$ 和一个整数 $k$。请找出 $a$ 中长度恰好为 $k$ 的子序列$^{\\text{†}}$的最小*处罚值*。\n\n$^{\\text{∗}}$$|$ 表示[按位 OR 运算](https://en.wikipedia.org/wiki/Bitwise_operation#OR)。$\\&$ 表示[按位 AND 运算](https://en.wikipedia.org/wiki/Bitwise_operation#AND)。\n\n$^{\\text{†}}$如果序列 $c$ 可以通过删除序列 $d$ 中任意位置上的若干个元素（可以不删除，也可以删除全部元素）得到，则称 $c$ 是 $d$ 的子序列。\n\n## 输入格式\n\n每个输入包含多组测试用例。第一行包含测试用例数 $t$（$1 \\le t \\le 10^4$）。接下来是各测试用例的描述。\n\n每组测试用例的第一行包含两个整数 $n$ 和 $k$（$2 \\le k \\le n \\le 2 \\cdot 10^5$），分别表示数组的长度和所需子序列的长度。\n\n每组测试用例的第二行包含 $n$ 个整数 $a_1, a_2, \\ldots, a_n$（$0 \\le a_i \\lt 2^{20}$），表示数组 $a$ 的元素。\n\n保证所有测试用例的 $n$ 之和不超过 $2 \\cdot 10^5$。\n\n## 输出格式\n\n对于每组测试用例，输出一个整数，表示 $a$ 中长度恰好为 $k$ 的子序列的最小*处罚值*。\n\n## 说明\n\n在第一组测试用例中，长度为 $2$ 的唯一子序列是 $[3, 5]$。它的*处罚值*为 $(3 \\mathbin{|} 5) - (3 \\mathbin{&} 5) = 7 - 1 = 6$，因此答案是 $6$。\n\n在第二组测试用例中，一个最优子序列是 $[10, 10, 10]$。它的*处罚值*为 $10 - 10 = 0$，因此答案是 $0$。\n\n在第三组测试用例中，一个最优子序列是 $[6, 5]$。它的*处罚值*为 $(6 \\mathbin{|} 5) - (6 \\mathbin{&} 5) = 7 - 4 = 3$。可以证明，长度为 $2$ 的子序列中没有处罚值更小的。",
+  "translatedAt": "2026-12-29T21:27:37.311Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "8a17deb248fbaaea84553a98"
+  }
+}

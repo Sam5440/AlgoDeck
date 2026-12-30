@@ -4611,7 +4611,7 @@
     "contestType": null,
     "listed": true,
     "gymKind": "Official ICPC Contest",
-    "preparedBy": "FTS_Problem_C",
+    "preparedBy": "ammar2000",
     "country": "Syria",
     "city": "Latakia",
     "difficulty": 3
@@ -13126,7 +13126,7 @@
     "contestType": "School/University/City/Region Championship",
     "listed": true,
     "gymKind": "School/University/City/Region Championship",
-    "preparedBy": "gisp_zjz",
+    "preparedBy": "fl4ggy",
     "country": "China",
     "city": "Mianyang",
     "difficulty": 4
@@ -26462,7 +26462,7 @@
     "contestType": null,
     "listed": true,
     "gymKind": "Official ICPC Contest",
-    "preparedBy": "FTS_Problem_C",
+    "preparedBy": "ammar2000",
     "country": "Syria",
     "difficulty": 3
   },
@@ -27059,7 +27059,7 @@
     "contestType": "School/University/City/Region Championship",
     "listed": true,
     "gymKind": "School/University/City/Region Championship",
-    "preparedBy": "kauperwood",
+    "preparedBy": "__builtin_farm_aura",
     "country": "Russia",
     "city": "Yaroslavl",
     "difficulty": 3
@@ -27651,7 +27651,7 @@
     "contestType": "Training Contest",
     "listed": true,
     "gymKind": "Training Contest",
-    "preparedBy": "Sacha",
+    "preparedBy": "Sascha",
     "difficulty": 4
   },
   {
@@ -28418,7 +28418,7 @@
     "contestType": null,
     "listed": true,
     "gymKind": "Official ICPC Contest",
-    "preparedBy": "kauperwood",
+    "preparedBy": "__builtin_farm_aura",
     "country": "Russia",
     "city": "Yaroslavl",
     "difficulty": 4

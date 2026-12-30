@@ -1,46 +1,10 @@
 {
-  "fetchedAt": "2026-12-29T13:42:52.127Z",
+  "fetchedAt": "2026-12-30T01:57:37.028Z",
   "range": {
-    "start": "2026-10-28T13:42:52.127Z",
-    "end": "2027-03-31T13:42:52.127Z"
+    "start": "2026-10-29T01:57:37.028Z",
+    "end": "2027-04-01T01:57:37.028Z"
   },
   "contests": [
-    {
-      "id": 71002154,
-      "event": "Starters 262 (Rated for All)",
-      "resource": "codechef.com",
-      "start": "2026-10-28T14:30:00",
-      "end": "2026-10-28T17:30:00",
-      "duration": 10800,
-      "href": "https://www.codechef.com/START262"
-    },
-    {
-      "id": 71272736,
-      "event": "Beginner Contest 124",
-      "resource": "naukri.com/code360",
-      "start": "2026-10-28T15:30:00",
-      "end": "2026-10-28T17:01:00",
-      "duration": 5460,
-      "href": "https://www.naukri.com/code360/contests/beginner-contest-124"
-    },
-    {
-      "id": 71744041,
-      "event": "UTPC Contest 10-28-2026 Div. 1 (Advanced). UTPC_Admin",
-      "resource": "codeforces.com/gyms",
-      "start": "2026-10-28T23:30:00",
-      "end": "2026-10-29T01:30:00",
-      "duration": 7200,
-      "href": "https://codeforces.com/gym/106795"
-    },
-    {
-      "id": 71744042,
-      "event": "UTPC Contest 10-28-2026 Div. 2 (Beginner). UTPC_Admin",
-      "resource": "codeforces.com/gyms",
-      "start": "2026-10-28T23:30:00",
-      "end": "2026-10-29T01:30:00",
-      "duration": 7200,
-      "href": "https://codeforces.com/gym/106794"
-    },
     {
       "id": 71383246,
       "event": "[ICPC2019 Nanchang R] ICPC 2019 区域赛南昌站重现赛 [guzhi, icpc, squad]",
@@ -4449,7 +4413,7 @@
       "start": "2026-12-29T12:00:00",
       "end": "2026-12-29T17:00:00",
       "duration": 18000,
-      "href": "https://official.contest.yandex.ru/CYF/contest/107199/enter/?retPage="
+      "href": "https://official.contest.yandex.ru/CYF/contest/107199/standings"
     },
     {
       "id": 73360453,
@@ -4477,6 +4441,15 @@
       "end": "2026-12-30T12:00:00",
       "duration": 10800,
       "href": "https://doj.kr/en/contests/coders-coding-fair-2"
+    },
+    {
+      "id": 73837925,
+      "event": "Сборы перед третьим этапом BelOI 2027, декабрь 2026 - январь 2027. День 10",
+      "resource": "contest.yandex.ru/CYF",
+      "start": "2026-12-30T12:00:00",
+      "end": "2026-12-30T17:00:00",
+      "duration": 18000,
+      "href": "https://official.contest.yandex.ru/CYF/contest/107362/enter/?retPage="
     },
     {
       "id": 73667115,
@@ -4804,7 +4777,7 @@
     },
     {
       "id": 73420602,
-      "event": "Codeforces Round (Div. 2)",
+      "event": "Codeforces Round 1145 (Div. 2)",
       "resource": "codeforces.com",
       "start": "2027-01-07T14:35:00",
       "end": "2027-01-07T16:35:00",
@@ -4945,6 +4918,15 @@
       "end": "2027-01-11T10:00:00",
       "duration": 21600,
       "href": "https://atcoder.jp/contests/aalc002"
+    },
+    {
+      "id": 73834792,
+      "event": "Educational Codeforces Round 198 (Rated for Div. 2)",
+      "resource": "codeforces.com",
+      "start": "2027-01-12T14:35:00",
+      "end": "2027-01-12T16:35:00",
+      "duration": 7200,
+      "href": "https://codeforces.com/contests/2308"
     },
     {
       "id": 73266762,
