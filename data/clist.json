@@ -1,37 +1,10 @@
 {
-  "fetchedAt": "2026-12-30T01:57:37.028Z",
+  "fetchedAt": "2026-12-30T09:33:39.015Z",
   "range": {
-    "start": "2026-10-29T01:57:37.028Z",
-    "end": "2027-04-01T01:57:37.028Z"
+    "start": "2026-10-29T09:33:39.015Z",
+    "end": "2027-04-01T09:33:39.015Z"
   },
   "contests": [
-    {
-      "id": 71383246,
-      "event": "[ICPC2019 Nanchang R] ICPC 2019 区域赛南昌站重现赛 [guzhi, icpc, squad]",
-      "resource": "luogu.com.cn",
-      "start": "2026-10-29T05:00:00",
-      "end": "2026-10-29T10:00:00",
-      "duration": 18000,
-      "href": "https://www.luogu.com.cn/contest/366008"
-    },
-    {
-      "id": 71755449,
-      "event": "CodeArena Round #14",
-      "resource": "codearena.uz",
-      "start": "2026-10-29T08:30:00",
-      "end": "2026-10-29T09:35:00",
-      "duration": 3900,
-      "href": "https://codearena.uz/contests/28/"
-    },
-    {
-      "id": 70499289,
-      "event": "Srdnlen CTF 2026 Finals (Sardinia Cyber Camp)",
-      "resource": "ctftime.org",
-      "start": "2026-10-29T09:00:00",
-      "end": "2026-10-29T17:00:00",
-      "duration": 28800,
-      "href": "https://ctftime.org/event/3444/"
-    },
     {
       "id": 71736480,
       "event": "2026-2027 ICPC Nordic Collegiate Programming Contest (NCPC 2026). niyaznigmatul",
@@ -106,7 +79,7 @@
     },
     {
       "id": 72048644,
-      "event": "CSP-J 2026 (Unofficial Mirror). 2026_revenger",
+      "event": "CSP-J 2026 (Unofficial Mirror). vector.reserve2028",
       "resource": "codeforces.com/gyms",
       "start": "2026-10-31T00:00:00",
       "end": "2026-10-31T03:30:00",
@@ -151,7 +124,7 @@
     },
     {
       "id": 72048645,
-      "event": "CSP-S 2026 (Unofficial Mirror). 2026_revenger",
+      "event": "CSP-S 2026 (Unofficial Mirror). vector.reserve2028",
       "resource": "codeforces.com/gyms",
       "start": "2026-10-31T06:30:00",
       "end": "2026-10-31T10:30:00",
@@ -4462,7 +4435,7 @@
     },
     {
       "id": 72736810,
-      "event": "Starters 271",
+      "event": "Starters 271(Rated till 6 Star)",
       "resource": "codechef.com",
       "start": "2026-12-30T14:30:00",
       "end": "2026-12-30T16:30:00",
@@ -5089,6 +5062,15 @@
       "end": "2027-01-27T10:00:00",
       "duration": 14400,
       "href": "https://ac.nowcoder.com/acm/contest/143814"
+    },
+    {
+      "id": 73858715,
+      "event": "“ToshTech” texnika universiteti sport dasturlaş musobaqasi: saralaş bosqiçi",
+      "resource": "robocontest.uz",
+      "start": "2027-01-28T14:00:00",
+      "end": "2027-01-28T17:00:00",
+      "duration": 10800,
+      "href": "https://robocontest.uz/contests/4293"
     },
     {
       "id": 73217994,
