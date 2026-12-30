@@ -116,6 +116,7 @@ export default async function ProblemPage({ params }) {
       platform={platform}
       problem={prob}
       current={prob}
+      contestId={contest?.id ?? prob.contestId ?? null}
       contestHref={contestHref}
       contestTitle={contestTitle}
       problemsList={problemsList}

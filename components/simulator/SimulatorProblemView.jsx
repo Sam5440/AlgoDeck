@@ -64,7 +64,7 @@ export default function SimulatorProblemView({ contestId }) {
       }}
       chatProblem={chatProblem}
       metaStartTime={entry.startTime}
-      topExtra={<SimTimer contest={contest} update={update} problemKey={entry.key} />}
+      timerSlot={<SimTimer contest={contest} update={update} problemKey={entry.key} variant="compact" />}
       headerBadges={<Badge variant="secondary">{entry.points} 分</Badge>}
       displayTitle={entry.alias || problem?.titleZh || problem?.title || entry.titleZh || entry.title || entry.id}
       displaySubtitle={`${entry.id} · ${problem?.titleZh || problem?.title || entry.titleZh || entry.title || '原题名称未知'}`}

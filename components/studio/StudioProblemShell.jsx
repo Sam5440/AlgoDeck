@@ -91,7 +91,12 @@ import {
   tabsInPane,
 } from '@/lib/studio-layout.mjs';
 import { tagZh } from '@/lib/tags';
+import {
+  buildDefaultContestKey,
+  buildDefaultProblemKey,
+} from '@/lib/contest-timer.mjs';
 import { toast } from '@/lib/toast';
+import DefaultContestTimer from './StudioContestTimer';
 import { StudioProvider, useStudio } from './StudioContext';
 import {
   STUDIO_TAB_META,
@@ -309,6 +314,7 @@ function StudioTopbar({
   problemsList,
   current,
   topExtra,
+  timerNode,
   hasAi,
   hasOrigin,
   chatScope,
@@ -492,7 +498,7 @@ function StudioTopbar({
             href={contestHref || '/contests'}
             prefetch={false}
             title={contestTitle}
-            className="text-muted-foreground hover:text-foreground ml-1 inline-flex min-w-0 max-w-[11rem] items-center gap-0.5 rounded-[6px] px-1.5 py-1 text-xs font-medium transition-colors sm:px-2.5"
+            className="text-muted-foreground hover:text-foreground ml-1 inline-flex min-w-0 max-w-[7rem] items-center gap-0.5 rounded-[6px] px-1.5 py-1 text-xs font-medium transition-colors sm:px-2.5 xl:max-w-[11rem]"
           >
             <ChevronLeft className="size-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{contestBackLabel || contestTitle}</span>
@@ -503,14 +509,15 @@ function StudioTopbar({
         ) : null}
       </div>
 
-      {/* 居中：核心动作胶囊群 [ 检查 | 运行 | 提交 | 笔记 | AI ] */}
+      {/* 居中：双行轻量计时器（仅置于「检查」按钮旁） + 核心动作胶囊群 [ 检查 | 运行 | 提交 | 笔记 | AI ] */}
       <div
         data-studio-center-actions="true"
-        className={`flex shrink-0 items-center justify-center ${isMobile ? 'order-3 w-full' : ''}`}
+        className={`flex shrink-0 items-center justify-center gap-1.5 ${isMobile ? 'order-3 w-full' : ''}`}
       >
+        {timerNode}
         <div
           className={`bg-card border-border inline-flex items-center gap-0.5 rounded-[8px] border p-[3px] shadow-xs ${
-            isMobile ? 'w-full justify-around' : ''
+            isMobile ? 'min-w-0 flex-1 justify-around' : ''
           }`}
         >
           <button
@@ -521,7 +528,7 @@ function StudioTopbar({
               dispatchStudioCmd({ type: 'check' });
             }}
             title="运行语法检查并查看诊断（行内 Error Lens 实时标红/标黄）"
-            className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 items-center gap-1 rounded-[6px] px-2.5 text-xs font-semibold transition-colors"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 items-center gap-1 rounded-[6px] px-2 text-xs font-semibold transition-colors sm:px-2.5"
           >
             <CheckCircle2 className="size-3.5" />
             <span className="hidden lg:inline">检查</span>
@@ -544,7 +551,7 @@ function StudioTopbar({
               }
             }}
             title={runStatus.running ? '停止样例运行' : '切回代码标签并运行全部测试用例（⌘Enter）'}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2 text-xs font-semibold transition-colors sm:px-2.5 ${
               runStatus.running
                 ? 'bg-amber-500/15 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300'
                 : 'text-foreground hover:bg-muted'
@@ -569,7 +576,7 @@ function StudioTopbar({
               data-studio-action="submit"
               onClick={onTriggerSubmit}
               title="切回代码标签并切换至原站提交面板（自动检测扩展）"
-              className="inline-flex h-7 items-center gap-1.5 rounded-[6px] bg-emerald-500/12 px-2.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+              className="inline-flex h-7 items-center gap-1.5 rounded-[6px] bg-emerald-500/12 px-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 sm:px-2.5 dark:text-emerald-300"
             >
               <CloudUpload className="size-3.5" />
               <span>提交</span>
@@ -583,7 +590,7 @@ function StudioTopbar({
               onClick={() => dispatchStudioCmd({ type: 'open-notes' })}
               title="打开本题 Markdown 笔记（.md）"
               aria-label="打开本题笔记"
-              className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 items-center gap-1 rounded-[6px] px-2 text-xs font-semibold transition-colors"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 items-center gap-1 rounded-[6px] px-1.5 text-xs font-semibold transition-colors sm:px-2"
             >
               <FileEdit className="size-3.5" />
             </button>
@@ -597,7 +604,7 @@ function StudioTopbar({
               aria-pressed={aiActive}
               onClick={toggleAi}
               title="展开/收起 AI 助手面板"
-              className={`relative inline-flex h-7 items-center gap-1 rounded-[6px] px-2.5 text-xs font-semibold transition-colors ${
+              className={`relative inline-flex h-7 items-center gap-1 rounded-[6px] px-2 text-xs font-semibold transition-colors sm:px-2.5 ${
                 aiActive
                   ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300'
                   : 'text-violet-600 hover:bg-violet-500/10 dark:text-violet-400'
@@ -815,6 +822,7 @@ function StudioInner({
   platform,
   problem,
   current,
+  contestId = null,
   contestHref,
   contestTitle,
   contestBackLabel = null,
@@ -827,6 +835,7 @@ function StudioInner({
   metaStartTime = null,
   offlineOnly = false,
   topExtra = null,
+  timerSlot = null,
   headerBadges = null,
   displayTitle = null,
   displaySubtitle = null,
@@ -1031,6 +1040,34 @@ function StudioInner({
     </button>
   );
 
+  const resolvedContestId = contestId ?? problem?.contestId ?? current?.contestId ?? null;
+  const resolvedProblemId = problem?.id ?? current?.id ?? null;
+  const defaultContestKey = useMemo(
+    () =>
+      buildDefaultContestKey({
+        platform,
+        contestId: resolvedContestId,
+        problemId: resolvedProblemId,
+      }),
+    [platform, resolvedContestId, resolvedProblemId],
+  );
+  const defaultProblemKey = useMemo(
+    () =>
+      buildDefaultProblemKey({
+        platform,
+        contestId: resolvedContestId,
+        problemId: resolvedProblemId,
+      }),
+    [platform, resolvedContestId, resolvedProblemId],
+  );
+  const timerNode = timerSlot ?? (
+    <DefaultContestTimer
+      contestKey={defaultContestKey}
+      problemKey={defaultProblemKey}
+      contestTitle={contestTitle}
+    />
+  );
+
   return (
     <div className="studio-fullbleed" data-studio-root="true" data-studio-breakpoint={breakpoint}>
       {trackers}
@@ -1044,6 +1081,7 @@ function StudioInner({
         problemsList={problemsList}
         current={current}
         topExtra={topExtra}
+        timerNode={timerNode}
         hasAi={hasAi}
         hasOrigin={Boolean(originProps)}
         chatScope={chatProblem?.id ? String(chatProblem.id) : null}
