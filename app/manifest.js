@@ -1,9 +1,9 @@
 export default function manifest() {
   return {
-    name: 'AC 题库 —— AtCoder / Codeforces 中文题库',
-    short_name: 'AC 题库',
+    name: 'AlgoDeck —— 算法竞赛多平台工作台',
+    short_name: 'AlgoDeck',
     description:
-      'AtCoder / Codeforces / 牛客竞赛题库：完整题面、样例、AI 中文翻译、在线编译器，支持离线浏览最近 100 场比赛。',
+      'AtCoder / Codeforces / CF Gyms / 牛客 / 洛谷算法竞赛工作台：完整题面、样例、AI 中文翻译、浏览器内编译器与模拟赛，支持离线浏览。',
     id: '/',
     start_url: '/',
     scope: '/',

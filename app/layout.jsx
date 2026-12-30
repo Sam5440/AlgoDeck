@@ -28,14 +28,14 @@ import './globals.css';
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://ac.yslsy.top'),
   title: {
-    default: 'AC 题库 —— AtCoder / Codeforces / 牛客 中文题库',
-    template: '%s · AC 题库',
+    default: 'AlgoDeck —— 算法竞赛多平台本地优先工作台',
+    template: '%s · AlgoDeck',
   },
   description:
-    'AtCoder、Codeforces 与牛客竞赛题目的自动抓取题库：完整题面、样例、难度分级，AI 中文翻译，随 CI 持续更新。',
-  applicationName: 'AC 题库',
+    'AtCoder、Codeforces、CF Gyms、牛客竞赛与洛谷题目的多平台中文题库与浏览器内编程工作台：逐段双语对照、Clang/Pyodide 编译对拍、模拟赛与 PWA 离线支持。',
+  applicationName: 'AlgoDeck',
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'AC 题库' },
+  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'AlgoDeck' },
   icons: {
     icon: [
       { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -45,16 +45,16 @@ export const metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'AC 题库',
-    title: 'AC 题库 —— AtCoder / Codeforces / 牛客 中文题库',
+    siteName: 'AlgoDeck',
+    title: 'AlgoDeck —— 算法竞赛多平台本地优先工作台',
     description:
-      '1.6 万道竞赛题目：完整题面、样例、难度分级与 AI 中文翻译，内置浏览器编译器与离线题库。',
+      '收录 33,000+ 算法竞赛题目：完整题面、样例、难度分级与 AI 中文翻译，内置浏览器编译器、模拟赛与离线题库。',
     images: ['/icons/icon-512.png'],
   },
   twitter: {
     card: 'summary',
-    title: 'AC 题库 —— AtCoder / Codeforces / 牛客 中文题库',
-    description: '竞赛题库 + AI 中文翻译 + 浏览器内编译器 + PWA 离线',
+    title: 'AlgoDeck —— 算法竞赛多平台本地优先工作台',
+    description: '多平台竞赛题库 + AI 双语翻译 + 浏览器内编译器 + 模拟赛 + PWA 离线',
   },
 };
 
@@ -152,7 +152,7 @@ export default function RootLayout({ children }) {
                     </a>
                   </div>
                   <p>
-                    AtCoder / Codeforces / 牛客比赛题目自动抓取 + AI 中文翻译，题面版权归原作者所有，本站仅作学习交流之用。
+                    AlgoDeck · AtCoder / Codeforces / CF Gyms / 牛客 / 洛谷题目自动抓取与 AI 中文翻译，题面版权归原作者所有，本站仅作学习交流之用。
                   </p>
                   <p>
                     {idx?.generatedAt ? `数据更新于 ${formatDateTime(idx.generatedAt)} · ` : ''}

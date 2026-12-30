@@ -273,7 +273,7 @@ function SubmitExtensionModal({ open, status, ext, originProps, onClose }) {
             <p className="text-muted-foreground text-xs leading-relaxed">
               {outdated
                 ? `当前已安装扩展版本 ${ext?.version ? `v${ext.version}` : '较旧'}，一键提交需要 v${LATEST_EXTENSION_VERSION} 及以上。更新扩展后刷新本页即可提交。`
-                : `站内一键提交到 ${urls.label} 需要先安装并启用「AC 题库 · 原站内嵌与一键提交」浏览器扩展。你也可以直接复制代码前往原站提交。`}
+                : `站内一键提交到 ${urls.label} 需要先安装并启用「AlgoDeck · 原站内嵌与一键提交」浏览器扩展。你也可以直接复制代码前往原站提交。`}
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label="关闭提示" className="studio-act-btn -mt-1 -mr-1">
@@ -445,7 +445,7 @@ function StudioTopbar({
           className="hover:bg-accent inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] pr-2 pl-1 text-[13px] font-semibold transition-colors"
         >
           <span className="bg-foreground text-background grid size-6 shrink-0 place-items-center rounded-[6px] text-[11px] font-extrabold tracking-tight">
-            AC
+            AD
           </span>
           <span className="hidden sm:inline">导航菜单</span>
         </button>
@@ -757,7 +757,7 @@ function StudioProblemDrawer({ open, onClose, platform, contestTitle, contestHre
       >
         <header className="border-border flex h-12 shrink-0 items-center justify-between border-b px-3">
           <div className="min-w-0">
-            <div className="truncate text-sm font-semibold">{contestTitle || 'AC 题库导航'}</div>
+            <div className="truncate text-sm font-semibold">{contestTitle || 'AlgoDeck导航'}</div>
             {problemsList.length > 1 && (
               <div className="text-muted-foreground text-[11px]">共 {problemsList.length} 道题目</div>
             )}
@@ -925,7 +925,7 @@ function StudioInner({
       toast.error(
         ext.status === 'outdated'
           ? `扩展版本过旧（需 v${LATEST_EXTENSION_VERSION}+），请更新后再一键提交`
-          : '未检测到「AC 题库 · 原站联动」浏览器扩展，请先安装后再一键提交',
+          : '未检测到「AlgoDeck · 原站联动」浏览器扩展，请先安装后再一键提交',
       );
     }
   }, [ext.status]);
@@ -942,7 +942,7 @@ function StudioInner({
       toast.error(
         ext.status === 'outdated'
           ? `扩展版本过旧（需 v${LATEST_EXTENSION_VERSION}+），请更新后再一键提交`
-          : '未检测到「AC 题库 · 原站联动」浏览器扩展，请先安装后再一键提交',
+          : '未检测到「AlgoDeck · 原站联动」浏览器扩展，请先安装后再一键提交',
       );
     } else if (ext.status === 'checking') {
       pendingSubmitCheckRef.current = true;

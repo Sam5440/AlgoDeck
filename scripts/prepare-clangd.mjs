@@ -11,7 +11,7 @@ const end = glue.indexOf('var thisProgram=');
 if (checksum !== '07e2acff61ac7ef1b45cca5840446024a0eaaae9ddf7a223796edbf6d21ceda5' || start < 0 || end <= start) {
   throw new Error('clangd 运行时已变更，需重新核对 Emscripten GNU 头文件预加载段并更新资源版本');
 }
-const notice = '/*! AC 题库 modified @algoproclub/clangd-wasm 0.2.0 to remove the GNU header preload. See THIRD-PARTY-NOTICES.txt. */';
+const notice = '/*! AlgoDeck modified @algoproclub/clangd-wasm 0.2.0 to remove the GNU header preload. See THIRD-PARTY-NOTICES.txt. */';
 const withoutGnuHeaders = `${notice}\n${glue.slice(0, start)}${glue.slice(end)}`;
 await mkdir(target, { recursive: true });
 await Promise.all([

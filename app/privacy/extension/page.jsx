@@ -7,18 +7,18 @@ import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/
 import { LATEST_EXTENSION_VERSION } from '@/lib/origin-bridge.mjs';
 
 export const metadata = {
-  title: '隐私政策与知情声明 · AC 题库原站联动扩展',
-  description: 'AC 题库 · 原站内嵌与一键提交浏览器扩展（Microsoft Edge / Chrome）的中英日三语隐私政策、安装即知情声明与权限说明。',
+  title: '隐私政策与知情声明 · AlgoDeck原站联动扩展',
+  description: 'AlgoDeck · 原站内嵌与一键提交浏览器扩展（Microsoft Edge / Chrome）的中英日三语隐私政策、安装即知情声明与权限说明。',
 };
 
 const CONSENT_NOTICES = [
   {
     lang: '中文 · 安装即知情声明',
-    body: '安装「AC 题库 · 原站内嵌与一键提交」扩展即表示您知情并同意：扩展默认开启读取 AtCoder（atcoder.jp）、Codeforces / CF Gym（codeforces.com）、牛客竞赛（nowcoder.com、ac.nowcoder.com、www.nowcoder.com）、洛谷（luogu.com.cn、www.luogu.com.cn）与 DeepSeek（chat.deepseek.com）的本机 Cookie 及登录态；默认放宽所选 OJ 会话 Cookie 的跨站属性（SameSite=None; Secure）以便在 ac.yslsy.top 进行跨站内嵌访问与提交（也可能影响其他网站发起的跨站请求）；并在需要读取或刷新 DeepSeek 登录态时（含安装/启动或未缓存时），默认在后台静默打开并立即关闭一次非活动临时 chat.deepseek.com 标签页。全部处理仅在本机浏览器完成，不向开发者服务器上传任何凭据，且每项自动行为均可随时在扩展弹窗与扩展设置页关闭。',
+    body: '安装「AlgoDeck · 原站内嵌与一键提交」扩展即表示您知情并同意：扩展默认开启读取 AtCoder（atcoder.jp）、Codeforces / CF Gym（codeforces.com）、牛客竞赛（nowcoder.com、ac.nowcoder.com、www.nowcoder.com）、洛谷（luogu.com.cn、www.luogu.com.cn）与 DeepSeek（chat.deepseek.com）的本机 Cookie 及登录态；默认放宽所选 OJ 会话 Cookie 的跨站属性（SameSite=None; Secure）以便在 ac.yslsy.top 进行跨站内嵌访问与提交（也可能影响其他网站发起的跨站请求）；并在需要读取或刷新 DeepSeek 登录态时（含安装/启动或未缓存时），默认在后台静默打开并立即关闭一次非活动临时 chat.deepseek.com 标签页。全部处理仅在本机浏览器完成，不向开发者服务器上传任何凭据，且每项自动行为均可随时在扩展弹窗与扩展设置页关闭。',
   },
   {
     lang: 'English · Informed Consent Notice',
-    body: 'By installing "AC Archive · Origin Embed & Submit Bridge", you acknowledge and consent that all automation features are enabled by default: reading local cookies and login state for AtCoder (atcoder.jp), Codeforces / CF Gym (codeforces.com), NowCoder (nowcoder.com, ac.nowcoder.com, www.nowcoder.com), Luogu (luogu.com.cn, www.luogu.com.cn), and DeepSeek (chat.deepseek.com); setting selected OJ session cookies to SameSite=None; Secure for cross-site embedded access on ac.yslsy.top (which may also affect cross-site requests from other websites); and silently opening and immediately closing a temporary inactive chat.deepseek.com background tab to read localStorage login state when not cached (including on install/startup, request, or 401 refresh). All data stays local in your browser and can be toggled off anytime in the extension popup or options page.',
+    body: 'By installing "AlgoDeck · Origin Embed & Submit Bridge", you acknowledge and consent that all automation features are enabled by default: reading local cookies and login state for AtCoder (atcoder.jp), Codeforces / CF Gym (codeforces.com), NowCoder (nowcoder.com, ac.nowcoder.com, www.nowcoder.com), Luogu (luogu.com.cn, www.luogu.com.cn), and DeepSeek (chat.deepseek.com); setting selected OJ session cookies to SameSite=None; Secure for cross-site embedded access on ac.yslsy.top (which may also affect cross-site requests from other websites); and silently opening and immediately closing a temporary inactive chat.deepseek.com background tab to read localStorage login state when not cached (including on install/startup, request, or 401 refresh). All data stays local in your browser and can be toggled off anytime in the extension popup or options page.',
   },
   {
     lang: '日本語 · インストールによる同意事項',
@@ -54,7 +54,7 @@ const PERMISSIONS = [
   {
     name: 'content_scripts · chat.deepseek.com',
     zh: '仅读取该站 localStorage 中的 userToken 与 deepseek-device-id:chat 并同步给扩展后台，用于题库请求 DeepSeek 网页对话接口时附带你的官网登录态；不向页面注入界面元素，不读取或上传对话正文。此行为（含后台静默打开临时标签页）默认开启，安装、启动、发起对话或遇 401 且本机无缓存登录态时，扩展会在后台静默打开一个非活动临时标签页访问 https://chat.deepseek.com/ 读取上述登录态并立即关闭，可在扩展选项页随时关闭。扩展后台仅代理由 https://ac.yslsy.top 发起的 https://chat.deepseek.com/api/v0/ 请求，不修改直接访问 DeepSeek 官网时的响应头。',
-    en: 'Reads only userToken and deepseek-device-id:chat from the site’s localStorage and shares them with the extension background so AC Archive requests to DeepSeek’s web API use your official login. No UI is injected into the page and message content is not read or uploaded. Default-on silent background-tab sync (which can be disabled in Options) briefly opens and immediately closes an inactive https://chat.deepseek.com/ tab on install/startup, request, or 401 refresh when no cached login state exists locally. The background proxies only https://chat.deepseek.com/api/v0/ requests initiated by https://ac.yslsy.top and never alters response headers on direct DeepSeek visits.',
+    en: 'Reads only userToken and deepseek-device-id:chat from the site’s localStorage and shares them with the extension background so AlgoDeck requests to DeepSeek’s web API use your official login. No UI is injected into the page and message content is not read or uploaded. Default-on silent background-tab sync (which can be disabled in Options) briefly opens and immediately closes an inactive https://chat.deepseek.com/ tab on install/startup, request, or 401 refresh when no cached login state exists locally. The background proxies only https://chat.deepseek.com/api/v0/ requests initiated by https://ac.yslsy.top and never alters response headers on direct DeepSeek visits.',
     ja: 'chat.deepseek.com の localStorage から userToken と deepseek-device-id:chat のみを読み取り、拡張機能のバックグラウンドへ連携します（UI 注入や会話本文の取得・送信は一切行いません）。設定（既定でオン、設定ページで無効化可能）が有効かつローカルキャッシュがない場合（インストール・起動時、送信時、401 再取得時を含む）、非アクティブな一時タブ https://chat.deepseek.com/ をバックグラウンドで静かに開いてログイン状態を取得し直ちに閉じます。直接アクセス時のレスポンスヘッダーは変更しません。',
   },
   {
@@ -87,7 +87,7 @@ export default function ExtensionPrivacyPage() {
             <h1 className="text-xl font-semibold leading-none tracking-tight">隐私政策与知情声明 / Privacy Policy / プライバシーポリシー</h1>
           </div>
           <CardDescription>
-            AC 题库 · 原站内嵌与一键提交浏览器扩展（AC Bridge Extension） · 最后更新：2026-12-17
+            AlgoDeck · 原站内嵌与一键提交浏览器扩展（AC Bridge Extension） · 最后更新：2026-12-17
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 text-sm leading-relaxed">
@@ -121,7 +121,7 @@ export default function ExtensionPrivacyPage() {
               在题库 AI 对话中使用 DeepSeek 时，扩展会在你发送消息后，以你的官网登录态与浏览器 Cookie 代理请求 chat.deepseek.com 的网页对话接口（PoW 挑战、创建会话、流式回复与停止生成）。发送内容（可能包括题目上下文、代码、样例和运行结果）会提交给 DeepSeek，处理与保存遵循 DeepSeek 的隐私政策。扩展不保存对话正文，会话记录仅保存在题库本机浏览器中。
             </p>
             <p className="text-muted-foreground text-xs">
-              When using DeepSeek in AC Archive’s AI chat, the extension proxies your requests to chat.deepseek.com’s web API using your official login state and browser cookies. Sent content (statements, code, samples, run results) is submitted to DeepSeek under its privacy policy. The extension does not store message content; conversations stay in AC Archive’s local browser storage.
+              When using DeepSeek in AlgoDeck’s AI chat, the extension proxies your requests to chat.deepseek.com’s web API using your official login state and browser cookies. Sent content (statements, code, samples, run results) is submitted to DeepSeek under its privacy policy. The extension does not store message content; conversations stay in AlgoDeck’s local browser storage.
             </p>
             <p className="text-muted-foreground text-xs">
               DeepSeek Web チャット利用時、送信内容（問題文・コード・テスト結果等）は DeepSeek のプライバシーポリシーに従って chat.deepseek.com へ直接送信されます。拡張機能は会話本文を保存せず、チャット履歴は ac.yslsy.top 側のブラウザローカルにのみ保持されます。

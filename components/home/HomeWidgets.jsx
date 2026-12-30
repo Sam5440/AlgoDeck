@@ -69,7 +69,7 @@ export function HomeHero({ attrs }) {
   return (
     <section className={compact ? 'py-6' : 'py-12 sm:py-16'}>
       <h1 className={`max-w-3xl font-bold tracking-tight ${compact ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}>
-        AC 题库 <span className="text-muted-foreground">AtCoder · Codeforces · 牛客</span>
+        AlgoDeck <span className="text-muted-foreground">AtCoder · Codeforces · 牛客 · 洛谷</span>
       </h1>
       <p className="text-muted-foreground mt-4 max-w-2xl">
         {attrs.subtitle || '自动抓取竞赛题目：完整题面、样例数据、难度分级，并由 AI 翻译为简体中文。数据随 GitHub Actions 持续更新。'}

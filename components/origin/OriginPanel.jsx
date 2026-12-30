@@ -196,7 +196,7 @@ function ProblemOriginPanel({
       const { type, payload } = event.data;
 
       if (type === BRIDGE_TYPES.PROMPT_UNAVAILABLE) {
-        toast.info('浏览器无法自动打开提示。请点击工具栏中的「AC 题库 · 原站联动」查看登录兼容设置。');
+        toast.info('浏览器无法自动打开提示。请点击工具栏中的「AlgoDeck · 原站联动」查看登录兼容设置。');
         return;
       }
 
@@ -551,7 +551,7 @@ function ProblemOriginPanel({
     if (!bridge) return;
     if (bridge.cookieCompat === false) {
       if (!bridge.caps?.includes('loginPrompt')) {
-        toast.info('请点击浏览器工具栏中的「AC 题库 · 原站联动」查看登录兼容设置。');
+        toast.info('请点击浏览器工具栏中的「AlgoDeck · 原站联动」查看登录兼容设置。');
       }
       return;
     }
@@ -999,7 +999,7 @@ function ProblemOriginPanel({
               <div className="min-w-0 flex-1 space-y-1.5">
                 <p className="text-sm font-medium leading-snug">连接扩展后，可以在这里查看 {urls.label} 原题并提交代码</p>
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  用上方「Edge 商店安装 / 更新」安装「AC 题库 · 原站内嵌与一键提交」，或点上方「手动下载扩展包」按下面步骤手动安装。安装后刷新本页。
+                  用上方「Edge 商店安装 / 更新」安装「AlgoDeck · 原站内嵌与一键提交」，或点上方「手动下载扩展包」按下面步骤手动安装。安装后刷新本页。
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-2">

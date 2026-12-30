@@ -134,7 +134,7 @@ async function testWithoutExtension() {
     await sec.waitFor({ state: 'visible', timeout: 10000 });
     await assertInstallActions(sec);
     await connectPreviousVersion();
-    await sec.getByText(/已连接 AC 原站联动扩展 v2\.0\.0/).waitFor({ timeout: 5000 });
+    await sec.getByText(/已连接 AlgoDeck 原站联动扩展 v2\.0\.0/).waitFor({ timeout: 5000 });
     await assertInstallActions(sec, { expectUpdate: true });
     const secText = await sec.textContent();
     for (const label of ['AtCoder', 'Codeforces', 'CF Gym', '牛客竞赛', '洛谷']) {
@@ -154,7 +154,7 @@ async function testWithoutExtension() {
       );
     }, LATEST_EXTENSION_VERSION);
     await connectLatest();
-    await sec.getByText(new RegExp(`已连接 AC 原站联动扩展 v${LATEST_EXTENSION_VERSION.replace(/\./g, '\\.')} · 最新`)).waitFor({ timeout: 5000 });
+    await sec.getByText(new RegExp(`已连接 AlgoDeck 原站联动扩展 v${LATEST_EXTENSION_VERSION.replace(/\./g, '\\.')} · 最新`)).waitFor({ timeout: 5000 });
     await assertInstallActions(sec);
     assert.equal(await sec.locator('[data-ext-update-changes="true"]').count(), 0, '已是最新版本时不应显示更新提示');
     await page.addInitScript(classicLayoutInit);
@@ -335,7 +335,7 @@ async function testWithRealExtension() {
     await page.addInitScript(classicLayoutInit);
     await page.goto(`${BASE}/settings#origin`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(
-      () => (document.querySelector('#origin-embed')?.textContent || '').includes('已连接 AC 原站联动扩展'),
+      () => (document.querySelector('#origin-embed')?.textContent || '').includes('已连接 AlgoDeck 原站联动扩展'),
       null,
       { timeout: 10000 },
     );

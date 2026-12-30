@@ -29,7 +29,7 @@ function LibraryList({ add, begin, end, full }) {
 
 function Sketch({ widget }) {
   const { type, params } = widget;
-  if (type === 'hero') return <span className="block"><strong className="text-xl">AC 题库</strong><small className="block">AtCoder · Codeforces · 牛客</small></span>;
+  if (type === 'hero') return <span className="block"><strong className="text-xl">AlgoDeck</strong><small className="block">AtCoder · Codeforces · 牛客 · 洛谷</small></span>;
   if (type === 'clock') return <span className="font-mono text-xl tabular-nums">09:41</span>;
   if (type === 'weather') return <span>{params.city || '默认城市'} · °{params.unit === 'fahrenheit' ? 'F' : 'C'}</span>;
   if (type === 'cf-rating') return <span className="font-mono">{params.handle || 'Rating'}</span>;

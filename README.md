@@ -1,267 +1,413 @@
-# AC 题库 · ac.yslsy.top
+<div align="center">
 
-**AtCoder / Codeforces / Codeforces Gyms / 牛客竞赛 / 洛谷的自动抓取中文题库**：完整题面、样例数据、难度分级，AI 翻译为简体中文，随 GitHub Actions 持续更新，部署于 Vercel。
+<h1>AlgoDeck</h1>
 
-> 当前收录 **26,000+ 道题目 / 6,000+ 场比赛**（五平台合计，随 CI 每日增长）。UI 与工程结构参考 [ys_problem_web](https://github.com/Sam5440/ys_problem_web)（[ysdaily.isam.top](https://ysdaily.isam.top/)）。
->
-> 📖 **新手必看**：查看带有完整图文细节的 **[完整使用教程（docs/GUIDE.md）](docs/GUIDE.md)**，3 分钟快速上手读题、编译对拍、AI 助手、模拟赛与离线使用。
+<p>
+  <strong>面向算法竞赛的多平台本地优先工作台</strong><br />
+  <sub>Local-First Competitive Programming Workbench · 读题、双语对照、浏览器内编译、AI 助教、原站提交与模拟赛一站集成</sub>
+</p>
 
-**技术栈**：Next.js 15（App Router）· React 19 · Tailwind CSS 4 · Monaco Editor · KaTeX · highlight.js · Node 22 · Vercel。无后端数据库——数据全部以 JSON 提交进仓库，构建期读取。
+<p>
+  <a href="https://ac.yslsy.top"><img src="https://img.shields.io/badge/Live_Demo-ac.yslsy.top-111827?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" /></a>
+  <a href="https://github.com/Sam5440/ac.isam.top/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Sam5440/ac.isam.top/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white" alt="CI Status" /></a>
+  <a href="https://github.com/Sam5440/ac.isam.top/actions/workflows/fetch.yml"><img src="https://img.shields.io/github/actions/workflow/status/Sam5440/ac.isam.top/fetch.yml?branch=main&style=for-the-badge&label=Auto_Sync&logo=githubactions&logoColor=white" alt="Auto Sync" /></a>
+</p>
 
-## 功能一览
+<p>
+  <img src="https://img.shields.io/badge/Problems-33%2C300%2B-2563eb?style=flat-square" alt="Problems 33,300+" />
+  <img src="https://img.shields.io/badge/Contests-6%2C500%2B-0891b2?style=flat-square" alt="Contests 6,500+" />
+  <img src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 15" />
+  <img src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Clang_22_%2B_Pyodide-WASM-654ff0?style=flat-square&logo=webassembly&logoColor=white" alt="WASM Compilers" />
+  <img src="https://img.shields.io/badge/PWA-Offline_Ready-10b981?style=flat-square&logo=pwa&logoColor=white" alt="PWA Offline Ready" />
+</p>
 
-### 题库与比赛
-- **题库**（`/problems`）：全部收录题目，按平台 / 难度带 / 关键词筛选，服务端分页
-- **比赛**（`/contests`）：ABC / ARC / AGC、Codeforces Div. 1–4 / Div. 1+2、Codeforces Gym、牛客周赛 / 小白月赛 / 练习赛 / 挑战赛、洛谷公开赛；按类型与站点分组筛选，50 条/页分页；进入单场查看题目清单
-- **五平台**：AtCoder / Codeforces / CF Gyms / 牛客 / 洛谷。洛谷与牛客为服务端中文官方题面（来源芯片「官方中文」），其余平台走 AI 翻译；CF Gym 另按标题匹配持续抓取 ICPC / CCPC 近二十年真题，牛客历史场次由独立工作流逐轮补齐题面
-- **比赛日历**（`/calendar`）：按站点筛选 Clist 赛程，拖动滑条或按周、按月移动起始日。已收录的比赛直接打开本站详情，其余跳转官网。
-- **题目页**（`/problems/[platform]/[id]`）：
-  - 完整题面**逐段对照**翻译：CI 存档 AI 译文 + 访客浏览器本机实时机器翻译（DeepL / 有道 / 彩云 / 讯飞，3s 节流轮转，IndexedDB 缓存）+ **AI 外置**（用户自己的 OpenAI 兼容接口，Key 仅存本机），每段标注来源芯片
-  - 左下角**译字浮标**随时切换语言模式；题面语言、对照优先级链、译文样式均在设置中配置
-  - 样例输入输出一键复制（支持 LaTeX 公式渲染）、时间/内存限制、难度徽章（CF rating / AtCoder 实验难度）、算法标签中文
-  - **比赛内题目切换**：顶部切换条（← / 下拉 / →）与悬浮题号栏按题单显示顺序切换。只移动题面卡片，保留 IDE 宽度和编辑器实例，返回题单时立即释放分栏。兼容减少动态效果和墨水屏主题。
-  - 对照模式下中英段落重复图片自动去重
-- **浏览历史**（`/history`）：累计前台停留满 1 分钟的题目与最近判题状态，可筛选并清空本机记录
-- **抓取日志**（`/ci`）：GitHub Actions 运行状态实时同步、抓取明细 / 未完成任务 / 下次计划、活动柱状图 / 成功率环 / 单轮产出对比图表
+<p>
+  <a href="https://ac.yslsy.top">在线体验</a> ·
+  <a href="docs/GUIDE.md">完整使用教程</a> ·
+  <a href="#核心能力">核心能力</a> ·
+  <a href="#界面一览">界面一览</a> ·
+  <a href="#架构设计">架构设计</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#部署与自动化">部署与自动化</a> ·
+  <a href="https://github.com/Sam5440/ac.isam.top/issues/new">提交反馈</a>
+</p>
 
-### 在线编程
-- **编译器悬浮台**（题目页「编译器」按钮 / ⌘J）：C++（Clang/LLVM 22 WASM，c++11–26 + bits/stdc++.h）与 Python（Pyodide），**样例对拍**（AC/WA + 差异定位）/ **交互运行**（SharedArrayBuffer 阻塞喂入）/ **编译检查**（编辑停顿自动跑）；代码草稿按题按语言自动保存，运行时可下载到本机（Cache API，离线可用）；手机端专用代码键盘
-- **IDE 工作台**（`/ide`）：类 CPH 测试面板 + VS Code 风格编辑区 + 多文件管理 + 一键打包/上传/下载（zip）+ 终端 + 页面内全屏；可从抓取日志页跳转查看 CI 运行日志
+<br />
 
-### AI 助手
-- **AI 对话**（题目页右下角悬浮窗 / 侧边栏）：多会话管理、思考过程折叠、自动附带样例与最近编译报错上下文、Markdown/KaTeX 渲染、位置记忆；按需加载不占首屏
-- **AI 代码补全**（编辑器内）：与翻译、对话共用「AI 服务商」配置，可分别为三个功能挑选不同模型；支持思考深度（关/低/中/高）
-- **服务商管理**：OpenAI 兼容接口统一配置；https 站点请求 http 接口自动经本站转发（混合内容限制），本地 localhost 直连
+<img src="docs/images/guide/29-studio-workbench.png" alt="AlgoDeck Studio Nova 多面板工作台" width="100%" />
 
-### 外观与设置
-- **主题系统**：夜间 / 日间 / 墨水屏三内置 + 模板主题库 + 自定义主题（CSS 在本机）+ 全局自定义 CSS；网页主题自动联动 IDE 编辑器主题（可改手动）
-- **设置页**（`/settings`）分为题面与翻译、首页布局、外观、编程、AI 助手、离线与数据。首页布局需点击「保存布局」。可用 JSON 导出和导入设置，备份可能含 AI 服务商密钥，请勿公开分享。
-- **长耗时操作**统一加载动画 + 3 秒浮窗提醒
+</div>
 
-### PWA 离线
-- **离线题库**：设置中一键同步最近 30–200 场比赛的全部题目页（含 KaTeX / 高亮 / 字体 / Monaco chunk），离线可完整阅读与编译（C++ 运行时约 150MB 由同步预取；Pyodide 手动下载）
-- **版本门卫**（2026-11-14 修复）：全站响应携带 `X-AC-Build` 构建号，Service Worker 导航时核对缓存 HTML 与线上构建号——一致或离线时秒开缓存；已知过期改走网络，杜绝部署新版后偶发看到旧版界面 / 旧设置弹窗 / 翻页失灵的问题；后台发现换版会通知页面自动刷新一次
-- **离线兜底**：未缓存页面显示离线引导页，恢复联网自动刷新
+---
 
-## 数据来源
+## 为什么做 AlgoDeck？
 
-| 平台 | 元数据 | 题面 | 难度 |
-| --- | --- | --- | --- |
-| AtCoder (ABC/ARC/AGC) | [kenkoooo](https://kenkoooo.com/atcoder/) `resources/*.json` | `atcoder.jp/contests/{cid}/tasks/{pid}?lang=en`（HTTP 抓取） | problem-models 实验难度 ⌀ |
-| Codeforces | [CF API](https://codeforces.com/api) `contest.list` / `problemset.problems` | `codeforces.com/contest/{id}/problems`（**Playwright 真实 Chromium** 过 Cloudflare） | CF rating |
-| Codeforces Gyms（`data/cf-gyms`） | `codeforces.com/gyms/page/N` 全列表扫描 + **ID 区间逐个补扫**（隐藏 gym 也不漏） | gym 页面题面链接为权威集合逐题抓取；PDF 题面提取文字入库；另有每日 `--title-match 'icpc\|ccpc' --since 2006-01-01` 定向回填 ICPC/CCPC 真题 | 未评级（准入规则见下） |
-| 牛客竞赛（官方赛） | `ac.nowcoder.com/acm/contest/vip-index?topCategoryFilter=13`（HTML 内嵌 `data-json`）；历史场次经 `vip-end-index` 列表 + contest id 探测补齐 | `problem-list` JSON + `/acm/contest/{cid}/{index}` 服务端渲染题面（`equation?tex=` SVG 公式还原为 `$…$`）；历史题面由每日工作流分轮补 | 未评级 |
-| 洛谷（`data/luogu`） | 匿名 Playwright（首次访问让挑战 cookie 落地），题号从 P1000 起递增探测 + 比赛列表翻页 | `luogu.com.cn/problem/P{n}` 服务端渲染中文题面（官方原文直接入库） | 未评级 |
+刷算法题时，选手往往需要在多个 OJ 网页、翻译插件、本地 IDE、对拍脚本、比赛日历与 AI 对话窗口之间来回切换。**AlgoDeck** 将这一切收拢进一个 **无需注册、无后端数据库、支持离线运行的浏览器工作台**：
 
-**Gym 拉取准入**（两条规则，判定持久化在 `contests.json` 的 `pullDecision` / `reuseOf`）：① 题名唯一命中站内 Codeforces 题库 → 只存 `reuseOf` 存根复用原题面，不重复保存；② gym 官方发起或任一题 standings 通过人数 > 100，二者都不满足的场次不拉题面。
+- **全域题库持续同步**：聚合 **AtCoder、Codeforces、Codeforces Gyms（含近二十年 ICPC/CCPC 真题）、牛客竞赛、洛谷**五大平台，目前已收录 **33,300+ 道题目 / 6,500+ 场比赛**（简体中文覆盖率 99.9%），由 GitHub Actions 持续增量更新。
+- **开箱即用的浏览器内编程**：内置 **Clang/LLVM 22 WASM（C++11–26 + `bits/stdc++.h`）**、**Pyodide（Python）**、**`clangd` & `BasedPyright` 语言服务**与 **Error Lens**，打开网页即可写码、自动对拍与交互式运行。
+- **Local-First 隐私优先架构**：题面数据随静态构建发布，代码草稿、做题记录、AI 密钥、模拟赛计时与加密私有题明文全部留在你的本机浏览器中；一键缓存最近 30–200 场比赛，断网也能完整读题与编译。
 
-**完整性契约**（cf-gyms 零缺漏四层保障）：列表全扫 → ID 区间补扫（`100001..最大+25`）→ 题面失败进 `.attempts.json` 重试账本 → `--mode verify` 枚举一切缺失并以退出码 1 告警，缺漏永远可见不静默。**ICPC/CCPC 定向补齐**用 `--title-match` 显式覆盖准入规则 ②（标题命中即视为准入），并支持 `--since` 按年份下限过滤；该判定只对当次运行生效、不落盘，`--mode verify` 同样接受这两个参数（只对命中集合报缺口）。
+> 📖 **3 分钟快速上手**：查看附带 35+ 张实拍截图的 [**完整使用教程（docs/GUIDE.md）**](docs/GUIDE.md)，或直接在站内访问 [`/guide`](https://ac.yslsy.top/guide)。
 
-牛客与洛谷题面为中文，抓取时直接存为译文（来源芯片显示「官方中文」），不消耗 AI 翻译额度；洛谷带英文原版的少量题目仍会走 AI 翻译。
+---
 
-**历史存量持续补齐**：CF Gym 的 ICPC/CCPC 真题、牛客历史官方赛与其题面分别由两个每日工作流分轮抓取，跑不完存档退出、下一轮从断点继续，因此题库数量会随时间增长而非一次性到位。
+## 核心能力
 
-浏览器端编译器：C++ 运行时构建期经 codeload 自 `Sam5440/ys_problem_web` 的 `data/runtime` 分支注入 `public/compiler/`（同一维护者的构建）；Python 走 jsDelivr CDN + Cache API。
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧭 Studio Nova 多面板工作台</h3>
+      <ul>
+        <li>默认 <strong>Studio 多面板布局</strong>（支持一键切换经典单栏），题面、代码编辑、运行测试与 AI 面板支持拖拽互换、自由缩放、折叠与单面板全屏。</li>
+        <li>完整 6px 间距体系，深度适配桌面、平板、折叠屏与手机端（含手机专用代码键盘）。</li>
+        <li>内置日间、夜间、墨水屏、多套模板主题、自定义 CSS 与多字体按模块独立配置。</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🌐 逐段双语对照与多渠道翻译</h3>
+      <ul>
+        <li>支持<strong>中英对照 / 纯中文 / 纯英文</strong>实时切换，每段清晰标注译文来源芯片，自动去重对照模式下的重复图片与 SVG。</li>
+        <li>三层译文优先级链：<strong>CI 归档 AI 译文</strong> + <strong>本机实时机翻</strong>（DeepL / 有道 / 彩云 / 讯飞，IndexedDB 缓存）+ <strong>用户自定义 OpenAI 兼容接口</strong>。</li>
+        <li>KaTeX 数学公式无损保护、样例说明独立翻译、PDF 题面多模态整理与静态 SVG 安全渲染。</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>⚡ 浏览器内编译器与 IDE</h3>
+      <ul>
+        <li><strong>C++（Clang/LLVM 22 WASM）</strong> + <strong>Python（Pyodide）</strong>双语言运行，支持<strong>样例自动对拍（AC/WA 差异定位）</strong>、<strong>SharedArrayBuffer 阻塞交互运行</strong>与停顿编译检查。</li>
+        <li><strong>语言智能</strong>：内置 <code>clangd</code> 与 <code>BasedPyright</code> 提供补全与静态诊断，配套 <strong>Error Lens</strong> 行级稳定期高亮提示。</li>
+        <li>支持非传统题 / Special Judge 的 <strong>QuickJS WASM 检查器</strong>；独立 <code>/ide</code> 工作台支持多文件管理、本地目录绑定与 ZIP 打包导入导出。</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🤖 AI 助手与原站一键提交</h3>
+      <ul>
+        <li><strong>双源 AI 对话</strong>：原生支持通过配套扩展代理 <strong>DeepSeek 网页版</strong>（免 API Key），也支持任意 OpenAI 兼容服务商，自动附带题面、样例与最近编译报错上下文，支持思考深度配置与编辑器内 AI 代码补全。</li>
+        <li><strong>薄原语原站扩展（MV3）</strong>：安装 <a href="extensions/ac-bridge/README.md">AlgoDeck 原站联动扩展</a>（Edge 商店 / 手动 ZIP）后，可在题目页内嵌五大 OJ 原站、同步登录态、自动填码并回写评测结果；<strong>绝不自动绕过任何验证码</strong>。</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>⏱️ 模拟赛、私有题库与整场导出</h3>
+      <ul>
+        <li><strong>自定义模拟赛（<code>/simulator</code>）</strong>：跨平台自由组题、独立计时、难度/时间排序与 <code>#data=</code> 无服务器链接分享。</li>
+        <li><strong>私有化加密题库（<code>/contests/private</code>）</strong>：基于 AES-GCM 的本地加密信封，明文仅存于内存，绝不发往服务端或第三方翻译。</li>
+        <li><strong>ICPC 风格整场导出</strong>：一键导出排版精美的 <strong>PDF</strong> 或离线自包含 <strong>HTML</strong> 题集，含封面题单、每题强制分页与分页保护。</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>📦 PWA 离线题库与赛程日历</h3>
+      <ul>
+        <li><strong>一键离线同步</strong>：在设置中预取最近 30–200 场比赛的完整页面、公式字体与编译器运行时，高铁/无网环境照常训练。</li>
+        <li><strong><code>X-AC-Build</code> 版本门卫</strong>：Service Worker 导航与 RSC 请求自动核对构建号，兼顾缓存秒开与发版自愈。</li>
+        <li><strong>赛程与数据可观测</strong>：内置 Clist 跨平台比赛日历（<code>/calendar</code>）、本机浏览历史（<code>/history</code>）与实时 CI 抓取看板（<code>/ci</code>）。</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
-## 目录结构
+---
 
+## 界面一览
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/guide/01-home.png" alt="自定义小组件首页" />
+      <br /><sub><strong>可拖拽小组件首页</strong> · 四列瀑布流与实时统计</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/guide/05-problem-bilingual.png" alt="逐段双语对照阅读" />
+      <br /><sub><strong>逐段双语对照</strong> · KaTeX 公式保留与来源芯片</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/guide/31-studio-error-lens.png" alt="Error Lens 与浏览器内编译" />
+      <br /><sub><strong>浏览器内编译 + Error Lens</strong> · Clang 22 WASM 与 clangd 诊断</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/guide/32-studio-ai-tabs.png" alt="AI 助手双源对话" />
+      <br /><sub><strong>AI 助手</strong> · DeepSeek 网页代理与自定义服务商会话隔离</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/guide/26-problem-origin-embed.png" alt="原站内嵌与一键提交" />
+      <br /><sub><strong>原站内嵌与一键提交</strong> · 五大 OJ 登录态同步与判题回写</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/guide/11-simulator-contest.png" alt="自定义模拟赛" />
+      <br /><sub><strong>自定义模拟赛</strong> · 跨平台组题、计时统计与链接分享</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 收录平台与数据规模
+
+数据随 GitHub Actions 持续增量同步，无需手动维护数据库（以下为当前快照规模）：
+
+| 平台 | 收录场次 | 收录题目 | 元数据来源 | 题面抓取与中文策略 | 难度体系 |
+| --- | ---: | ---: | --- | --- | --- |
+| **AtCoder**（ABC/ARC/AGC） | 802 | 3,088 | [kenkoooo](https://kenkoooo.com/atcoder/) JSON | HTTP 抓取英文题面 + CI AI 翻译（含样例说明独立翻译） | 实验难度 ⌀ |
+| **Codeforces** | 2,020 | 12,834 | [CF API](https://codeforces.com/api) | Playwright 真实 Chromium 抓取 + CI AI 翻译 | CF Rating |
+| **Codeforces Gyms** | 2,023 | 5,012 | 全列表扫描 + ID 区间补扫 | 逐题抓取 + PDF 多模态整理；每日定向回填 2006+ ICPC/CCPC 真题 | 复用原题评级 / 未评级 |
+| **牛客竞赛**（官方赛） | 1,430 | 8,516 | 官方赛列表 + 历史场次补扫 | 服务端官方中文直入（含 SVG 公式还原为 LaTeX） | 官方分级 |
+| **洛谷** | 259 | 3,861 | 题号递增补库 + 公开赛题单 | 服务端官方中文直入（少量英文原题走 AI 翻译） | 洛谷难度 |
+| **私有化平台**（`private`） | 按需 | 按需 | 仓库加密信封（AES-GCM） | 客户端密码解锁、仅存内存，永不上传第三方 | 自定义 |
+
+<details>
+<summary><strong>查看数据完整性契约（CF Gyms 四层保障）与 AI 翻译质量约定</strong></summary>
+
+#### CF Gyms 准入与零缺漏契约
+- **两条准入规则**（持久化于 `contests.json` 的 `pullDecision` / `reuseOf`）：
+  1. 题名唯一命中站内 Codeforces 题库 → 仅存 `reuseOf` 存根复用原题面，不重复抓取；
+  2. 官方发起或任一题通过人数 > 100 才拉取题面（`--title-match 'icpc|ccpc' --since 2006-01-01` 显式放行历史区域赛真题）。
+- **四层防缺漏保障**：列表全扫 → ID 区间逐个补扫（隐藏 Gym 不遗漏）→ 失败进入 `.attempts.json` 重试账本 → `--mode verify` 枚举全部缺失并以退出码 `1` 告警。
+
+#### AI 翻译质量约定（`scripts/lib/llm.mjs`）
+- 数学公式 `$…$` / `$$…$$` 与代码段逐字符原样保留；
+- Markdown 结构与段落顺序严格一致，小节标题按 OJ 惯例统一翻译；
+- 严格 JSON 结构化输出（`titleZh` / `bodyZh`），解析异常自动降级不中断管线；
+- AtCoder 样例说明（`samples[].note`）独立翻译为 `samples[].noteZh`，随中英切换同步展示。
+
+</details>
+
+---
+
+## 架构设计
+
+AlgoDeck 采用 **Git-as-Database + Static/ISR Edge + Local-First Browser** 架构：零常驻后端数据库，最大限度降低运维成本，同时把计算与隐私留在用户浏览器端。
+
+```mermaid
+flowchart LR
+  subgraph CI["GitHub Actions 定时管线"]
+    F1["AtCoder / CF / 牛客 / 洛谷 / Gym 抓取"]
+    F2["AI 翻译 & 非传统题 Checker 生成"]
+    F3["Clist 赛程快照 & 索引构建"]
+    F1 --> F2 --> F3
+  end
+
+  subgraph Repo["Git 仓库快照"]
+    D["data/*.json + data/index.json"]
+  end
+
+  subgraph Web["Next.js 15 App Router (Vercel)"]
+    SSR["按需 SSG 页面 & 分页查询 API"]
+    PROXY["安全出站代理 (/api/ai/proxy · /api/mt · /api/img)"]
+    SW["PWA Service Worker (X-AC-Build 版本门卫)"]
+  end
+
+  subgraph Client["用户浏览器 (Local-First)"]
+    UI["Studio Nova 工作台 + Monaco + KaTeX"]
+    WASM["Clang 22 WASM / clangd + Pyodide / Pyright + QuickJS"]
+    STORE["localStorage / IndexedDB / Cache API"]
+    EXT["AlgoDeck 原站联动扩展 (MV3 薄原语)"]
+  end
+
+  CI -->|Bot 自动提交| Repo
+  Repo -->|构建期读取| Web
+  Web <-->|HTML / RSC / 离线预取| Client
+  UI <--> WASM
+  UI <--> STORE
+  UI <-->|受控消息通道| EXT
 ```
-app/                        # Next.js 15 App Router
-  page.jsx                  # 自定义首页（getHomeData + HomeDashboard）
-  problems/                 # 题库浏览 + 题目详情（逐段对照翻译）
-  contests/                 # 比赛列表 + 比赛详情
-  calendar/  history/  ci/  # 比赛日历 / 浏览历史 / 抓取日志
-  ide/                      # IDE 工作台入口
-  settings/                 # 设置页（6 分区单页切换）
-  ac-build.json/route.js    # SW 版本门卫的构建号探测端点
-  sw.js/route.js            # /sw.js 预渲染输出（构建期注入版本号）
-  offline-manifest.json/    # 离线同步清单（最近 200 场比赛 URL）
-  api/mt/[channel]/         # 浏览器机器翻译转发（DeepL/有道/彩云/讯飞）
-  api/ai/proxy/             # AI 接口转发（混合内容降级 + 域名白名单）
-  api/contests/clist/       # 比赛日历（只读 CI 生成的 data/clist.json）
-  api/problems/             # 题目查询 API（IDE 终端等使用）
-components/                 # UI 组件
-  ProblemStatementViewer / StatementBody   # 题面渲染（公式/图片去重/来源芯片）
-  ProblemViewShell          # 题目页外壳（切换条/题号竖条/顶栏）
-  compiler/                 # CompilerDock 悬浮台 + Monaco 编辑器 + 手机键盘
-  ide/                      # IDE 工作台（Workbench/编辑区/文件/终端/对拍）
-  chat/                     # AI 对话（AiFab 悬浮窗 + ChatPanel）
-  settings.jsx              # SettingsProvider + 主设置定义与迁移
-  usePagedQuery.js          # 题库与比赛共享查询、历史记录与请求取消
-  settings/                 # 设置分区组件（reading/home/appearance/coding/ai/data）
-  calendar/ ci/ history/    # 三个独立页面组件
-  KatexRuntime / HighlightRuntime / MathPre # 公式与代码高亮客户端运行时
-  PwaRegister / OfflineIndicator / OfflineCacheSection # PWA 注册与离线管理
-lib/
-  data.js                   # ★ 服务端数据读取（构建期生成的 data/*.json）
-  problem-index.js problem-query.mjs  # 题库索引读取、筛选与分页
-  contest-data.mjs contest-query.mjs  # 赛事快照、筛选与分页
-  home-config.mjs           # 全局使用的首页偏好校验，独立于 HTML 解析器
-  recent-problems.mjs       # 构建索引和旧索引回退共用的题目摘要与抓取时间排序
-  pwa/sw-source.js          # ★ Service Worker 源码（字符串导出，构建期注入版本）
-  ai-providers.js           # AI 服务商/模块挑选/代理判定（纯函数可单测）
-  themes.js                 # 模板主题库
-  compiler/                 # 编译器纯模块（偏好/草稿/运行时/diff/补全，node 可直接单测）
-  client-mt.js mt-health.js mt-protect.js zh-store.js # 浏览器 MT 四渠道 + IndexedDB
-  statement-segments.js render.js math-detect.js img-dedup.js # 题面分段/渲染/公式检测/图片去重
-  chat.js chat-store.js chat-export.js ide-bus.js ide-*.js editor-bridge.js
-  changelog.js              # 站点更新日志（设置页「关于」的唯一来源）
-  view-history.js tags.js contest-type.js platforms.js toast.js settings-io.js
-scripts/
-  fetch.mjs                 # ★ 主数据管道（AtCoder/CF/牛客 抓取 + 回填 + AI 翻译 + 索引，翻译含洛谷）
-  fetch-cf-gyms.mjs         # ★ cf-gyms 抓取（列表全扫/ID 补扫/题面/verify；--title-match 定向 ICPC/CCPC）
-  fetch-luogu.mjs           # ★ 洛谷抓取（题号递增补库 + 比赛题单，游标在 .cache/luogu-state.json）
-  nowcoder-history.mjs      # ★ 牛客历史场次/开始时间/题面补齐（--scan --times --statements，断点续跑）
-  build-index.mjs           # 重建 data/index.json
-  fetch-runtime.mjs         # 构建期下载浏览器 C++ 编译运行时到 public/compiler/
-  lib/                      # 抓取子模块（atcoder/cf/nowcoder/luogu/html2md/llm/translate/store/http/ci-log）
-  cf_gyms_ui.py translate-web.py refetch-nowcoder.mjs backfill-all.mjs # 辅助工具
-data/                       # 提交进仓库的数据（构建期读取，勿手改）
-  {platform}/contests.json + problems/{id}.json
-  index.json                # 全量摘要、统计和首页列表，由 build-index.mjs 生成
-  ci-log.json               # 抓取日志（/ci 页展示）
-test/                       # node --test 单元测试（纯函数 + 注入，无 window/网络依赖）
-e2e/                        # Playwright 视觉验证脚本
-.github/workflows/
-  fetch.yml                 # 每小时主管道（三平台抓取+翻译 → gym 尾阶段回填+翻译）
-  fetch-cf-gyms.yml         # 每天 20:47 UTC cf-gyms 增量 + ICPC/CCPC backlog + verify 校验
-  fetch-luogu.yml           # 每天 02:13 UTC 洛谷题库补库 + 比赛题单
-  nowcoder-history.yml      # 每天 03:37 UTC 牛客历史场次 / 开始时间 / 题面补齐
-  ci.yml                    # main 推送和 PR 检查（单测 + 完整构建）
-  archive-logs.yml          # 将已结束的工作流日志归档至 ci-logs 分支
+
+<details>
+<summary><strong>展开查看项目目录结构</strong></summary>
+
+```text
+app/                         # Next.js 15 App Router 页面与 API
+  page.jsx                   # 自定义小组件首页
+  problems/                  # 题库筛选 + 题目详情（Studio 工作台 / 经典模式）
+  contests/                  # 比赛列表、详情、模拟赛 (/sim) 与私有加密赛 (/private)
+  ide/                       # 独立 IDE 工作台（多文件、终端、本地目录绑定）
+  simulator/                 # 自定义模拟赛管理与组题
+  calendar/  history/  ci/   # 比赛日历 / 浏览历史 / CI 抓取看板
+  guide/  settings/          # 分级图文教程中心 / 6 分区设置页
+  privacy/extension/         # 配套扩展中英日三语隐私政策
+  sw.js/  ac-build.json/     # PWA Service Worker 与版本门卫端点
+  api/                       # 分页查询、模拟赛核验、MT/AI/图片安全代理
+components/                  # React 19 UI 组件（studio / ide / compiler / chat / origin / home / settings）
+lib/                         # 纯逻辑模块（数据层、渲染与 XSS 净化、编译器、AI 服务商、SW 源码、整场导出）
+extensions/ac-bridge/        # Manifest V3 薄原语原站联动与 DeepSeek 代理扩展
+scripts/                     # 多平台抓取管线、AI 翻译、索引构建、WASM 运行时与语言服务准备、扩展打包
+data/                        # 自动生成的题库 JSON 快照与全量索引（勿手改）
+test/                        # node:test 单元测试套件（纯函数与隔离注入）
+e2e/                         # Playwright 真实浏览器端到端回归脚本
+docs/                        # 使用教程（GUIDE.md）、Agent 开发指南（docs/agents/）与外部引用表
+.github/workflows/           # 每小时/每日抓取、CI 校验与日志归档工作流
 ```
 
-## 本地使用
+</details>
 
-使用 Node.js 22.x。仓库自带题库快照，启动站点和运行测试无需额外抓取或配置翻译服务。
+---
+
+## 快速开始
+
+### 环境要求
+
+- **Node.js 22.x**（见 `.nvmrc`）
+- 仓库已内置题库快照，**本地启动站点与运行单元测试无需任何 API Key 或外部数据库**。
+
+### 1. 安装依赖并启动
 
 ```bash
-npm ci                               # 全新检出时安装依赖
-npm test                             # node --test "test/*.test.mjs"
-npm run dev                          # 先校验 C++ 运行时，缺失时下载，再启动 http://localhost:3000
-
-# 浏览器测试在另一终端运行，可用 BASE_URL 指定本地服务地址
-npx playwright install chromium      # 首次运行 Playwright 前按需安装
-node e2e/problems-browser.js         # 筛选、错误重试、键盘与亮暗主题
-node e2e/contests-browser.js         # 比赛分页、筛选 URL、详情回跳与窄屏
-node e2e/history-browser.js          # 浏览历史筛选、清空确认与窄屏
-node e2e/compiler-motion.js          # 分栏宽度、手机旋转、减弱动效与焦点
-node e2e/ide-ci.js                   # IDE 底部 CI 明细与计数
-node e2e/mobile-layout.js            # 移动端主要路由与设置
-node e2e/contest-mobile.js           # 模拟赛管理、长别名与私有化入口
-node e2e/site-shell.js               # 首帧主题、IDE 配色、按需预取与导航进度
+git clone https://github.com/Sam5440/ac.isam.top.git algodeck
+cd algodeck
+npm ci
+npm run dev
 ```
 
-`npm run build` 和 `npm run build:fast` 都会重建 `data/index.json`，检查或下载浏览器编译器运行时。快速构建跳过公开题目与比赛详情的批量预渲染。构建完成后用 `npm run start` 启动。构建前后请核对本地数据差异。
+`npm run dev` 会自动校验并下载浏览器端 C++ 运行时与语言服务（`clangd` / `BasedPyright`），随后启动开发服务器：`http://localhost:3000`。
 
-### 可选的数据维护
-
-以下操作可能联网或写入数据。需要翻译或抓取日历时，参照 `.env.example` 在 `.env.local` 中配置相关服务，保留已有设置。
+### 2. 运行测试与本地构建
 
 ```bash
+# 运行全部单元测试（node:test）
+npm test
 
-# 初始化：拉取 ABC/ARC/AGC/CF/牛客 各最新若干场全部题目并翻译
-npm run fetch:init
+# 按模块分组测试
+npm run test:ai         # AI 服务商、对话与 DeepSeek 代理
+npm run test:ide        # IDE、Studio 工作台与快捷键
+npm run test:compiler   # 编译器、clangd/Pyright 与 Error Lens
+npm run test:origin     # 五平台原站适配器与扩展对齐守卫
+npm run test:data       # 题库索引、查询、题号归一化与教程
 
-# 本地增量预设，定时工作流参数见 .github/workflows/fetch.yml
-npm run fetch:ci
-
-# 只补翻译 / 只重建索引 / 只下载编译器运行时
-npm run translate
-npm run index
-npm run runtime
-
-# cf-gyms 专用脚本，主管道尾阶段也会调用
-node scripts/fetch-cf-gyms.mjs               # 增量
-node scripts/fetch-cf-gyms.mjs --mode verify # 完整性校验（缺漏退出码 1）
-node scripts/fetch-cf-gyms.mjs --mode status # 进度统计
-# 只抓标题命中 ICPC/CCPC 的 gym（跳过 standings 准入）
-node scripts/fetch-cf-gyms.mjs --mode problems --title-match 'icpc|ccpc' --since 2006-01-01 --no-sweep --minutes 15
-
-# 洛谷（独立管线，游标在 .cache/luogu-state.json，断点续跑）
-node scripts/fetch-luogu.mjs --problems --target 3500 --minutes 30
-node scripts/fetch-luogu.mjs --contests --pages 10 --problem-budget 200 --minutes 15
-node scripts/fetch-luogu.mjs --status
-
-# 牛客历史场次 / 开始时间 / 题面补齐（断点续跑）
-node scripts/nowcoder-history.mjs --scan --times --statements --budget 1500 --minutes 45
-node scripts/nowcoder-history.mjs --status
+# 生产构建（build:fast 跳过公开题目批量预渲染，适合本地验证）
+npm run build:fast
+npm run start
 ```
 
-`.env.local`（已 gitignore）：
+<details>
+<summary><strong>Playwright 浏览器端到端回归与扩展打包命令</strong></summary>
 
+```bash
+# 首次运行 Playwright 前安装 Chromium
+npx playwright install chromium
+
+# 启动本地服务后在另一终端运行（可用 BASE_URL 指定地址）
+node e2e/site-shell.js          # 首帧主题、IDE 配色联动、按需预取与导航进度
+node e2e/problems-browser.js    # 题库筛选、重试、键盘与亮暗主题
+node e2e/contests-browser.js    # 比赛分页、筛选 URL 与窄屏布局
+node e2e/simulator-flow.js      # 模拟赛创建、计时、分享与切题
+node e2e/contest-export.js      # 整场 PDF / HTML 导出校验
+node e2e/origin-embed.js        # 原站内嵌与扩展交互守卫
+node e2e/mobile-layout.js       # 320 / 390 / 430px 移动端适配回归
+
+# 打包浏览器扩展
+npm run ext:pack                # 本地开发包 → dist/dev/ac-bridge-extension.zip
+npm run ext:pack:store          # Edge 商店合规包 → dist/edge-store/ 并同步 public/downloads/
 ```
-TRANSLATE_BASE_URL=https://your-llm-proxy.example.com/v1   # OpenAI 兼容
-TRANSLATE_API_KEY=sk-…
-TRANSLATE_MODEL=your-model-name                            # 默认 gpt-6.1-sol
-CLIST_API_KEY=…                                            # 仅本地/CI 抓取比赛日程快照时使用
+
+</details>
+
+<details>
+<summary><strong>可选：本地运行数据抓取与翻译维护脚本</strong></summary>
+
+如需在本地执行增量抓取或 AI 翻译，请参考 `.env.example` 创建 `.env.local`（已 gitignore）：
+
+```env
+TRANSLATE_BASE_URL=https://your-llm-proxy.example.com/v1
+TRANSLATE_API_KEY=sk-...
+TRANSLATE_MODEL=your-model-name
+CLIST_API_KEY=...
 # 可选：TRANSLATE_CONCURRENCY / TRANSLATE_LIMIT / ABC_SCAN / CF_SCAN / BACKFILL
 ```
 
-## GitHub Actions CI
+常用维护命令：
 
-| Workflow | 频率 | 内容 |
+```bash
+npm run fetch:init        # 初始化抓取 ABC / ARC / AGC / CF / 牛客最新若干场并翻译
+npm run fetch:ci          # 本地增量预设
+npm run translate         # 仅补充缺失中文翻译
+npm run index             # 仅重建 data/index.json
+npm run runtime           # 仅下载浏览器 C++ 编译运行时
+
+# CF Gyms 专项抓取与完整性校验
+node scripts/fetch-cf-gyms.mjs
+node scripts/fetch-cf-gyms.mjs --mode verify
+node scripts/fetch-cf-gyms.mjs --mode problems --title-match 'icpc|ccpc' --since 2006-01-01 --no-sweep --minutes 15
+
+# 洛谷与牛客历史补库（支持断点续跑）
+node scripts/fetch-luogu.mjs --problems --target 3500 --minutes 30
+node scripts/nowcoder-history.mjs --scan --times --statements --budget 1500 --minutes 45
+```
+
+</details>
+
+---
+
+## 部署与自动化
+
+### 一键部署至 Vercel
+
+1. Fork 本仓库并推送到你的 GitHub 账号（连同 `data/` 快照）。
+2. 在 [Vercel](https://vercel.com) 导入仓库，Framework Preset 自动识别为 **Next.js**。
+3. 根目录 [`vercel.json`](vercel.json) 已配置构建命令 `npm run build`、跳过标记 `[vercel skip]` 以及禁止 `ci-logs` 分支触发部署。
+4. 在 Vercel 环境变量中配置 `NEXT_PUBLIC_SITE_URL`（你的生产域名，如 `https://ac.yslsy.top`），即可点击 **Deploy**。
+
+> `X-AC-Build` 响应头自动读取 Vercel 注入的 `VERCEL_GIT_COMMIT_SHA`，Service Worker 版本门卫开箱即用，无需额外配置。`CLIST_API_KEY` 与翻译密钥仅需配置在 GitHub Actions，无需暴露给 Vercel。
+
+### GitHub Actions 自动化工作流
+
+| Workflow | 触发周期 | 核心职责 |
 | --- | --- | --- |
-| `fetch.yml` | 计划每小时（cron `23 * * * *`，GitHub Actions 可能延迟或漏触发） | 抓取 Clist 前 62 天～后 92 天日程快照 → 扫描最近 3 场 ABC / 1 场 ARC / 1 场 AGC / 按结束时间排序的最近 3 场 CF / 2 场牛客，并补扫 14 天内仍缺数据的 CF 赛事 → 回填 10 道历史题面 → AI 翻译（并发 4，失败下次重试，单次上限 120，含洛谷英文题）→ **cf-gyms 尾阶段**：小预算 gym 题面回填（10 分钟 / 60 页）+ gym 缺译题面 CI 翻译（上限 40，gym 题默认走 CI 翻译）→ 重建索引 → 有变更则 bot 提交推送 |
-| `fetch-cf-gyms.yml` | 每天 20:47 UTC | 新赛列表、ID 补扫和题面回填，另补 ICPC/CCPC 历史记录。提交后分别运行两项 `verify`，两者均启用 `continue-on-error`，需查看校验报告确认缺漏。 |
-| `fetch-luogu.yml` | 每天 02:13 UTC | 洛谷题库补库（P1000 起递增，`--target` 默认 3500，30 分钟）+ 比赛列表与题单（10 页 / 200 题 / 15 分钟）；题面为中文原文直接入库，不跑翻译，英文题交由每小时主管道 |
-| `nowcoder-history.yml` | 每天 03:37 UTC | 牛客历史补齐：`--scan` 枚举历史官方赛 → `--times` 补开始时间 → `--statements` 补题面（`--budget` 默认 1500、`--minutes` 默认 45），断点续跑 |
-| `ci.yml` | main 推送 / PR | Node 22 下执行 `npm ci`、`npm test` 和 `npm run build` |
-| `archive-logs.yml` | 上述工作流结束或手动触发 | 归档作业文本日志至 `ci-logs` 分支 |
+| [`fetch.yml`](.github/workflows/fetch.yml) | 每小时（`23 * * * *`） | 刷新 Clist 赛程快照 → 抓取 AtCoder / CF / 牛客最新赛与 14 天 CF 补扫 → 回填历史题面 → 并发 AI 翻译 → CF Gyms 尾阶段回填与翻译 → 重建索引并提交 |
+| [`fetch-cf-gyms.yml`](.github/workflows/fetch-cf-gyms.yml) | 每日 20:47 UTC | CF Gyms 全列表增量、ID 补扫、ICPC/CCPC 历史真题回填与完整性 `verify` |
+| [`fetch-luogu.yml`](.github/workflows/fetch-luogu.yml) | 每日 02:13 UTC | 洛谷题库递增补库与公开赛题单同步（中文原题直入） |
+| [`nowcoder-history.yml`](.github/workflows/nowcoder-history.yml) | 每日 03:37 UTC | 牛客历史官方赛枚举、开赛时间与题面分轮补齐 |
+| [`ci.yml`](.github/workflows/ci.yml) | Push `main` / PR | Node 22 下执行 `npm ci`、`npm test` 与完整 `npm run build` |
+| [`archive-logs.yml`](.github/workflows/archive-logs.yml) | 工作流结束后 | 自动归档脱敏后的作业文本日志至 `ci-logs` 孤儿分支供 `/ci` 站内查阅 |
 
-每轮定时抓取 CI 分页读取 Clist 后只更新一次 `data/clist.json`，失败保留上一份。快照随 Vercel 构建打包，比赛日历与首页未来比赛在本地筛选；首页会在现有页面与本机缓存立即显示后，向当前站点检查最新构建发布的比赛与 Clist 快照，有更新时重绘列表，无需直接请求 Clist 上游。
+<details>
+<summary><strong>配置 GitHub Actions Secrets（附 gh CLI 命令）</strong></summary>
 
-### 需要配置的仓库 Secrets（Settings → Secrets and variables → Actions）
-
-| Secret | 值 |
-| --- | --- |
-| `TRANSLATE_BASE_URL` | OpenAI 兼容翻译端点（如 `https://your-llm-proxy.example.com/v1`） |
-| `TRANSLATE_API_KEY` | `sk-…` |
-| `TRANSLATE_MODEL` | 翻译模型名（当前 `gpt-6.1-sol`） |
-| `CLIST_API_KEY` | [clist.by](https://clist.by) API Key（比赛日历） |
-| `AI_PROXY_ALLOWED_HOSTS` | 可选：AI 转发额外放行的自定义服务商域名 |
-
-命令行配置（`gh` CLI）：
+| Secret | 必填 | 说明 |
+| --- | :---: | --- |
+| `TRANSLATE_BASE_URL` | ✅ | OpenAI 兼容翻译接口地址 |
+| `TRANSLATE_API_KEY` | ✅ | 翻译服务 API Key |
+| `TRANSLATE_MODEL` | ✅ | 翻译模型名称 |
+| `CLIST_API_KEY` | ✅ | [clist.by](https://clist.by) 赛程 API Key |
+| `AI_PROXY_ALLOWED_HOSTS` | 可选 | `/api/ai/proxy` 额外放行的自定义服务商域名白名单 |
 
 ```bash
 gh secret set TRANSLATE_BASE_URL -b "https://your-llm-proxy.example.com/v1"
-gh secret set TRANSLATE_API_KEY  -b "sk-…"
-gh secret set TRANSLATE_MODEL    -b "gpt-6.1-sol"
-gh secret set CLIST_API_KEY      -b "…"
+gh secret set TRANSLATE_API_KEY  -b "sk-..."
+gh secret set TRANSLATE_MODEL    -b "your-model-name"
+gh secret set CLIST_API_KEY      -b "..."
 ```
 
-## Vercel 部署
+</details>
 
-1. 仓库推送到 GitHub（`data/` 一并提交）
-2. [vercel.com](https://vercel.com) → Add New Project → 导入仓库；Framework preset 自动识别 Next.js
-3. `vercel.json` 已固定构建命令 `node scripts/build-index.mjs && node scripts/fetch-runtime.mjs && next build`；项目环境变量配置 `NEXT_PUBLIC_SITE_URL`（生产域名）；Clist Key 只需配置在 GitHub Actions，Vercel 不需要
-4. Deploy —— 之后每次 CI 推送 `data/`，Vercel 自动重新构建部署
+---
 
-> 构建号 `X-AC-Build` 取自 Vercel 注入的 `VERCEL_GIT_COMMIT_SHA`，随每次部署变化——Service Worker 版本门卫据此识别过期缓存（见上文 PWA 章节），无需任何手动配置。
+## 文档与生态
 
-CLI 方式：
+- 📖 [**完整使用教程**](docs/GUIDE.md)（站内在线版：[`/guide`](https://ac.yslsy.top/guide)）—— 4 个学习阶段、15 篇图文指南，覆盖工作台、编译器、AI 助手、模拟赛与离线配置。
+- 🧩 [**AlgoDeck 原站联动扩展**](extensions/ac-bridge/README.md) —— [Microsoft Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/gibokamnbbipmoahpncpmigaamljlakk) · [隐私政策与权限声明](https://ac.yslsy.top/privacy/extension)。
+- 🛠️ [**开发者与 Agent 架构文档**](AGENTS.md) —— 全局红线、模块专题索引（[`docs/agents/`](docs/agents/)）、测试与提交规范。
+- 🔗 [**外部依赖与引用总表**](docs/EXTERNAL-REFERENCES.md) —— 上游二进制、CDN、代理白名单与抓取来源完整审计记录。
+- 📝 [**更新日志**](lib/changelog.js) —— 完整版本演进记录。
 
-```bash
-npm i -g vercel
-vercel login
-vercel --prod
-```
+---
 
-## 翻译质量约定
+## 致谢与版权声明
 
-`scripts/lib/llm.mjs` 中的系统提示词约束：
+- **工程参考**：早期 UI 与浏览器 C++ 运行时构建参考自 [ys_problem_web](https://github.com/Sam5440/ys_problem_web)（[ysdaily.isam.top](https://ysdaily.isam.top/)）。
+- **核心开源项目**：Next.js · React · Tailwind CSS · Monaco Editor · KaTeX · highlight.js · Clang/LLVM WASM · `@algoproclub/clangd-wasm` · Pyodide · `browser-basedpyright` · QuickJS Emscripten · Playwright。
+- **版权声明**：全部题面、测试样例与竞赛元数据版权归 AtCoder、Codeforces、牛客竞赛、洛谷及各原出题人所有；站内简体中文译文由 AI 生成或来自官方公开题面，仅供算法学习与技术交流使用。
 
-- 数学公式 `$…$` / `$$…$$` **逐字符保留**，代码块/行内代码不翻译
-- Markdown 结构与段落顺序不变；小节标题按 OJ 惯例翻译
-  （Problem Statement→题目描述、Constraints→约束条件、Input→输入格式、Output→输出格式、Note→说明）
-- 输出严格 JSON（`titleZh` / `bodyZh`），解析失败时整体降级为译文文本，不影响管道
-- 样例说明（`samples[].note`，AtCoder 的「Sample Output N」下方解释）单独一轮翻译
-  （`NOTES_SYSTEM` → `{"notes": [...]}`，条数必须与输入一致），写在 `samples[].noteZh`，
-  随题面语言模式（对照 / 中文 / 英文）展示
+---
 
-## 声明
-
-题面与样例版权归 AtCoder / Codeforces / 牛客 / 洛谷及各出题人所有；中文翻译由 AI 生成，仅供学习交流。
-`/ci` → 展开运行和作业 →「查看完整过程日志」读取 `ci-logs` 分支的 `jobs/<jobId>.log`，支持搜索、阶段筛选和用量解析。`archive-logs.yml` 在 CI 或四个抓取工作流结束后用自带的 `GITHUB_TOKEN` 下载 GitHub 已脱敏的输出并写入文本文件。该孤儿分支只存日志，因此在根目录带一份 `vercel.json`（`ignoreCommand: "exit 0"`），加上 main 的 `git.deploymentEnabled: { "ci-logs": false }`，保证归档 push 不会触发 Vercel 构建，也不会再报 `NEXT_NO_VERSION`。查看归档无需配置 Vercel 凭据。要补录旧运行，可执行 `gh workflow run archive-logs.yml -f run_id=<运行ID>`。GitHub 已清理或未生成的日志无法补录。可选的 `CI_LOG_READ_TOKEN`（仅本仓库 Actions: Read）只用于未归档日志的兼容回退。
-
-CI 翻译会把逐次请求的服务商 `usage` 存入 `ci-log.json`，并写入作业日志的 `[ai-usage]` 行。缓存命中率为缓存命中的输入 token 除以该请求的全部输入 token；历史未记录、服务商未报告或输入为零时显示「未知」。
+<div align="center">
+  <sub>如果 AlgoDeck 对你的刷题与竞赛训练有帮助，欢迎点一颗 ⭐ Star 或通过 <a href="https://github.com/Sam5440/ac.isam.top/issues">GitHub Issues</a> 提出建议！</sub>
+</div>

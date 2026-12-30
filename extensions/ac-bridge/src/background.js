@@ -1,5 +1,5 @@
 /**
- * AC 题库原站联动扩展 · MV3 薄原语 Background Service Worker
+ * AlgoDeck 原站联动扩展 · MV3 薄原语 Background Service Worker
  *
  * 设计原则（完全符合 Microsoft Edge Add-ons / Chrome Web Store MV3 规范）：
  * - 扩展内不包含任何各 OJ 平台的业务解析与提交编排逻辑，也不执行任何远程代码；

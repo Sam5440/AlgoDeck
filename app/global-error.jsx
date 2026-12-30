@@ -394,7 +394,7 @@ export default function GlobalError({ error, reset }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>页面出错了 · AC 题库</title>
+        <title>页面出错了 · AlgoDeck</title>
         <style dangerouslySetInnerHTML={{ __html: GLOBAL_ERROR_CSS }} />
       </head>
       <body>

@@ -13,9 +13,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const article = getGuideArticle(slug);
-  if (!article) return { title: '未找到教程 - AC 题库' };
+  if (!article) return { title: '未找到教程 - AlgoDeck' };
   return {
-    title: `${article.title} - 使用教程 - AC 题库`,
+    title: `${article.title} - 使用教程 - AlgoDeck`,
     description: article.summary,
   };
 }

@@ -617,7 +617,7 @@ export default function CustomFontsSection() {
                       className="bg-muted/40 mt-2 rounded-[6px] px-2.5 py-2 text-[13px] leading-relaxed break-words"
                       style={{ fontFamily: previewFamily }}
                     >
-                      AC 题库 · 算法竞赛双语阅读 The quick brown fox 0123456789 != =&gt; {'{}'}
+                      AlgoDeck · 算法竞赛双语阅读 The quick brown fox 0123456789 != =&gt; {'{}'}
                     </div>
                   </div>
                 );

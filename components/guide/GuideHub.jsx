@@ -191,7 +191,7 @@ export default function GuideHub() {
 
             <div className="space-y-2.5">
               <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
-                AC 题库使用教程
+                AlgoDeck 使用教程
               </h1>
               <p className="text-muted-foreground max-w-2xl text-sm leading-6">
                 从 3 分钟找题、双语读题到 Studio 多面板工作台、Error Lens、独立 IDE、AI 双标签助手、

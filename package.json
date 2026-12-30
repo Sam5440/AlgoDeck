@@ -1,9 +1,9 @@
 {
-  "name": "ac-isam-top",
+  "name": "algodeck",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "AC 题库 —— AtCoder (ABC) 与 Codeforces 比赛题目的抓取、AI 中文翻译与网页展示",
+  "description": "AlgoDeck —— 面向算法竞赛的多平台本地优先工作台（AtCoder / Codeforces / CF Gyms / 牛客 / 洛谷）",
   "engines": {
     "node": "22.x"
   },

@@ -18,7 +18,7 @@
 
 ## Store Listing（中文）
 
-- **扩展名称**：AC 题库 · 原站内嵌与一键提交
+- **扩展名称**：AlgoDeck · 原站内嵌与一键提交
 - **简短说明（Short description）**：在 ac.yslsy.top 题目页内嵌各 OJ 原站完整网页并同步登录态、支持自动填码、一键提交与 DeepSeek 网页代理；安装即知情自动读取相关站点 Cookie 进行跨站点访问。
 - **分类（Category）**：Developer Tools（开发者工具）
 - **隐私政策网址（Privacy policy URL）**：`https://ac.yslsy.top/privacy/extension`
@@ -31,7 +31,7 @@
   > 3. **默认开启 DeepSeek Cookie 读取与后台静默同步**：向 DeepSeek 发起网页对话请求时，扩展会自动读取并附带 `chat.deepseek.com` 的 Cookie 与本机登录态；当本机尚未缓存登录态、遇到 401 刷新或安装/启动浏览器时，扩展会在后台静默打开并立即关闭一次临时非活动 `chat.deepseek.com` 标签页以读取本机 `localStorage` 中的 `userToken` 与设备标识。打开站内 AI 对话时会在 10 秒总预算内最多静默重试 3 次（首次探测 `chat.deepseek.com/robots.txt`，未命中时回退官网首页），每次探测结束立即关闭临时标签页；仅当静默同步失败或超过 10 秒时，站内才按本机自然日最多提示一次，询问是否打开 `chat.deepseek.com` 手动登录，当天已访问过官网后不再重复提示。
   > 4. **全部在本机处理且可随时关闭**：扩展不会向开发者服务器上传您的 Cookie、密码、对话正文或源代码；上述各项自动行为均可在扩展弹窗与扩展设置页随时独立关闭。
   >
-  > 本扩展是 AC 题库（https://ac.yslsy.top）的官方配套工具，采用 Manifest V3 薄原语架构，支持 AtCoder、Codeforces、Codeforces Gyms、牛客竞赛与洛谷五大公开编程竞赛平台：
+  > 本扩展是 AlgoDeck（https://ac.yslsy.top）的官方配套工具，采用 Manifest V3 薄原语架构，支持 AtCoder、Codeforces、Codeforces Gyms、牛客竞赛与洛谷五大公开编程竞赛平台：
   >
   > - **站内完整浏览原题**：仅对由 `https://ac.yslsy.top` 发起的目标 OJ 子框架（`sub_frame`）放行防嵌入响应头并补齐跨域隔离头，不修改您直接访问各 OJ 原站的行为。
   > - **DeepSeek 网页对话代理**：题库 AI 对话默认使用 DeepSeek 网页版。发送消息后，扩展使用浏览器中已有的 `chat.deepseek.com` 登录态与 Cookie，代理由题库发起的网页对话请求（PoW 挑战、创建会话、流式回复与停止生成），无需 API Key。扩展不读取或保存对话正文，会话记录只保存在题库本机浏览器中；扩展不向官网注入界面，不修改直接访问官网时的响应头。
@@ -43,7 +43,7 @@
 
 ## Store Listing（English）
 
-- **Extension Name**: AC Archive · Origin Embed & Submit Bridge
+- **Extension Name**: AlgoDeck · Origin Embed & Submit Bridge
 - **Short Description**: Embeds official OJ pages on ac.yslsy.top with default-on session cookie sync, one-click submit, and DeepSeek web proxy. By installing, you consent to reading site cookies for cross-site access.
 - **Category**: Developer Tools
 - **Privacy Policy URL**: `https://ac.yslsy.top/privacy/extension`
@@ -56,18 +56,18 @@
   > 3. **Default-On DeepSeek Cookie & Silent Background Tab Sync**: DeepSeek web chat requests automatically attach your `chat.deepseek.com` cookies and synced login state (`userToken` and device id from `localStorage`). When no cached login state is found locally (including on install/startup, chat request, or 401 refresh) and no official tab is open, the extension silently opens and immediately closes a temporary inactive background tab to `https://chat.deepseek.com/` to read your local login state. When the site opens its AI chat panel, it first retries this silent sync up to 3 times within a single 10-second budget (probing `https://chat.deepseek.com/robots.txt` first, then falling back to the site home page) and closes each temporary tab immediately. Only if that silent sync fails or exceeds 10 seconds does the site show a prompt, at most once per local calendar day, inviting you to open `https://chat.deepseek.com/` and sign in manually; after you have visited the site that day, no further prompt appears.
   > 4. **Local-Only & Reversible Controls**: All cookie and credential handling stays strictly inside your browser and is never uploaded to the developer's servers. Every automatic behavior can be toggled off at any time in the extension popup or options page.
   >
-  > Official companion extension for AC Archive (https://ac.yslsy.top), built on a Manifest V3 thin-primitive architecture supporting AtCoder, Codeforces, Codeforces Gyms, NowCoder, and Luogu:
+  > Official companion extension for AlgoDeck (https://ac.yslsy.top), built on a Manifest V3 thin-primitive architecture supporting AtCoder, Codeforces, Codeforces Gyms, NowCoder, and Luogu:
   >
   > - **Full Official Problem Embedding**: Removes anti-framing headers and adds cross-origin isolation headers strictly for `sub_frame` requests initiated by `https://ac.yslsy.top`. Direct visits to official OJ sites are untouched.
-  > - **DeepSeek Web Chat Proxy**: DeepSeek web is the default AI chat source on AC Archive. The extension proxies allowlisted `https://chat.deepseek.com/api/v0/` requests (PoW challenge, session creation, streamed responses, and stop) initiated by `https://ac.yslsy.top` using your existing DeepSeek cookies and login state—no API key needed. It injects no UI into `chat.deepseek.com`, does not store conversation text, and never alters response headers on direct visits to DeepSeek.
-  > - **Editor Auto-Fill & One-Click Submit**: Writes code from AC Archive into embedded OJ editors (Monaco / Ace / CodeMirror / textarea) and tracks verdicts back in your local browser history.
+  > - **DeepSeek Web Chat Proxy**: DeepSeek web is the default AI chat source on AlgoDeck. The extension proxies allowlisted `https://chat.deepseek.com/api/v0/` requests (PoW challenge, session creation, streamed responses, and stop) initiated by `https://ac.yslsy.top` using your existing DeepSeek cookies and login state—no API key needed. It injects no UI into `chat.deepseek.com`, does not store conversation text, and never alters response headers on direct visits to DeepSeek.
+  > - **Editor Auto-Fill & One-Click Submit**: Writes code from AlgoDeck into embedded OJ editors (Monaco / Ace / CodeMirror / textarea) and tracks verdicts back in your local browser history.
   > - **Visible Human Verification**: CAPTCHAs such as Cloudflare Turnstile are surfaced visibly for manual completion and are never bypassed.
 
 ---
 
 ## Store Listing（日本語）
 
-- **拡張機能名**: AC 题库 · 原站内嵌与一键提交（AC Archive 連携ブリッジ）
+- **拡張機能名**: AlgoDeck · 原站内嵌与一键提交（AlgoDeck 連携ブリッジ）
 - **短い説明（Short description）**: ac.yslsy.top 問題ページで各 OJ 公式サイトの埋め込み表示・自動入力・ワンクリック提出と DeepSeek Web 連携を実現します。インストールにより対象サイトの Cookie 自動読み取りとクロスサイトアクセスに同意したものとみなされます。
 - **カテゴリ（Category）**: 開発者ツール（Developer Tools）
 - **プライバシーポリシー URL（Privacy policy URL）**: `https://ac.yslsy.top/privacy/extension`
@@ -80,7 +80,7 @@
   > 3. **既定で有効な DeepSeek Cookie 連携とバックグラウンドサイレントタブ読み取り**: DeepSeek Web チャットの代理送信時、`chat.deepseek.com` の Cookie とログイン状態（`localStorage` 内の `userToken` およびデバイス ID）を自動的に読み取り付与します。ローカルにキャッシュがない場合（インストール・起動時、送信時、401 再認証時）で公式タブが開かれていないときは、バックグラウンドで非アクティブな `https://chat.deepseek.com/` 一時タブを静かに開いてログイン状態を読み取り、直ちに閉じます。サイト内の AI チャットを開くと、10 秒の総予算内で最大 3 回までサイレント同期を再試行し（最初に `https://chat.deepseek.com/robots.txt` を確認し、取得できない場合はサイトのホームページへフォールバック）、各試行後は一時タブを直ちに閉じます。サイレント同期が失敗した場合、または 10 秒を超えた場合に限り、サイトはローカル日付で 1 日 1 回だけ手動ログインを促すプロンプトを表示します。
   > 4. **ローカル処理のみ・いつでも無効化可能**: Cookie・認証情報・ソースコード・会話本文を開発者サーバーへ送信・保存することは一切ありません。上記の各機能は拡張機能のポップアップまたは設定ページからいつでも個別にオフにできます。
   >
-  > 本拡張機能は AC 题库（https://ac.yslsy.top）の公式コンパニオンツール（Manifest V3 薄型プリミティブ設計）であり、AtCoder・Codeforces・Codeforces Gyms・NowCoder・Luogu の 5 大公開競技プログラミングプラットフォームに対応しています：
+  > 本拡張機能は AlgoDeck（https://ac.yslsy.top）の公式コンパニオンツール（Manifest V3 薄型プリミティブ設計）であり、AtCoder・Codeforces・Codeforces Gyms・NowCoder・Luogu の 5 大公開競技プログラミングプラットフォームに対応しています：
   >
   > - **サイト内での公式問題ページ埋め込み表示**: `https://ac.yslsy.top` が開始した対象 OJ の `sub_frame` リクエストに対してのみ埋め込み制限ヘッダーを解除し、クロスオリジン分離ヘッダーを補完します。公式サイトへの直接アクセス時の動作は変更しません。
   > - **DeepSeek Web チャットプロキシ**: `https://ac.yslsy.top` から送信された許可リスト内の `https://chat.deepseek.com/api/v0/` リクエストのみをブラウザ上の既存セッションと Cookie で中継します。公式サイトへの UI 注入や直接アクセス時のヘッダー改変、会話本文の保存は行いません。
@@ -92,7 +92,7 @@
 ## Notes for Certification（给 Edge 审核团队的英文说明，直接复制粘贴）
 
 ```text
-Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.8.0).
+Thank you for reviewing AlgoDeck · Origin Embed & Submit Bridge (v2.8.0).
 
 Changes in 2.8.0
 - Fixed false "not synced" status for NowCoder and Luogu when users are signed in: both sites store auth cookies (`t`, `_uid`, `__client_id`) on their parent domains (`.nowcoder.com`, `.luogu.com.cn`), and some session cookies lack the `Secure` flag, so `chrome.cookies.getAll` returned empty without parent-domain and `http://` cookie host permissions. Added the exact cookie host patterns for all 5 supported OJ platforms (`atcoder.jp`, `codeforces.com`, `nowcoder.com` / `ac.nowcoder.com` / `www.nowcoder.com`, `luogu.com.cn` / `www.luogu.com.cn`) while keeping `content_scripts`, DNR rules, and `FETCH` allowlists restricted to HTTPS origins.

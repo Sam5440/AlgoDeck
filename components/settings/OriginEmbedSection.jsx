@@ -89,9 +89,9 @@ export default function OriginEmbedSection() {
             <div className="min-w-0">
               <p className="text-[13px] font-medium">
                 {versionDiff?.hasUpdate
-                  ? `已连接 AC 原站联动扩展 ${installedVersionLabel(bridge.version)}（站点最新 v${versionDiff.latest}，需更新）`
+                  ? `已连接 AlgoDeck 原站联动扩展 ${installedVersionLabel(bridge.version)}（站点最新 v${versionDiff.latest}，需更新）`
                   : bridge
-                    ? `已连接 AC 原站联动扩展 ${versionDiff?.label || installedVersionLabel(bridge.version)}`
+                    ? `已连接 AlgoDeck 原站联动扩展 ${versionDiff?.label || installedVersionLabel(bridge.version)}`
                     : `尚未检测到浏览器扩展（最新版 v${LATEST_EXTENSION_VERSION}）`}
               </p>
               <p className="text-muted-foreground text-[11px] leading-relaxed">

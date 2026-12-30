@@ -58,7 +58,7 @@ export default function SiteHeader() {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef(null);
 
-  // 顺序：⌘J 提示 → 域名 ac.isam.top → 「AC 题库」→「编译器」文字（留图标）
+  // 顺序：⌘J 提示 → 域名 ac.isam.top → 「AlgoDeck」→「编译器」文字（留图标）
   // →「GitHub」文字 → 布局切换文字（留图标）→ GitHub 图标（收进「更多」）→ AC 图标
   // → 最后导航入口从右往左依次收进「更多」。
   const ALL_NAV = [...NAV, ...MORE_NAV];
@@ -203,17 +203,17 @@ export default function SiteHeader() {
           studioProblem ? 'h-12 max-w-none px-3' : 'h-[52px] max-w-6xl px-3 sm:px-4'
         }`}
       >
-        {/* 品牌区不收缩：由上方 level 逐级隐藏域名 / 站名 / 图标，而不是 truncate 成「AC …」 */}
+        {/* 品牌区不收缩：由上方 level 逐级隐藏域名 / 站名 / 图标，而不是 truncate 成「AlgoDeck …」 */}
         {!(has('name') && has('acIcon')) && (
-          <Link href="/" prefetch={false} onNavigate={onNavigate('/')} className="flex shrink-0 items-center gap-2" title="AC 题库 ac.isam.top" aria-label="AC 题库首页">
+          <Link href="/" prefetch={false} onNavigate={onNavigate('/')} className="flex shrink-0 items-center gap-2" title="AlgoDeck · ac.isam.top" aria-label="AlgoDeck 首页">
             {!has('acIcon') && (
               <span className="bg-foreground text-background grid size-7 shrink-0 place-items-center rounded-[6px] text-[12px] font-extrabold tracking-tight">
-                AC
+                AD
               </span>
             )}
             {!has('name') && (
               <span className="whitespace-nowrap text-[14px] font-semibold tracking-tight">
-                AC 题库{!has('domain') && <span className="text-muted-foreground font-normal"> ac.isam.top</span>}
+                AlgoDeck{!has('domain') && <span className="text-muted-foreground font-normal"> ac.isam.top</span>}
               </span>
             )}
           </Link>

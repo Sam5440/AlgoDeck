@@ -109,10 +109,10 @@ function DeepSeekGate({ status, ext }) {
   const Icon = checking ? Loader2 : Puzzle;
   const title = checking ? '正在检测扩展…' : outdated ? '请更新浏览器扩展' : '请先安装浏览器扩展';
   const hint = checking
-    ? '正在确认「AC 题库 · 原站内嵌与一键提交」扩展是否可用于 DeepSeek 代理。'
+    ? '正在确认「AlgoDeck · 原站内嵌与一键提交」扩展是否可用于 DeepSeek 代理。'
     : outdated
       ? `当前扩展不支持 DeepSeek 代理请求（已安装 ${ext.version ? `v${ext.version}` : '旧版本'}，需要 v${LATEST_EXTENSION_VERSION} 及以上）。请更新扩展后刷新题目页。`
-      : '未检测到「AC 题库 · 原站内嵌与一键提交」。安装并启用后刷新题目页，即可通过扩展代理使用 DeepSeek 网页版对话。';
+      : '未检测到「AlgoDeck · 原站内嵌与一键提交」。安装并启用后刷新题目页，即可通过扩展代理使用 DeepSeek 网页版对话。';
   return <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-auto px-4 py-6 text-center">
     <span className="bg-primary/10 text-primary grid size-11 place-items-center rounded-2xl"><Icon className={`size-5 ${checking ? 'motion-safe:animate-spin' : ''}`} /></span>
     <h3 role="status" className="text-base font-semibold">{title}</h3>

@@ -6,7 +6,7 @@
 
 ## 1. 项目速览与全局红线
 
-**AC 题库**自动抓取 AtCoder、Codeforces、Codeforces Gyms、牛客竞赛、洛谷五个平台的题目。生产站点 <https://ac.yslsy.top>，仓库 <https://github.com/Sam5440/ac.isam.top>，Next.js 15 App Router + React 19 + Tailwind 4 + Node 22，部署 Vercel。`scripts/` 抓取并生成 `data/` 下的 JSON；Next.js 页面与 API 读取随部署发布的文件，无后端数据库；IDE、编译器和个人记录在浏览器中运行，翻译与 AI 可经站内 API 转发。
+**AlgoDeck**自动抓取 AtCoder、Codeforces、Codeforces Gyms、牛客竞赛、洛谷五个平台的题目。生产站点 <https://ac.yslsy.top>，仓库 <https://github.com/Sam5440/ac.isam.top>，Next.js 15 App Router + React 19 + Tailwind 4 + Node 22，部署 Vercel。`scripts/` 抓取并生成 `data/` 下的 JSON；Next.js 页面与 API 读取随部署发布的文件，无后端数据库；IDE、编译器和个人记录在浏览器中运行，翻译与 AI 可经站内 API 转发。
 
 1. **工作树与 `data/` 纪律**：开工前运行 `git status -sb`。两种构建和 `npm run index` 都会写 `data/index.json`；若已有改动，用隔离副本构建，避免覆盖原文件。不要手改 `data/`，也不要 `git add -f` 忽略文件、PDF 原件或机器本地状态文件（如 `.attempts.json` / `.fetch-state.json` / `data.zip`）。
 2. **部署与构建边界**：新增读 `data/` 的路由必须同步更新 `next.config.mjs` 的 `outputFileTracingIncludes`；COOP/COEP（`credentialless`）全站保留（编译器交互运行依赖 `SharedArrayBuffer`）；Vercel 上 `os.tmpdir()` 与项目目录跨设备，staging 目录建在项目盘内，勿跨盘 `rename`。数据提交的 `[skip ci]` 只跳过 GitHub Actions，`vercel.json` 仅 `[vercel skip]` 跳过构建；纯日志/数据分支参照 `ci-logs` 禁用部署。

@@ -83,7 +83,7 @@ export default function ChatSection() {
                   ? '正在检测浏览器扩展…'
                   : ext.status === 'outdated'
                     ? `需要更新浏览器扩展（已安装 ${ext.version ? `v${ext.version}` : '旧版本'}，需要 v${LATEST_EXTENSION_VERSION} 及以上）`
-                    : '未检测到浏览器扩展 —— DeepSeek 请求需要「AC 题库 · 原站内嵌与一键提交」扩展代理，安装并启用后刷新页面。'
+                    : '未检测到浏览器扩展 —— DeepSeek 请求需要「AlgoDeck · 原站内嵌与一键提交」扩展代理，安装并启用后刷新页面。'
               : ready
                 ? `站内 AI 就绪：${cfg.baseUrl} · 模型 ${cfg.model}${cfg.proxy ? ' · 经本站转发' : ' · 浏览器直连'}`
                 : '尚未配置可用对话模型 —— 请在上方添加服务商并在「各功能使用的模型 → AI 对话」确认模型，或切回 DeepSeek 网页版。'}

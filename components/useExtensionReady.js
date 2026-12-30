@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * 探测「AC 题库 · 原站内嵌与一键提交」扩展连接状态。
+ * 探测「AlgoDeck · 原站内嵌与一键提交」扩展连接状态。
  * status: 'checking' | 'missing' | 'outdated' | 'ready'
  */
 import { useEffect, useState } from 'react';

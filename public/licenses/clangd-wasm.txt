@@ -1,15 +1,15 @@
-AC 题库 — clangd WebAssembly 第三方许可说明 / Third-party notices
+AlgoDeck — clangd WebAssembly 第三方许可说明 / Third-party notices
 
 @algoproclub/clangd-wasm 0.2.0
 Apache-2.0 WITH LLVM-exception
 https://github.com/algoproclub/clangd-wasm
 https://www.npmjs.com/package/@algoproclub/clangd-wasm/v/0.2.0
 
-AC 题库按原样分发该包的 clangd.wasm。构建脚本修改了 clangd-runtime.mjs，
+AlgoDeck按原样分发该包的 clangd.wasm。构建脚本修改了 clangd-runtime.mjs，
 移除 GNU 头文件的自动加载。本站的独立 Worker 使用已有的 WASI sysroot，
 不分发此 npm 包的 AArch64 GNU 头文件、系统索引或 SharedWorker 代理。
 
-AC 题库 distributes the original clangd.wasm. We modified clangd-runtime.mjs
+AlgoDeck distributes the original clangd.wasm. We modified clangd-runtime.mjs
 to remove the bundled GNU header preload. Our dedicated Worker uses the
 existing WASI sysroot. The upstream AArch64 GNU header bundle, system
 index and SharedWorker broker are excluded from this distribution.
