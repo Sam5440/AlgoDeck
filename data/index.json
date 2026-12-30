@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-29T21:40:28.078Z",
-  "contentHash": "6c7a6f685ef14ba9975a783903e92551b962579500ed35554b2600497d886996",
+  "generatedAt": "2026-12-30T02:11:05.589Z",
+  "contentHash": "3adc55e9b6067d6e3d1e9848a2daca944a2f871f75f83be3a5f88e89293ba9db",
   "schemaVersion": 2,
   "stats": {
     "problems": 33311,
     "contests": 6534,
-    "translated": 33272,
+    "translated": 33273,
     "byPlatform": {
       "atcoder": {
         "contests": 802,
@@ -15,7 +15,7 @@
       "codeforces": {
         "contests": 2020,
         "problems": 12834,
-        "translated": 12825
+        "translated": 12826
       },
       "cf-gyms": {
         "contests": 2023,
@@ -42,7 +42,7 @@
       "titleZh": "再见 2026",
       "startTime": "2026-12-29T14:35:00.000Z",
       "problemCount": 9,
-      "translatedCount": 8
+      "translatedCount": 9
     },
     {
       "id": "agc081",
@@ -166,6 +166,7 @@
       "title": "Eating Contest",
       "titleZh": "吃蛋糕比赛",
       "difficulty": 800,
+      "judgeType": "special",
       "translated": true,
       "fetched": true,
       "reuseOf": null
@@ -241,10 +242,10 @@
       "contestId": 2301,
       "index": "H",
       "title": "Eating Contest II",
-      "titleZh": null,
+      "titleZh": "吃水果大赛 II",
       "difficulty": 2700,
       "judgeType": "traditional",
-      "translated": false,
+      "translated": true,
       "fetched": true,
       "reuseOf": null
     },
@@ -308,10 +309,10 @@
       "contestId": 2301,
       "index": "H",
       "title": "Eating Contest II",
-      "titleZh": null,
+      "titleZh": "吃水果大赛 II",
       "difficulty": 2700,
       "judgeType": "traditional",
-      "translated": false,
+      "translated": true,
       "fetched": true,
       "reuseOf": null,
       "fetchedAt": "2026-12-29T21:26:16.665Z"
@@ -394,6 +395,7 @@
       "title": "Eating Contest",
       "titleZh": "吃蛋糕比赛",
       "difficulty": 800,
+      "judgeType": "special",
       "translated": true,
       "fetched": true,
       "reuseOf": null,
@@ -143250,6 +143252,7 @@
       "title": "Eating Contest",
       "titleZh": "吃蛋糕比赛",
       "difficulty": 800,
+      "judgeType": "special",
       "translated": true,
       "fetched": true,
       "reuseOf": null
@@ -143325,10 +143328,10 @@
       "contestId": 2301,
       "index": "H",
       "title": "Eating Contest II",
-      "titleZh": null,
+      "titleZh": "吃水果大赛 II",
       "difficulty": 2700,
       "judgeType": "traditional",
-      "translated": false,
+      "translated": true,
       "fetched": true,
       "reuseOf": null
     },
