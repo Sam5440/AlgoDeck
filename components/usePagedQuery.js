@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { limitQueryInput } from '@/lib/query-keyword.mjs';
 
 const RESET_EVENT = 'ac-paged-query-reset';
 
@@ -116,8 +117,9 @@ export default function usePagedQuery({ endpoint, initialData, initialQuery, nor
     loading: !result && !state.error,
     updateQuery: (changes) => select({ ...state.query, page: 1, ...changes }, 'push'),
     search(value) {
-      setSearchText(value);
-      select({ ...state.query, q: value, page: 1 }, 'type');
+      const input = limitQueryInput(value);
+      setSearchText(input);
+      select({ ...state.query, q: input, page: 1 }, 'type');
     },
     retry: () => select(state.query, 'retry'),
   };

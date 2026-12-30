@@ -115,6 +115,7 @@ try {
   assert.equal(await rightSidebar.count(), 0);
   assert.equal(await leftToggle.getAttribute('aria-pressed'), 'false');
   assert.equal(await rightToggle.getAttribute('aria-pressed'), 'false');
+  await panel.evaluate((dialog) => Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)));
   const initBox = await panel.boundingBox();
 
   // 2) 手动展开左侧栏：窗口自动拓宽，可搜索并切换历史对话，再折叠后恢复原宽

@@ -93,7 +93,6 @@ export default function ContestsBrowser({ initialData, initialQuery }) {
           <Search className="text-muted-foreground pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2" />
           <Input
             value={searchText}
-            maxLength={200}
             onChange={(event) => search(event.target.value)}
             placeholder="搜索比赛名称或编号…"
             aria-label="搜索比赛名称或编号"

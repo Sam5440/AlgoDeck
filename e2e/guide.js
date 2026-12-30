@@ -70,8 +70,9 @@ try {
   // 5. 进入文章页（studio-workbench）
   await page.locator('[data-guide-card="studio-workbench"]').click();
   await page.locator('[data-guide-reader][data-guide-slug="studio-workbench"]').waitFor({ waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('[data-guide-section]').count(), 6, '工作台全解应有 6 节');
-  assert.equal(await page.locator('[data-guide-toc-item]').count(), 6, '右侧本页目录应有 6 项');
+  assert.equal(await page.locator('[data-guide-section]').count(), 7, '工作台全解应有 7 节');
+  assert.equal(await page.locator('[data-guide-toc-item]').count(), 7, '右侧本页目录应有 7 项');
+  await page.locator('[data-guide-toc-item]').filter({ hasText: '平板与折叠屏的右侧抽屉' }).waitFor();
   assert.ok((await page.locator('[data-guide-reader] h1').innerText()).includes('Studio 默认工作台全解'));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
   if (captureDir) await page.screenshot({ path: `${captureDir}/guide-article.png` });

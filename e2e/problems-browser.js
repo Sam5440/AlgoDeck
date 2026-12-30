@@ -135,6 +135,10 @@ async function checkBrowser(browser, theme) {
   await page.waitForURL(`${listUrl}#list`);
   assert.deepEqual(await rowLinks(), initialRows);
   assert.deepEqual(queries, ['?page=99999']);
+  const fullKeyword = 'a'.repeat(199) + '📚';
+  await search.fill(fullKeyword + 'b');
+  assert.equal(await search.inputValue(), fullKeyword);
+  await page.waitForURL((url) => url.searchParams.get('q') === fullKeyword, { timeout: 5000 });
   assert.deepEqual(errors, []);
   await page.close();
   console.log(`题库 ${theme} 错误重试、筛选恢复、独立题、搜索、延迟响应及四档布局通过`);

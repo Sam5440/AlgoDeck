@@ -113,6 +113,39 @@ describe('设置导入', () => {
     assert.equal(values.has('stmt-chat-sessions-v1-demo'), false);
   });
 
+  test('替换时跳过无效主设置并保留旧值，部分失败不清除未包含的设置', (context) => {
+    const values = mockStorage(context, {});
+    for (const invalid of ['{broken', null, [], false]) {
+      values.set(main, '{"theme":"light"}');
+      values.set(language, 'en');
+      values.set(completion, '{"enabled":true}');
+      const items = { [main]: invalid, [language]: 'zh' };
+      assert.equal(importAllSettings({ ...header, items }, { mode: 'replace' }), 1);
+      assert.equal(values.get(main), '{"theme":"light"}');
+      assert.equal(values.get(language), 'zh');
+      assert.equal(values.get(completion), '{"enabled":true}');
+    }
+  });
+
+  test('仅有损坏的主设置时替换导入不清除任何本机设置', (context) => {
+    const values = mockStorage(context, { [main]: '{"theme":"light"}', [language]: 'en' });
+    const before = new Map(values);
+    assert.equal(importAllSettings({ ...header, items: { [main]: '{broken' } }, { mode: 'replace' }), 0);
+    assert.deepEqual(values, before);
+  });
+
+  test('替换时单项写入失败保留该项旧值，其余设置正常导入', (context) => {
+    const values = mockStorage(context, { [main]: '{"theme":"light"}', [language]: 'en' });
+    context.mock.method(window.localStorage, 'setItem', (key, value) => {
+      if (key === main) throw new DOMException('存储空间不足', 'QuotaExceededError');
+      values.set(key, String(value));
+    });
+    const items = { [main]: { theme: 'dark' }, [language]: 'zh' };
+    assert.equal(importAllSettings({ ...header, items }, { mode: 'replace' }), 1);
+    assert.equal(values.get(main), '{"theme":"light"}');
+    assert.equal(values.get(language), 'zh');
+  });
+
   test('替换前拒绝其他应用的文件，保留原设置和本机草稿', (context) => {
     const values = mockStorage(context, { [language]: 'en', [draft]: '本机草稿' });
     const before = new Map(values);

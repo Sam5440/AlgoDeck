@@ -11,6 +11,7 @@ import {
   loadStudioLayout,
   moveStudioTab,
   normalizeStudioLayout,
+  privateStudioLayout,
   paneOfTab,
   resetStudioPane,
   resizeStudioColumn,
@@ -116,13 +117,14 @@ export function StudioProvider({ children, hasAi = true }) {
   layoutRef.current = layout;
 
   useEffect(() => {
-    setLayout(loadStudioLayout());
+    const saved = loadStudioLayout();
+    setLayout(hasAi ? saved : privateStudioLayout(saved));
     setViewportWidth(window.innerWidth);
     setHydrated(true);
     const onResize = () => setViewportWidth(window.innerWidth);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [hasAi]);
 
   // 每次打开工作台占用一次提示机会（最多 10 次/设备）；StrictMode 重放 effect 时只计一次
   useEffect(() => {
@@ -139,6 +141,11 @@ export function StudioProvider({ children, hasAi = true }) {
 
   const breakpoint = studioBreakpoint(viewportWidth);
 
+  useEffect(() => {
+    setAiDrawerOpen(false);
+    setFullscreenPane(null);
+  }, [breakpoint]);
+
   const availableList = useMemo(() => {
     const merged = new Set([...shellTabs, ...ideTabs]);
     return [...merged];
@@ -154,15 +161,21 @@ export function StudioProvider({ children, hasAi = true }) {
     );
   }, []);
 
-  useLayoutEffect(() => {
-    if (!hydrated) return;
-    saveStudioLayout(layout);
+  const broadcastGeometry = useCallback(() => {
     window.dispatchEvent(
       new CustomEvent(STUDIO_EVENT, {
         detail: { layout, fullscreenPane, mobileTab, viewportWidth },
       }),
     );
-  }, [layout, fullscreenPane, mobileTab, viewportWidth, hydrated]);
+  }, [layout, fullscreenPane, mobileTab, viewportWidth]);
+
+  useLayoutEffect(() => {
+    if (hydrated && hasAi) saveStudioLayout(layout);
+  }, [layout, hydrated, hasAi]);
+
+  useLayoutEffect(() => {
+    if (hydrated) broadcastGeometry();
+  }, [hydrated, broadcastGeometry]);
 
   useLayoutEffect(() => {
     if (!hydrated) return;
@@ -200,8 +213,12 @@ export function StudioProvider({ children, hasAi = true }) {
 
   const toggleSlotCollapse = useCallback((slotId, force) => {
     setFullscreenPane(null);
+    if (breakpoint === 'tablet' && slotId === 'right') {
+      setAiDrawerOpen(force === false);
+      if (force !== false) return;
+    }
     patchLayout((prev) => toggleStudioSlotCollapse(prev, slotId, force));
-  }, [patchLayout]);
+  }, [breakpoint, patchLayout]);
 
   const swapModules = useCallback((modA, modB) => {
     if (!modA || !modB || modA === modB) return;
@@ -247,11 +264,12 @@ export function StudioProvider({ children, hasAi = true }) {
       return toggleStudioSlotCollapse(setStudioActiveTab(prev, p, tabId), s, false);
     });
     if (breakpoint === 'mobile') setMobileTab(hostPane);
-    else if (breakpoint === 'tablet' && slot === 'right') setAiDrawerOpen(true);
+    else if (breakpoint === 'tablet') setAiDrawerOpen(slot === 'right');
   }, [breakpoint, patchLayout]);
 
   const applyPreset = useCallback((presetId) => {
     setFullscreenPane(null);
+    setAiDrawerOpen(false);
     patchLayout((prev) => applyStudioPreset(prev, presetId));
     toast.info(presetId === 'reset' ? '已重置全部模块位置、标签与尺寸' : '已切换工作台布局预设');
   }, [patchLayout]);
@@ -296,6 +314,7 @@ export function StudioProvider({ children, hasAi = true }) {
       } else if (act.type === 'setIdeBadges' && act.badges) {
         setIdeBadges(act.badges);
       } else if (act.type === 'requestMeta') {
+        broadcastGeometry();
         broadcastMeta(availableList, tabBadges);
       }
     };
@@ -311,6 +330,7 @@ export function StudioProvider({ children, hasAi = true }) {
     activateTab,
     activateTabAndReveal,
     patchLayout,
+    broadcastGeometry,
     broadcastMeta,
     availableList,
     tabBadges,
