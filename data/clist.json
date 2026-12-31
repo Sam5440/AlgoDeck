@@ -1,8 +1,8 @@
 {
-  "fetchedAt": "2026-12-31T15:28:17.260Z",
+  "fetchedAt": "2026-12-31T21:57:42.239Z",
   "range": {
-    "start": "2026-10-30T15:28:17.260Z",
-    "end": "2027-04-02T15:28:17.260Z"
+    "start": "2026-10-30T21:57:42.239Z",
+    "end": "2027-04-02T21:57:42.239Z"
   },
   "contests": [
     {
@@ -4720,6 +4720,15 @@
       "end": "2027-01-07T16:35:00",
       "duration": 7200,
       "href": "https://codeforces.com/contests/2307"
+    },
+    {
+      "id": 73902354,
+      "event": "Weekly Contest 264",
+      "resource": "naukri.com/code360",
+      "start": "2027-01-07T15:01:00",
+      "end": "2027-01-07T17:01:00",
+      "duration": 7200,
+      "href": "https://www.naukri.com/code360/contests/weekly-contest-264"
     },
     {
       "id": 73653412,

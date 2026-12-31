@@ -1,0 +1,28 @@
+{
+  "id": "nc144751pk",
+  "platform": "nowcoder",
+  "contestId": "144751",
+  "index": "K",
+  "title": "庆祝新年",
+  "titleZh": "庆祝新年",
+  "url": "https://ac.nowcoder.com/acm/contest/144751/K",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n请你庆祝新年吧！\n\n但是，时间还没到的时候，请不要讲出来哦。\n\n## 输入格式\n\n```\n本题无输入。\n```\n\n## 输出格式\n\n```\n输出一行字符串。\n```\n\n## 说明\n\n```\n作者：image2.5sunburst\n\n这图真和解题没关系\n```",
+  "statementZhMd": "## 题目描述\n\n请你庆祝新年吧！\n\n但是，时间还没到的时候，请不要讲出来哦。\n\n## 输入格式\n\n```\n本题无输入。\n```\n\n## 输出格式\n\n```\n输出一行字符串。\n```\n\n## 说明\n\n```\n作者：image2.5sunburst\n\n这图真和解题没关系\n```",
+  "samples": [
+    {
+      "input": "（本题无输入。）",
+      "output": "Happy New Year 2027"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-31T21:58:40.709Z",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "9b796f99a8f8851c76733363"
+  }
+}

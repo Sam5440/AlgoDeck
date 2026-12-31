@@ -1,0 +1,19 @@
+{
+  "id": "nc144751pc",
+  "platform": "nowcoder",
+  "contestId": "144751",
+  "index": "C",
+  "title": "Happy New Year",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/144751/C",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n![牛客娘](https://uploadfiles.nowcoder.com/images/20261117/0_1794927012862/910F5DF873D472253750055C3CDBE1B6)  ![牛客娘娘](https://uploadfiles.nowcoder.com/images/20261117/0_1794927026393/068A06811A3035F3258E25861BA5E701)\n\n## 输入格式\n\n```\n牛客娘可爱捏↑↑↑点击就送\n```\n\n## 输出格式\n\n```\n牛客娘可爱捏↑↑↑点击就送\n```\n\n## 说明\n\n```\n牛客娘可爱捏↑↑↑点击就送\n```",
+  "statementZhMd": "## 题目描述\n\n![牛客娘](https://uploadfiles.nowcoder.com/images/20261117/0_1794927012862/910F5DF873D472253750055C3CDBE1B6)  ![牛客娘娘](https://uploadfiles.nowcoder.com/images/20261117/0_1794927026393/068A06811A3035F3258E25861BA5E701)\n\n## 输入格式\n\n```\n牛客娘可爱捏↑↑↑点击就送\n```\n\n## 输出格式\n\n```\n牛客娘可爱捏↑↑↑点击就送\n```\n\n## 说明\n\n```\n牛客娘可爱捏↑↑↑点击就送\n```",
+  "samples": [],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-31T21:58:28.366Z"
+}

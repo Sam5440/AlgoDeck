@@ -1,5 +1,30 @@
 [
   {
+    "id": "144751",
+    "platform": "nowcoder",
+    "title": "牛客2026跨年场",
+    "titleZh": "牛客2026跨年场",
+    "startTime": "2026-12-31T13:00:00.000Z",
+    "durationSeconds": 11100,
+    "ratedRange": null,
+    "url": "https://ac.nowcoder.com/acm/contest/144751",
+    "problems": [
+      "nc144751pa",
+      "nc144751pb",
+      "nc144751pc",
+      "nc144751pd",
+      "nc144751pe",
+      "nc144751pf",
+      "nc144751pg",
+      "nc144751ph",
+      "nc144751pi",
+      "nc144751pj",
+      "nc144751pk",
+      "nc144751pl",
+      "nc144751pm"
+    ]
+  },
+  {
     "id": "146164",
     "platform": "nowcoder",
     "title": "牛客周赛 Round 176",

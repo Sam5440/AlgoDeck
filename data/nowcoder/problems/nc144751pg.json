@@ -1,0 +1,29 @@
+{
+  "id": "nc144751pg",
+  "platform": "nowcoder",
+  "contestId": "144751",
+  "index": "G",
+  "title": "第51届ICPC南京站正式队伍第13名",
+  "titleZh": "第51届ICPC南京站正式队伍第13名",
+  "url": "https://ac.nowcoder.com/acm/contest/144751/G",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## 题目描述\n\n题面怎么是滚木？\n\n题目名有什么意义？\n\n什么？$2 \\leq n \\leq 10^7$？！\n\n$0 < m \\leq 10$ 有什么意义？\n\n不写快读，TLE警告 ⏱️\n\n直接输出 0 骗分咯 ~\n\n注意时空限制哦！\n\n这弹幕怎么和愚人节的这么像\n\nO(n) 能过吗？\n\n## 输入格式\n\n第一行输入两个正整数 $n,m$（$2 \\leq n \\leq 10^7$, $0 < m \\leq 10$）。\\\n第二行输入 $n$ 个非负整数 $a_1,a_2,\\cdots,a_n$（$0 \\leq a_i \\leq m - 1$）。\n\n## 输出格式\n\n输出一个整数 $W$。\n\n## 说明\n\n```\n本题输入量过大，建议你输入数组 a 时使用如下代码：\n\nchar c = getchar();\n\nwhile (c == ' ' || c == '\\n') c = getchar();\n\na[i] = c - '0';\n```",
+  "statementZhMd": "## 题目描述\n\n题面怎么是滚木？\n\n题目名有什么意义？\n\n什么？$2 \\leq n \\leq 10^7$？！\n\n$0 < m \\leq 10$ 有什么意义？\n\n不写快读，TLE警告 ⏱️\n\n直接输出 0 骗分咯 ~\n\n注意时空限制哦！\n\n这弹幕怎么和愚人节的这么像\n\nO(n) 能过吗？\n\n## 输入格式\n\n第一行输入两个正整数 $n,m$（$2 \\leq n \\leq 10^7$, $0 < m \\leq 10$）。\\\n第二行输入 $n$ 个非负整数 $a_1,a_2,\\cdots,a_n$（$0 \\leq a_i \\leq m - 1$）。\n\n## 输出格式\n\n输出一个整数 $W$。\n\n## 说明\n\n```\n本题输入量过大，建议你输入数组 a 时使用如下代码：\n\nchar c = getchar();\n\nwhile (c == ' ' || c == '\\n') c = getchar();\n\na[i] = c - '0';\n```",
+  "samples": [
+    {
+      "input": "10 4\n0 1 0 3 3 1 0 0 2 0",
+      "output": "5",
+      "note": "$[3, 1, 0, 0, 2]$"
+    },
+    {
+      "input": "10 4\n0 1 0 3 3 1 0 0 1 0",
+      "output": "0"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-31T21:58:34.614Z"
+}
