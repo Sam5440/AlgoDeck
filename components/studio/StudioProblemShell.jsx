@@ -52,6 +52,7 @@ import {
 } from 'lucide-react';
 
 import { DifficultyBadge, PlatformBadge, TranslatedBadge } from '@/components/Badges';
+import BrandMark from '@/components/BrandMark';
 import CopyProblemButton from '@/components/CopyProblemButton';
 import JudgeBadge from '@/components/JudgeBadge';
 import { JudgeMeta } from '@/components/compiler/SampleChecker';
@@ -433,7 +434,7 @@ function StudioTopbar({
     <header
       role="banner"
       data-studio-topbar="true"
-      className="bg-background border-border/60 sticky top-0 z-40 flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b px-2.5 py-1.5 md:flex-nowrap md:py-0"
+      className="bg-background border-border/60 sticky top-0 z-40 flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b px-2.5 py-1.5 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:py-0"
     >
       {/* 左侧：AC 题单抽屉 + 切题箭头 + 随机 + 模拟赛计时/私有化分享 */}
       <div className="flex min-w-0 items-center gap-1">
@@ -444,9 +445,7 @@ function StudioTopbar({
           title="打开导航菜单（本场比赛题目与全站导航）"
           className="hover:bg-accent inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] pr-2 pl-1 text-[13px] font-semibold transition-colors"
         >
-          <span className="bg-foreground text-background grid size-6 shrink-0 place-items-center rounded-[6px] text-[11px] font-extrabold tracking-tight">
-            AD
-          </span>
+          <BrandMark className="size-6 shrink-0 rounded-[6px]" />
           <span className="hidden sm:inline">导航菜单</span>
         </button>
 
@@ -627,7 +626,7 @@ function StudioTopbar({
       </div>
 
       {/* 右侧：双布局切换 + 布局预设 + 主题切换 + 设置 + 更多站点导航 */}
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center justify-self-end gap-1.5">
         <LayoutToggleGroup compact={breakpoint !== 'desktop'} />
 
         {!isMobile && (

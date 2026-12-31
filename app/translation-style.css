@@ -52,6 +52,34 @@
   margin-block: calc(0.5rem * var(--zh-spacing));
 }
 
+/* 译文的列表样式：Tailwind preflight 清空了 ul/ol 的标记，单中文模式外层的
+   .md-body 样式又罩不到对照模式下的译文块，这里显式恢复并区分嵌套层级。 */
+.zh-styled > .zh-copy ul,
+.zh-styled > .zh-copy ol {
+  margin-block: calc(0.5rem * var(--zh-spacing, 1));
+  padding-inline-start: 1.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.zh-styled > .zh-copy ul {
+  list-style: disc outside;
+}
+.zh-styled > .zh-copy ol {
+  list-style: decimal outside;
+}
+.zh-styled > .zh-copy ul ul {
+  list-style-type: circle;
+}
+.zh-styled > .zh-copy ul ul ul {
+  list-style-type: square;
+}
+.zh-styled > .zh-copy ol ol {
+  list-style-type: lower-alpha;
+}
+.zh-styled > .zh-copy ol ol ol {
+  list-style-type: lower-roman;
+}
+
 .zh-styled:is([data-zh-presets~="dashed"], [data-zh-presets~="underline"], [data-zh-presets~="dotted"], [data-zh-presets~="thinDashed"]) [data-zh-prose] {
   border-block-end: var(--zh-rule-width, 2px) var(--zh-rule-style, solid) var(--zh-rule-ink);
   -webkit-box-decoration-break: clone;
