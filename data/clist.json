@@ -1,28 +1,10 @@
 {
-  "fetchedAt": "2026-12-30T23:46:55.327Z",
+  "fetchedAt": "2026-12-31T06:50:07.309Z",
   "range": {
-    "start": "2026-10-29T23:46:55.327Z",
-    "end": "2027-04-01T23:46:55.327Z"
+    "start": "2026-10-30T06:50:07.309Z",
+    "end": "2027-04-02T06:50:07.309Z"
   },
   "contests": [
-    {
-      "id": 71764848,
-      "event": "COCI 2026/2027 #1 Unofficial Mirror [ioi]",
-      "resource": "luogu.com.cn",
-      "start": "2026-10-30T06:00:00",
-      "end": "2026-10-30T09:00:00",
-      "duration": 10800,
-      "href": "https://www.luogu.com.cn/contest/369513"
-    },
-    {
-      "id": 69570436,
-      "event": "Hacker's Gambit 2026 (Round 2 – Grand Finale)",
-      "resource": "ctftime.org",
-      "start": "2026-10-30T06:30:00",
-      "end": "2026-10-31T06:30:00",
-      "duration": 86400,
-      "href": "https://ctftime.org/event/3381/"
-    },
     {
       "id": 70879517,
       "event": "HACK TO THE FUTURE 2027 (AtCoder Heuristic Contest 074)",
@@ -4839,6 +4821,15 @@
       "href": "https://www.luogu.com.cn/contest/368685"
     },
     {
+      "id": 73883281,
+      "event": "Weekly Contest 536",
+      "resource": "leetcode.com",
+      "start": "2027-01-10T02:30:00",
+      "end": "2027-01-10T04:00:00",
+      "duration": 5400,
+      "href": "https://leetcode.com/contest/weekly-contest-536"
+    },
+    {
       "id": 72734957,
       "event": "Подготовка к области/республике 2027",
       "resource": "dl.gsu.by",
@@ -4936,6 +4927,15 @@
       "end": "2027-01-16T16:30:00",
       "duration": 14400,
       "href": "https://ctftime.org/event/3546/"
+    },
+    {
+      "id": 73883280,
+      "event": "Biweekly Contest 200",
+      "resource": "leetcode.com",
+      "start": "2027-01-16T14:30:00",
+      "end": "2027-01-16T16:00:00",
+      "duration": 5400,
+      "href": "https://leetcode.com/contest/biweekly-contest-200"
     },
     {
       "id": 73339734,
