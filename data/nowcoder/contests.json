@@ -1,5 +1,24 @@
 [
   {
+    "id": "146190",
+    "platform": "nowcoder",
+    "title": "牛客练习赛162",
+    "titleZh": "牛客练习赛162",
+    "startTime": "2027-01-01T11:00:00.000Z",
+    "durationSeconds": 9000,
+    "ratedRange": null,
+    "url": "https://ac.nowcoder.com/acm/contest/146190",
+    "problems": [
+      "nc146190pa",
+      "nc146190pb",
+      "nc146190pc",
+      "nc146190pd",
+      "nc146190pe",
+      "nc146190pf",
+      "nc146190pg"
+    ]
+  },
+  {
     "id": "144751",
     "platform": "nowcoder",
     "title": "牛客2026跨年场",

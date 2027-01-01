@@ -1,82 +1,10 @@
 {
-  "fetchedAt": "2027-01-01T11:26:26.391Z",
+  "fetchedAt": "2027-01-01T20:03:21.368Z",
   "range": {
-    "start": "2026-10-31T11:26:26.391Z",
-    "end": "2027-04-03T11:26:26.391Z"
+    "start": "2026-10-31T20:03:21.368Z",
+    "end": "2027-04-03T20:03:21.368Z"
   },
   "contests": [
-    {
-      "id": 71222373,
-      "event": "AtCoder Beginner Contest 482",
-      "resource": "atcoder.jp",
-      "start": "2026-10-31T12:00:00",
-      "end": "2026-10-31T13:40:00",
-      "duration": 6000,
-      "href": "https://atcoder.jp/contests/abc482"
-    },
-    {
-      "id": 71038015,
-      "event": "Problem 1017. Complementary Sequences",
-      "resource": "projecteuler.net",
-      "start": "2026-10-31T13:00:00",
-      "end": "2026-10-31T13:00:00",
-      "duration": 0,
-      "href": "https://projecteuler.net/problem=1017"
-    },
-    {
-      "id": 71376036,
-      "event": "StealthCup 2026",
-      "resource": "ctftime.org",
-      "start": "2026-10-31T13:00:00",
-      "end": "2026-10-31T21:00:00",
-      "duration": 28800,
-      "href": "https://ctftime.org/event/3482/"
-    },
-    {
-      "id": 71358566,
-      "event": "Codeforces Round 1131 (Div. 3)",
-      "resource": "codeforces.com",
-      "start": "2026-10-31T14:35:00",
-      "end": "2026-10-31T16:50:00",
-      "duration": 8100,
-      "href": "https://codeforces.com/contests/2278"
-    },
-    {
-      "id": 71877403,
-      "event": "IV DCC CODE CUP. MvKaio",
-      "resource": "codeforces.com/gyms",
-      "start": "2026-10-31T16:00:00",
-      "end": "2026-10-31T21:00:00",
-      "duration": 18000,
-      "href": "https://codeforces.com/gym/106800"
-    },
-    {
-      "id": 71815768,
-      "event": "ICPC NA Central Division 2026 Division 2 - Open",
-      "resource": "open.kattis.com",
-      "start": "2026-10-31T16:15:00",
-      "end": "2026-10-31T21:15:00",
-      "duration": 18000,
-      "href": "https://open.kattis.com/contests/nacentral26d2open"
-    },
-    {
-      "id": 71815769,
-      "event": "ICPC NA Central Division 2026 Division 1 - Open",
-      "resource": "open.kattis.com",
-      "start": "2026-10-31T16:15:00",
-      "end": "2026-10-31T21:15:00",
-      "duration": 18000,
-      "href": "https://open.kattis.com/contests/nacentral26d1open"
-    },
-    {
-      "id": 71655130,
-      "event": "Halloween Contest 2026 (unrated, icpc, individual)",
-      "resource": "algoleague.com",
-      "start": "2026-10-31T19:00:00",
-      "end": "2026-10-31T23:00:00",
-      "duration": 14400,
-      "href": "https://algoleague.com/contest/halloween-contest-2026/"
-    },
     {
       "id": 71852891,
       "event": "Predicting Credit Card Fraud [beginner, tabular, roc auc score]",
