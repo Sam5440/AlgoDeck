@@ -1,91 +1,10 @@
 {
-  "fetchedAt": "2027-01-01T02:52:33.826Z",
+  "fetchedAt": "2027-01-01T11:26:26.391Z",
   "range": {
-    "start": "2026-10-31T02:52:33.826Z",
-    "end": "2027-04-03T02:52:33.826Z"
+    "start": "2026-10-31T11:26:26.391Z",
+    "end": "2027-04-03T11:26:26.391Z"
   },
   "contests": [
-    {
-      "id": 71605037,
-      "event": "HAM-DEFCON",
-      "resource": "ctftime.org",
-      "start": "2026-10-31T03:30:00",
-      "end": "2026-10-31T07:30:00",
-      "duration": 14400,
-      "href": "https://ctftime.org/event/3491/"
-    },
-    {
-      "id": 71822302,
-      "event": "CSP-J 2026 自测（官方数据） [ioi]",
-      "resource": "luogu.com.cn",
-      "start": "2026-10-31T04:15:00",
-      "end": "2026-11-13T10:00:00",
-      "duration": 1143900,
-      "href": "https://www.luogu.com.cn/contest/369911"
-    },
-    {
-      "id": 71941293,
-      "event": "The 5th Universal Cup. Stage 5: Chengdu",
-      "resource": "ucup.ac",
-      "start": "2026-10-31T05:00:00",
-      "end": "2026-10-31T23:00:00",
-      "duration": 18000,
-      "href": "https://ucup.ac/"
-    },
-    {
-      "id": 72048645,
-      "event": "CSP-S 2026 (Unofficial Mirror). vector.reserve2028",
-      "resource": "codeforces.com/gyms",
-      "start": "2026-10-31T06:30:00",
-      "end": "2026-10-31T10:30:00",
-      "duration": 14400,
-      "href": "https://codeforces.com/gym/106814"
-    },
-    {
-      "id": 71832452,
-      "event": "XI личное первенство г. Минска по программированию среди учащихся VI-IX классов (финал)",
-      "resource": "acm.bsu.by",
-      "start": "2026-10-31T07:00:00",
-      "end": "2026-10-31T10:00:00",
-      "duration": 10800,
-      "href": "https://acm.bsu.by/contests/296/standings/"
-    },
-    {
-      "id": 71272635,
-      "event": "[Online] ICPC UrFU Contest Qualifier 2026",
-      "resource": "acm.timus.ru",
-      "start": "2026-10-31T07:45:00",
-      "end": "2026-10-31T12:45:00",
-      "duration": 18000,
-      "href": "https://acm.timus.ru/contest.aspx?id=1768"
-    },
-    {
-      "id": 70954644,
-      "event": "Russian CTF Cup X Qualifier",
-      "resource": "ctftime.org",
-      "start": "2026-10-31T09:00:00",
-      "end": "2026-11-01T09:00:00",
-      "duration": 86400,
-      "href": "https://ctftime.org/event/3469/"
-    },
-    {
-      "id": 71612684,
-      "event": "2026 GSHS 2학년 1반 2학기 PS 대회 Open Contest",
-      "resource": "doj.kr",
-      "start": "2026-10-31T09:30:00",
-      "end": "2026-10-31T12:00:00",
-      "duration": 9000,
-      "href": "https://doj.kr/en/contests/2026-gshs-2-1-2-ps-open-contest"
-    },
-    {
-      "id": 71831260,
-      "event": "CSP-S 2026 自测（官方数据） [ioi]",
-      "resource": "luogu.com.cn",
-      "start": "2026-10-31T11:00:00",
-      "end": "2026-11-13T10:00:00",
-      "duration": 1119600,
-      "href": "https://www.luogu.com.cn/contest/369912"
-    },
     {
       "id": 71222373,
       "event": "AtCoder Beginner Contest 482",
