@@ -1,28 +1,10 @@
 {
-  "fetchedAt": "2027-01-02T01:18:08.900Z",
+  "fetchedAt": "2027-01-02T07:51:20.126Z",
   "range": {
-    "start": "2026-11-01T01:18:08.900Z",
-    "end": "2027-04-04T01:18:08.900Z"
+    "start": "2026-11-01T07:51:20.126Z",
+    "end": "2027-04-04T07:51:20.126Z"
   },
   "contests": [
-    {
-      "id": 71453079,
-      "event": "Weekly Contest 526",
-      "resource": "leetcode.com",
-      "start": "2026-11-01T02:30:00",
-      "end": "2026-11-01T04:00:00",
-      "duration": 5400,
-      "href": "https://leetcode.com/contest/weekly-contest-526"
-    },
-    {
-      "id": 71553189,
-      "event": "2026 年 CaMeL AI 杯上海市临港五校程序设计邀请赛（重现赛） [guzhi, icpc]",
-      "resource": "luogu.com.cn",
-      "start": "2026-11-01T05:00:00",
-      "end": "2026-11-01T09:00:00",
-      "duration": 14400,
-      "href": "https://www.luogu.com.cn/contest/367488"
-    },
     {
       "id": 71583205,
       "event": "Вторая командная олимпиада",
@@ -3736,7 +3718,7 @@
       "event": "SciOI 2026 Div. 1 (DOJ Grand Contest 3)",
       "resource": "doj.kr",
       "start": "2026-12-24T03:00:00",
-      "end": "2027-01-03T03:00:00",
+      "end": "2027-01-08T03:00:00",
       "duration": 16200,
       "href": "https://doj.kr/en/contests/scioi-2026-div1"
     },
