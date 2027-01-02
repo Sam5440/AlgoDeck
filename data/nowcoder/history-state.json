@@ -3,15 +3,15 @@
   "version": 1,
   "listNextPage": 1,
   "lastPage": 46,
-  "lastCompletedAt": "2027-01-01T11:48:50.654Z",
+  "lastCompletedAt": "2027-01-02T10:48:15.025Z",
   "nextId": null,
   "floor": 10000,
   "idScanStartedAt": null,
   "idScanned": 0,
-  "updatedAt": "2027-01-01T11:48:51.392Z",
+  "updatedAt": "2027-01-02T10:48:15.731Z",
   "stats": {
-    "scannedPages": 1325,
-    "contests": 1431,
+    "scannedPages": 1371,
+    "contests": 1432,
     "savedStatements": 32,
     "lastListOkContest": "145169"
   }
