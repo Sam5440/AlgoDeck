@@ -1,0 +1,44 @@
+{
+  "id": "abc491_c",
+  "platform": "atcoder",
+  "contestId": "abc491",
+  "index": "C",
+  "title": "Base Anagrams",
+  "titleZh": "进制重排",
+  "url": "https://atcoder.jp/contests/abc491/tasks/abc491_c",
+  "difficulty": null,
+  "tags": [],
+  "points": 300,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nYou are given a string $S$ consisting of digits and a positive integer $B$. Here, $2 \\leq B \\leq 9$, and every character of $S$ is a digit between $0$ and $B - 1$, inclusive.\n\nFind all positive integers whose decimal and base-$B$ representations can both be obtained by rearranging the characters of $S$, and print their decimal representations in ascending order. Neither representation may have extra leading zeros.\n\n## Constraints\n\n- The length of $S$ is between $2$ and $8$, inclusive.\n- $2 \\leq B \\leq 9$\n- $S$ is a string consisting of digits between $0$ and $B - 1$, inclusive.\n- $S$ contains at least one digit other than $0$.\n- $B$ is an integer.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$S$\\\n$B$\n\n## Output\n\nFind all positive integers whose decimal and base-$B$ representations can both be obtained by rearranging the characters of $S$, and print their decimal representations in ascending order, separated by newlines.",
+  "statementZhMd": "## 题目描述\n\n给定一个由数字组成的字符串 $S$ 和一个正整数 $B$。其中，$2 \\leq B \\leq 9$，且 $S$ 的每个字符都是 $0$ 到 $B - 1$ 之间（含两端）的数字。\n\n找出所有满足以下条件的正整数：其十进制表示和 $B$ 进制表示都可以通过重新排列 $S$ 中的字符得到。按升序输出这些正整数的十进制表示。两种表示均不得含有多余的前导零。\n\n## 约束条件\n\n- $S$ 的长度在 $2$ 到 $8$ 之间（含两端）。\n- $2 \\leq B \\leq 9$\n- $S$ 是一个由 $0$ 到 $B - 1$ 之间（含两端）的数字组成的字符串。\n- $S$ 至少包含一个非 $0$ 的数字。\n- $B$ 是整数。\n\n## 输入格式\n\n输入通过标准输入以如下格式给出：\n\n$S$\\\n$B$\n\n## 输出格式\n\n找出所有满足以下条件的正整数：其十进制表示和 $B$ 进制表示都可以通过重新排列 $S$ 中的字符得到。按升序输出这些正整数的十进制表示，每行一个。",
+  "samples": [
+    {
+      "input": "2027\n9\n",
+      "output": "2027\n",
+      "note": "The decimal number $2027$ is written as $2702$ in base $9$. Both $2027$ and $2702$ can be obtained by rearranging the characters of $S$, so this positive integer satisfies the condition.",
+      "noteZh": "十进制数 $2027$ 的 $9$ 进制表示为 $2702$。$2027$ 和 $2702$ 都可以通过重新排列 $S$ 中的字符得到，因此这个正整数满足条件。"
+    },
+    {
+      "input": "1547756\n8\n",
+      "output": "1547567\n1547756\n1564577\n"
+    },
+    {
+      "input": "0201202\n7\n",
+      "output": "\n",
+      "note": "$S$ may start with $0$. Also, if no positive integer satisfies the condition, the output should be empty.",
+      "noteZh": "$S$ 可以以 $0$ 开头。此外，如果没有满足条件的正整数，则输出应为空。"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2027-01-02T15:30:02.694Z",
+  "translatedAt": "2027-01-02T15:31:16.448Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2027-01-02T15:31:40.293Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "6cab60c4ca4d6fef59feeae5"
+  }
+}

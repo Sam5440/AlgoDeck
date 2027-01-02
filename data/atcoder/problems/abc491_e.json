@@ -1,0 +1,42 @@
+{
+  "id": "abc491_e",
+  "platform": "atcoder",
+  "contestId": "abc491",
+  "index": "E",
+  "title": "Counting Sheep",
+  "titleZh": "数羊",
+  "url": "https://atcoder.jp/contests/abc491/tasks/abc491_e",
+  "difficulty": null,
+  "tags": [],
+  "points": 450,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nUnable to sleep, Takahashi has decided to count sheep jumping over a fence. There are $N$ sheep in his head, numbered $1$ through $N$.\n\nSheep $i$ jumps over the fence exactly once, at some time between $L_i$ and $R_i$, inclusive. The times at which the sheep jump over the fence are **real numbers**, and no two sheep jump over the fence at the same time. Takahashi counts the sheep in the order they jump over the fence.\n\nSolve the following problem for each $k=1,2,\\ldots,N$.\n\n> Suppose that Takahashi falls asleep immediately after counting the $k$-th sheep. Find the number of sheep that could be the last one he counted.\n\n## Constraints\n\n- $1\\le N\\le 2\\times 10^5$\n- $1\\le L_i&lt; R_i\\le 2N$\n- $L_1,R_1,L_2,R_2,\\dots,L_N,R_N$ are all distinct.\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$N$\\\n$L_1$ $R_1$\\\n$L_2$ $R_2$\\\n$\\vdots$\\\n$L_N$ $R_N$\n\n## Output\n\nPrint $N$ lines.\n\nThe $i$-th line $(1\\le i\\le N)$ should contain the answer for $k=i$.",
+  "statementZhMd": "## 题目描述\n\nTakahashi 睡不着，决定数跳过栅栏的羊。他脑海中有 $N$ 只羊，编号为 $1$ 到 $N$。\n\n羊 $i$ 会在 $L_i$ 到 $R_i$ 之间（包含端点）的某个时刻恰好跳过栅栏一次。羊跳过栅栏的时刻是**实数**，且任意两只羊都不会在同一时刻跳过栅栏。Takahashi 按照羊跳过栅栏的顺序数羊。\n\n对于每个 $k=1,2,\\ldots,N$，求解以下问题。\n\n> 假设 Takahashi 数完第 $k$ 只羊后立即睡着。求有多少只羊可能是他最后数到的那只羊。\n\n## 约束条件\n\n- $1\\le N\\le 2\\times 10^5$\n- $1\\le L_i&lt; R_i\\le 2N$\n- $L_1,R_1,L_2,R_2,\\dots,L_N,R_N$ 互不相同。\n- 所有输入值均为整数。\n\n## 输入格式\n\n输入通过标准输入给出，格式如下：\n\n$N$\\\n$L_1$ $R_1$\\\n$L_2$ $R_2$\\\n$\\vdots$\\\n$L_N$ $R_N$\n\n## 输出格式\n\n输出 $N$ 行。\n\n第 $i$ 行 $(1\\le i\\le N)$ 应包含 $k=i$ 时的答案。",
+  "samples": [
+    {
+      "input": "3\n1 3\n2 5\n4 6\n",
+      "output": "2\n3\n2\n",
+      "note": "Consider the case $k=1$.\n\nFor example, if sheep $1,2,3$ jump over the fence at times $1,5,4.5$, respectively, the last sheep Takahashi counts is sheep $1$.\n\nIf sheep $1,2,3$ jump over the fence at times $3,2,5$, respectively, the last sheep Takahashi counts is sheep $2$.\n\nNo matter in what order the sheep jump, the last sheep Takahashi counts is never sheep $3$.\n\nThus, the answer for $k=1$ is $2$, so print $2$ on the first line.",
+      "noteZh": "考虑 $k=1$ 的情况。\n\n例如，如果羊 $1,2,3$ 分别在时刻 $1,5,4.5$ 跳过栅栏，那么高桥数到的最后一只羊是羊 $1$。\n\n如果羊 $1,2,3$ 分别在时刻 $3,2,5$ 跳过栅栏，那么高桥数到的最后一只羊是羊 $2$。\n\n无论这些羊以什么顺序跳过栅栏，高桥数到的最后一只羊都不可能是羊 $3$。\n\n因此，$k=1$ 时的答案是 $2$，所以在第一行输出 $2$。"
+    },
+    {
+      "input": "4\n1 8\n2 7\n3 6\n4 5\n",
+      "output": "4\n4\n4\n4\n"
+    },
+    {
+      "input": "5\n6 9\n2 3\n1 10\n4 5\n7 8\n",
+      "output": "2\n3\n4\n3\n3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2027-01-02T15:30:06.902Z",
+  "translatedAt": "2027-01-02T15:31:24.110Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2027-01-02T15:31:44.045Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "cac6247ed0b50a7feb3f0a61"
+  }
+}

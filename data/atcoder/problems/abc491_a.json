@@ -1,0 +1,46 @@
+{
+  "id": "abc491_a",
+  "platform": "atcoder",
+  "contestId": "abc491",
+  "index": "A",
+  "title": "Victor",
+  "titleZh": "胜者",
+  "url": "https://atcoder.jp/contests/abc491/tasks/abc491_a",
+  "difficulty": null,
+  "tags": [],
+  "points": 100,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nThere are two contestants on a stage.\n\nOne contestant is named $S_1$ and received $V_1$ votes. The other contestant is named $S_2$ and received $V_2$ votes.\n\nIf the two contestants received different numbers of votes, print the name of the one who received more votes. If they received the same number of votes, print `DRAW`.\n\n## Constraints\n\n- $S_1$ and $S_2$ are strings consisting of lowercase English letters.\n- The lengths of $S_1$ and $S_2$ are between $1$ and $10$, inclusive.\n- $V_1$ and $V_2$ are integers.\n- $1 \\leq V_1, V_2 \\leq 100$\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$S_1$ $V_1$\\\n$S_2$ $V_2$\n\n## Output\n\nPrint the answer.",
+  "statementZhMd": "## 题目描述\n\n舞台上有两名选手。\n\n一名选手名为 $S_1$，获得了 $V_1$ 票。另一名选手名为 $S_2$，获得了 $V_2$ 票。\n\n如果两名选手获得的票数不同，输出得票较多的选手的名字。如果两名选手获得的票数相同，输出 `DRAW`。\n\n## 约束条件\n\n- $S_1$ 和 $S_2$ 是由小写英文字母组成的字符串。\n- $S_1$ 和 $S_2$ 的长度均在 $1$ 到 $10$ 之间（含两端）。\n- $V_1$ 和 $V_2$ 是整数。\n- $1 \\leq V_1, V_2 \\leq 100$\n\n## 输入格式\n\n输入通过标准输入给出，格式如下：\n\n$S_1$ $V_1$\\\n$S_2$ $V_2$\n\n## 输出格式\n\n输出答案。",
+  "samples": [
+    {
+      "input": "mizzle 87\nsuave 86\n",
+      "output": "mizzle\n",
+      "note": "Since $87 &gt; 86$, print `mizzle`, the name of the contestant who received more votes.",
+      "noteZh": "由于 $87 &gt; 86$，输出得票更多的选手的名字 `mizzle`。"
+    },
+    {
+      "input": "o 50\nx 50\n",
+      "output": "DRAW\n",
+      "note": "Since $50 = 50$, print `DRAW`.",
+      "noteZh": "由于 $50 = 50$，输出 `DRAW`。"
+    },
+    {
+      "input": "ivory 70\nstandstill 89\n",
+      "output": "standstill\n",
+      "note": "Since $70 &lt; 89$, print `standstill`, the name of the contestant who received more votes.",
+      "noteZh": "由于 $70 &lt; 89$，输出得票更多的选手的名字 `standstill`。"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2027-01-02T15:29:58.709Z",
+  "translatedAt": "2027-01-02T15:31:15.453Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2027-01-02T15:31:39.839Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "2e3e0bce5c5a040b7e244139"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "abc491_d",
+  "platform": "atcoder",
+  "contestId": "abc491",
+  "index": "D",
+  "title": "Zabuton 2027",
+  "titleZh": "坐垫 2027",
+  "url": "https://atcoder.jp/contests/abc491/tasks/abc491_d",
+  "difficulty": null,
+  "tags": [],
+  "points": 400,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nThere are $N$ participants. Initially, the $i$-th participant has $A_i$ zabuton (floor cushions).\n\nWhen Takahashi, the host, announces an integer $x$, the number of zabuton each participant has changes as follows.\n\n- A participant who has $a$ zabuton will now have $\\max(a+x,\\ 0)$ zabuton.\n\nThe integers Takahashi announces may be negative.\n\nTakahashi will now make $Q$ announcements. The $j$-th integer he announces is $X_j$.\n\nFor each $j = 1, \\dots, Q$, find the total number of zabuton the $N$ participants have immediately after the $j$-th announcement.\n\n## Constraints\n\n- $1 \\leq N \\leq 2 \\times 10^5$\n- $1 \\leq A_i \\leq 10^6$\n- $1 \\leq Q \\leq 2 \\times 10^5$\n- $-10^6 \\leq X_j \\leq 10^6$\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$N$\\\n$A_1$ $\\dots$ $A_N$\\\n$Q$\\\n$X_1$\\\n$\\vdots$\\\n$X_Q$\n\n## Output\n\nPrint $Q$ lines.\n\nThe $j$-th line should contain the total number of zabuton the $N$ participants have immediately after the $j$-th announcement.",
+  "statementZhMd": "## 题目描述\n\n有 $N$ 名参与者。最初，第 $i$ 名参与者有 $A_i$ 个坐垫。\n\n当主持人 Takahashi 宣布一个整数 $x$ 时，每名参与者拥有的坐垫数量会按如下方式变化。\n\n- 原本有 $a$ 个坐垫的参与者，现在会有 $\\max(a+x,\\ 0)$ 个坐垫。\n\nTakahashi 宣布的整数可以为负数。\n\n接下来，Takahashi 将宣布 $Q$ 次整数。他第 $j$ 次宣布的整数为 $X_j$。\n\n对于每个 $j = 1, \\dots, Q$，求第 $j$ 次宣布后，$N$ 名参与者拥有的坐垫总数。\n\n## 约束条件\n\n- $1 \\leq N \\leq 2 \\times 10^5$\n- $1 \\leq A_i \\leq 10^6$\n- $1 \\leq Q \\leq 2 \\times 10^5$\n- $-10^6 \\leq X_j \\leq 10^6$\n- 所有输入值均为整数。\n\n## 输入格式\n\n输入通过标准输入以如下格式给出：\n\n$N$\\\n$A_1$ $\\dots$ $A_N$\\\n$Q$\\\n$X_1$\\\n$\\vdots$\\\n$X_Q$\n\n## 输出格式\n\n输出 $Q$ 行。\n\n第 $j$ 行应包含第 $j$ 次宣布后，$N$ 名参与者拥有的坐垫总数。",
+  "samples": [
+    {
+      "input": "6\n10 60 90 20 30 10\n5\n10\n-30\n10\n-60\n-100\n",
+      "output": "280\n120\n180\n20\n0\n",
+      "note": "Initially, the participants have $10,\\ 60,\\ 90,\\ 20,\\ 30,\\ 10$ zabuton, respectively.\n\n- Immediately after the first announcement, they have $20,\\ 70,\\ 100,\\ 30,\\ 40,\\ 20$ zabuton, for a total of $280$.\n- Immediately after the second announcement, they have $0,\\ 40,\\ 70,\\ 0,\\ 10,\\ 0$ zabuton, for a total of $120$.\n- Immediately after the third announcement, they have $10,\\ 50,\\ 80,\\ 10,\\ 20,\\ 10$ zabuton, for a total of $180$.\n- Immediately after the fourth announcement, they have $0,\\ 0,\\ 20,\\ 0,\\ 0,\\ 0$ zabuton, for a total of $20$.\n- Immediately after the fifth announcement, they have $0,\\ 0,\\ 0,\\ 0,\\ 0,\\ 0$ zabuton, for a total of $0$.",
+      "noteZh": "最初，各位参与者分别有 $10,\\ 60,\\ 90,\\ 20,\\ 30,\\ 10$ 个坐垫。\n\n- 第一次宣布后，他们分别有 $20,\\ 70,\\ 100,\\ 30,\\ 40,\\ 20$ 个坐垫，共计 $280$ 个。\n- 第二次宣布后，他们分别有 $0,\\ 40,\\ 70,\\ 0,\\ 10,\\ 0$ 个坐垫，共计 $120$ 个。\n- 第三次宣布后，他们分别有 $10,\\ 50,\\ 80,\\ 10,\\ 20,\\ 10$ 个坐垫，共计 $180$ 个。\n- 第四次宣布后，他们分别有 $0,\\ 0,\\ 20,\\ 0,\\ 0,\\ 0$ 个坐垫，共计 $20$ 个。\n- 第五次宣布后，他们分别有 $0,\\ 0,\\ 0,\\ 0,\\ 0,\\ 0$ 个坐垫，共计 $0$ 个。"
+    },
+    {
+      "input": "17\n581391 69704 301317 850999 850999 850999 69704 989552 581391 581391 793150 253026 873985 649471 736236 649471 22014\n13\n-340594\n318695\n-409169\n-62315\n436066\n-164278\n160855\n-231783\n274484\n-277798\n10300\n-11196\n227029\n",
+      "output": "4901907\n10319722\n3816219\n3068439\n10481561\n7688835\n10423370\n6483059\n11149287\n6426721\n6601821\n6411489\n10270982\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2027-01-02T15:30:04.573Z",
+  "translatedAt": "2027-01-02T15:31:18.214Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2027-01-02T15:31:40.104Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "4d457968687b82f8b0b40753"
+  }
+}

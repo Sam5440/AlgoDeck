@@ -1,73 +1,10 @@
 {
-  "fetchedAt": "2027-01-02T07:51:20.126Z",
+  "fetchedAt": "2027-01-02T15:29:56.838Z",
   "range": {
-    "start": "2026-11-01T07:51:20.126Z",
-    "end": "2027-04-04T07:51:20.126Z"
+    "start": "2026-11-01T15:29:56.838Z",
+    "end": "2027-04-04T15:29:56.838Z"
   },
   "contests": [
-    {
-      "id": 71583205,
-      "event": "Вторая командная олимпиада",
-      "resource": "acmp.ru",
-      "start": "2026-11-01T08:00:00",
-      "end": "2026-11-01T13:00:00",
-      "duration": 18000,
-      "href": "https://acmp.ru/asp/champ/index.asp?main=stage_info&id_stage=46908"
-    },
-    {
-      "id": 71620363,
-      "event": "FMI NO STRESS 15",
-      "resource": "kilonova.ro",
-      "start": "2026-11-01T08:15:00",
-      "end": "2026-11-01T11:15:00",
-      "duration": 10800,
-      "href": "https://kilonova.ro/contests/3529"
-    },
-    {
-      "id": 70629290,
-      "event": "Интернет-олимпиада",
-      "resource": "nerc.itmo.ru/school",
-      "start": "2026-11-01T10:00:00",
-      "end": "2026-11-01T15:00:00",
-      "duration": 18000,
-      "href": "https://nerc.itmo.ru/school/io/"
-    },
-    {
-      "id": 71418630,
-      "event": "Blitz Round #27",
-      "resource": "basecamp.eolymp.com",
-      "start": "2026-11-01T11:00:00",
-      "end": "2026-11-01T12:30:00",
-      "duration": 5400,
-      "href": "https://basecamp.eolymp.com/contests/erlo0vclq14dtcjgj7ub465dj8"
-    },
-    {
-      "id": 71482750,
-      "event": "牛客周赛 Round 168 [IOI]",
-      "resource": "ac.nowcoder.com",
-      "start": "2026-11-01T11:00:00",
-      "end": "2026-11-01T13:00:00",
-      "duration": 7200,
-      "href": "https://ac.nowcoder.com/acm/contest/142559"
-    },
-    {
-      "id": 71655342,
-      "event": "SamCoding Round 10 (Div. 4)",
-      "resource": "samcoding.uz",
-      "start": "2026-11-01T14:30:00",
-      "end": "2026-11-01T16:30:00",
-      "duration": 7200,
-      "href": "https://samcoding.uz/contest/49"
-    },
-    {
-      "id": 71390453,
-      "event": "Repovive Premier Round 10",
-      "resource": "repovive.com",
-      "start": "2026-11-01T14:35:00",
-      "end": "2026-11-01T17:05:00",
-      "duration": 9000,
-      "href": "https://repovive.com/contests/30"
-    },
     {
       "id": 71845471,
       "event": "USACO 2017 February",
@@ -4308,6 +4245,15 @@
       "href": "https://www.luogu.com.cn/contest/319868"
     },
     {
+      "id": 73959652,
+      "event": "RUET CSE Fest 2K27 — Inter University Programming Contest (IUPC). YouKn0wWho",
+      "resource": "codeforces.com/gyms",
+      "start": "2027-01-02T08:00:00",
+      "end": "2027-01-02T13:00:00",
+      "duration": 18000,
+      "href": "https://codeforces.com/gym/106933"
+    },
+    {
       "id": 72899833,
       "event": "AtCoder Beginner Contest 491 (Promotion of Engineer Guild Fes)",
       "resource": "atcoder.jp",
@@ -4738,6 +4684,15 @@
       "end": "2027-01-17T12:00:00",
       "duration": 129600,
       "href": "https://www.luogu.com.cn/contest/380324"
+    },
+    {
+      "id": 73958249,
+      "event": "【LGR-326-Div.2】洛谷 1 月月赛 III & MYCOI R2 & LAOI R22 [rated, ioi]",
+      "resource": "luogu.com.cn",
+      "start": "2027-01-16T06:00:00",
+      "end": "2027-01-16T10:00:00",
+      "duration": 14400,
+      "href": "https://www.luogu.com.cn/contest/338513"
     },
     {
       "id": 73387474,
